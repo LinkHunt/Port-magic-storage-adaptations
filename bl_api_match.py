@@ -51,31 +51,31 @@ DEFAULT_REPORT_DIR = Path("/storage/emulated/0/Download/BunnyLoader-Reports")
 # false inclusions (e.g. MissingHeartPopup.cs and DecraftingGUI.cs).
 CORE_COMPONENTS = {
     "heart": re.compile(
-        r"(?:^|/)(?:TE)?StorageHeart\\.cs$", re.I
+        r"(?:^|/)(?:TE)?StorageHeart\.cs$", re.I
     ),
     "unit": re.compile(
-        r"(?:^|/)(?:TE)?(?:Abstract|Creative)?StorageUnit(?:Tier(?:Loader)?)?\\.cs$"
-        r"|(?:^|/)(?:BaseStorageUnitItem|StorageUnitItem)\\.cs$", re.I
+        r"(?:^|/)(?:TE)?(?:Abstract|Creative)?StorageUnit(?:Tier(?:Loader)?)?\.cs$"
+        r"|(?:^|/)(?:BaseStorageUnitItem|StorageUnitItem)\.cs$", re.I
     ),
     "upgrades": re.compile(
-        r"(?:^|/)(?:BaseStorageUpgradeItem|StorageUnitTier(?:Loader)?)\\.cs$", re.I
+        r"(?:^|/)(?:BaseStorageUpgradeItem|StorageUnitTier(?:Loader)?)\.cs$", re.I
     ),
     "connector": re.compile(
-        r"(?:^|/)StorageConnector\\.cs$", re.I
+        r"(?:^|/)StorageConnector\.cs$", re.I
     ),
     "access": re.compile(
         r"(?:^|/)(?:StorageAccess|CraftingAccess|PortableCraftingAccess(?:HM)?"
-        r"|UIStorageControlDepositPlayerInventoryButton)\\.cs$", re.I
+        r"|UIStorageControlDepositPlayerInventoryButton)\.cs$", re.I
     ),
     "crafting": re.compile(
         r"(?:^|/)(?:TECraftingAccess|CraftingAccess|CraftingGUI"
-        r"|StorageCraftingInterface)\\.cs$", re.I
+        r"|StorageCraftingInterface)\.cs$", re.I
     ),
 }
 CORE_EXCLUDE_PATHS = re.compile(
     r"(?:^|/)(?:Examples?|Security|CrossMod|Decrafting|Shimmer)(?:/|$)"
-    r"|(?:^|/)Decrafting[^/]*\\.cs$"
-    r"|(?:^|/)MissingHeartPopup\\.cs$",
+    r"|(?:^|/)Decrafting[^/]*\.cs$"
+    r"|(?:^|/)MissingHeartPopup\.cs$",
     re.I,
 )
 CONFIG_PATH = Path.home() / ".bl_api_inspector.json"
