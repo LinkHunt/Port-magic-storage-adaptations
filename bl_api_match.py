@@ -47,10 +47,10 @@ DEFAULT_SOURCES = {
 }
 DEFAULT_REPORT_DIR = Path("/storage/emulated/0/Download/BunnyLoader-Reports")
 CORE_COMPONENTS = {
-    "heart": re.compile(r"(storage.?heart|te.?storage.?heart|\\bheart\\b)", re.I),
+    "heart": re.compile(r"(storage.?heart|te.?storage.?heart|heart)", re.I),
     "unit": re.compile(r"(storage.?unit|te.?storage.?unit|unit.?tier)", re.I),
     "upgrades": re.compile(r"(upgrade|storage.?unit|unit.?tier)", re.I),
-    "connector": re.compile(r"(storage.?connector|\\bconnector\\b)", re.I),
+    "connector": re.compile(r"(storage.?connector|connector)", re.I),
     "access": re.compile(r"(storage.?access|access.?storage|deposit|withdraw)", re.I),
     "crafting": re.compile(r"(storage.?crafting|crafting.?interface|crafting.?access|crafting.?gui)", re.I),
 }
