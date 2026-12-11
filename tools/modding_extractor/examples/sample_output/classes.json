@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "verified = confidence HIGH (struktur sintaks jelas / metadata langsung). unverified = MEDIUM/LOW (pola regex/teks, masih dugaan). 'verified' TIDAK berarti API itu terbukti ada di BunnyLoader - itu urusan mode --compare.",
+  "summary": {
+    "total": 4,
+    "verified": 4,
+    "unverified": 0
+  },
+  "input_note": "Prioritas: class terkait BunnyLoader/Terraria ModLoader di urutan atas.",
+  "verified": [
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 9,
+      "kind": "type_declaration",
+      "category": "type_declaration",
+      "snippet": "public class ExampleSword",
+      "confidence": "HIGH",
+      "name": "ExampleSword",
+      "full_name": "ExampleMod.Items.ExampleSword",
+      "type_kind": "class",
+      "flags": [],
+      "generic": false,
+      "generic_params": [],
+      "namespace": "ExampleMod.Items",
+      "nested_in": null,
+      "end_line": 36,
+      "bases_declared": [
+        "ModItem"
+      ],
+      "base_class_guess": "ModItem",
+      "interfaces_guess": [],
+      "local_ancestors": [],
+      "all_ancestors": [
+        "ModItem"
+      ],
+      "attributes": [],
+      "modding_category": "Item",
+      "modding_base": "ModItem",
+      "loader_related": true,
+      "member_counts": {
+        "method": 5
+      }
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 39,
+      "kind": "type_declaration",
+      "category": "type_declaration",
+      "snippet": "public abstract class BaseThing",
+      "confidence": "HIGH",
+      "name": "BaseThing",
+      "full_name": "ExampleMod.Items.BaseThing",
+      "type_kind": "class",
+      "flags": [
+        "abstract"
+      ],
+      "generic": false,
+      "generic_params": [],
+      "namespace": "ExampleMod.Items",
+      "nested_in": null,
+      "end_line": 39,
+      "bases_declared": [
+        "ModItem"
+      ],
+      "base_class_guess": "ModItem",
+      "interfaces_guess": [],
+      "local_ancestors": [],
+      "all_ancestors": [
+        "ModItem"
+      ],
+      "attributes": [
+        "Autoload"
+      ],
+      "modding_category": "Item",
+      "modding_base": "ModItem",
+      "loader_related": true,
+      "member_counts": {}
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 8,
+      "kind": "type_declaration",
+      "category": "type_declaration",
+      "snippet": "public class ExampleSystem",
+      "confidence": "HIGH",
+      "name": "ExampleSystem",
+      "full_name": "ExampleMod.Systems.ExampleSystem",
+      "type_kind": "class",
+      "flags": [],
+      "generic": false,
+      "generic_params": [],
+      "namespace": "ExampleMod.Systems",
+      "nested_in": null,
+      "end_line": 31,
+      "bases_declared": [
+        "ModSystem"
+      ],
+      "base_class_guess": "ModSystem",
+      "interfaces_guess": [],
+      "local_ancestors": [],
+      "all_ancestors": [
+        "ModSystem"
+      ],
+      "attributes": [],
+      "modding_category": "System",
+      "modding_base": "ModSystem",
+      "loader_related": true,
+      "member_counts": {
+        "delegate": 1,
+        "event": 1,
+        "method": 8
+      }
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 33,
+      "kind": "type_declaration",
+      "category": "type_declaration",
+      "snippet": "public static class Ext",
+      "confidence": "HIGH",
+      "name": "Ext",
+      "full_name": "ExampleMod.Systems.Ext",
+      "type_kind": "class",
+      "flags": [
+        "static"
+      ],
+      "generic": false,
+      "generic_params": [],
+      "namespace": "ExampleMod.Systems",
+      "nested_in": null,
+      "end_line": 36,
+      "bases_declared": [],
+      "base_class_guess": null,
+      "interfaces_guess": [],
+      "local_ancestors": [],
+      "all_ancestors": [],
+      "attributes": [],
+      "modding_category": "Unknown",
+      "modding_base": null,
+      "loader_related": false,
+      "member_counts": {
+        "method": 1
+      }
+    }
+  ],
+  "unverified": []
+}

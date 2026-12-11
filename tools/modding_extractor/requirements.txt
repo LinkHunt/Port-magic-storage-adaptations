@@ -1,0 +1,9 @@
+# Tidak ada dependency WAJIB: tool berjalan dengan Python standard library saja.
+# Semua di bawah ini OPSIONAL dan saat ini tidak dipakai oleh kode (parser bawaan sudah cukup);
+# disiapkan sebagai jalur upgrade jika kelak parser diganti:
+#
+# tree-sitter>=0.21            # parsing C# berbasis AST (belum diintegrasikan)
+# tree-sitter-c-sharp          # grammar C#
+# dnfile>=0.15                 # alternatif pembaca metadata .NET (parser bawaan dll.py sudah ada)
+#
+# Decompile DLL (opsional, berat, butuh .NET): ilspycmd di PATH, lalu pakai flag --decompile

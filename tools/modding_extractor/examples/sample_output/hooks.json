@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "verified = confidence HIGH (struktur sintaks jelas / metadata langsung). unverified = MEDIUM/LOW (pola regex/teks, masih dugaan). 'verified' TIDAK berarti API itu terbukti ada di BunnyLoader - itu urusan mode --compare.",
+  "summary": {
+    "total": 18,
+    "verified": 11,
+    "unverified": 7,
+    "groups": {
+      "Item": 5,
+      "Network": 1,
+      "Player": 2,
+      "System": 8,
+      "UI": 1,
+      "World": 1
+    },
+    "by_kind": {
+      "detour_hook": 1,
+      "event_subscription": 2,
+      "detour_unhook": 1,
+      "event_declaration": 1,
+      "delegate_declaration": 1,
+      "override": 9,
+      "event_handler_method": 1,
+      "possible_hook_by_name": 2
+    }
+  },
+  "by_category": {
+    "Item": {
+      "count": 5,
+      "verified": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 11,
+          "kind": "override",
+          "category": "Item",
+          "snippet": "public override void SetStaticDefaults()",
+          "confidence": "HIGH",
+          "name": "SetStaticDefaults",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "base_type": "ModItem",
+          "owner_category": "Item",
+          "category_reason": "base class ModItem",
+          "declared_signature": "void SetStaticDefaults()  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 17,
+          "kind": "override",
+          "category": "Item",
+          "snippet": "public override void SetDefaults()",
+          "confidence": "HIGH",
+          "name": "SetDefaults",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "base_type": "ModItem",
+          "owner_category": "Item",
+          "category_reason": "base class ModItem",
+          "declared_signature": "void SetDefaults()  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 25,
+          "kind": "override",
+          "category": "Item",
+          "snippet": "public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)",
+          "confidence": "HIGH",
+          "name": "ModifyTooltips",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "base_type": "ModItem",
+          "owner_category": "Item",
+          "category_reason": "base class ModItem",
+          "declared_signature": "void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 30,
+          "kind": "override",
+          "category": "Item",
+          "snippet": "public override void AddRecipes()",
+          "confidence": "HIGH",
+          "name": "AddRecipes",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "base_type": "ModItem",
+          "owner_category": "Item",
+          "category_reason": "base class ModItem",
+          "declared_signature": "void AddRecipes()  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        }
+      ],
+      "unverified": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 35,
+          "kind": "possible_hook_by_name",
+          "category": "Item",
+          "snippet": "void OnHitHelper(Player player)",
+          "confidence": "LOW",
+          "name": "OnHitHelper",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "base_type": "ModItem",
+          "note": "Hanya cocok pola nama; BUKAN override sehingga belum tentu hook BunnyLoader."
+        }
+      ]
+    },
+    "Network": {
+      "count": 1,
+      "verified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 26,
+          "kind": "override",
+          "category": "Network",
+          "snippet": "public override void NetSend(System.IO.BinaryWriter w)",
+          "confidence": "HIGH",
+          "name": "NetSend",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "owner_category": "System",
+          "category_reason": "nama method cocok pola Network",
+          "declared_signature": "void NetSend(System.IO.BinaryWriter w)  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        }
+      ],
+      "unverified": []
+    },
+    "Player": {
+      "count": 2,
+      "verified": [],
+      "unverified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 15,
+          "kind": "detour_hook",
+          "category": "Player",
+          "snippet": "On.Terraria.Player.Update += Player_Update;",
+          "confidence": "MEDIUM",
+          "name": "On.Terraria.Player.Update",
+          "handler": "Player_Update",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "in_member": "Load",
+          "note": "Subscription/detour; BUKAN override. Keberadaan event/hook di BunnyLoader belum diverifikasi."
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 20,
+          "kind": "detour_unhook",
+          "category": "Player",
+          "snippet": "public override void Unload() { On.Terraria.Player.Update -= Player_Update; }",
+          "confidence": "MEDIUM",
+          "name": "On.Terraria.Player.Update",
+          "handler": "Player_Update",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "in_member": "Unload",
+          "note": "Subscription/detour; BUKAN override. Keberadaan event/hook di BunnyLoader belum diverifikasi."
+        }
+      ]
+    },
+    "System": {
+      "count": 8,
+      "verified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 10,
+          "kind": "event_declaration",
+          "category": "System",
+          "snippet": "public System.Action Changed",
+          "confidence": "HIGH",
+          "name": "Changed",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem"
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 11,
+          "kind": "delegate_declaration",
+          "category": "System",
+          "snippet": "public void Hnd",
+          "confidence": "HIGH",
+          "name": "Hnd",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem"
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 13,
+          "kind": "override",
+          "category": "System",
+          "snippet": "public override void Load()",
+          "confidence": "HIGH",
+          "name": "Load",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "owner_category": "System",
+          "category_reason": "base class ModSystem",
+          "declared_signature": "void Load()  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 20,
+          "kind": "override",
+          "category": "System",
+          "snippet": "public override void Unload()",
+          "confidence": "HIGH",
+          "name": "Unload",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "owner_category": "System",
+          "category_reason": "base class ModSystem",
+          "declared_signature": "void Unload()  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        }
+      ],
+      "unverified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 16,
+          "kind": "event_subscription",
+          "category": "System",
+          "snippet": "Main.OnTickForThirdPartySoftwareOnly += () => { };",
+          "confidence": "MEDIUM",
+          "name": "Main.OnTickForThirdPartySoftwareOnly",
+          "handler": "lambda/anonymous",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "in_member": "Load",
+          "note": "Subscription/detour; BUKAN override. Keberadaan event/hook di BunnyLoader belum diverifikasi."
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 17,
+          "kind": "event_subscription",
+          "category": "System",
+          "snippet": "Changed += OnChanged;",
+          "confidence": "MEDIUM",
+          "name": "Changed",
+          "handler": "OnChanged",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "in_member": "Load",
+          "note": "Subscription/detour; BUKAN override. Keberadaan event/hook di BunnyLoader belum diverifikasi."
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 29,
+          "kind": "event_handler_method",
+          "category": "System",
+          "snippet": "void OnChanged()",
+          "confidence": "MEDIUM",
+          "name": "OnChanged",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "subscribed_to": [
+            "Changed"
+          ],
+          "note": "Method ini dipasang ke event/detour (lihat subscribed_to)."
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 30,
+          "kind": "possible_hook_by_name",
+          "category": "System",
+          "snippet": "void UpdateStuff()",
+          "confidence": "LOW",
+          "name": "UpdateStuff",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "note": "Hanya cocok pola nama; BUKAN override sehingga belum tentu hook BunnyLoader."
+        }
+      ]
+    },
+    "UI": {
+      "count": 1,
+      "verified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 24,
+          "kind": "override",
+          "category": "UI",
+          "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)",
+          "confidence": "HIGH",
+          "name": "ModifyInterfaceLayers",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "owner_category": "System",
+          "category_reason": "nama method cocok pola UI",
+          "declared_signature": "void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        }
+      ],
+      "unverified": []
+    },
+    "World": {
+      "count": 1,
+      "verified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 22,
+          "kind": "override",
+          "category": "World",
+          "snippet": "public override void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag)",
+          "confidence": "HIGH",
+          "name": "SaveWorldData",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "base_type": "ModSystem",
+          "owner_category": "System",
+          "category_reason": "nama method cocok pola World",
+          "declared_signature": "void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag)  (dari source mod, bukan dari API)",
+          "base_method_verified": false,
+          "note": "Override terdeteksi dari sintaks; keberadaan method dasar di BunnyLoader BELUM diverifikasi (lihat --compare)."
+        }
+      ],
+      "unverified": []
+    }
+  }
+}

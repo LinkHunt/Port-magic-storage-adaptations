@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "confidence": "HIGH",
+  "note": "Dari deklarasi namespace/using (struktur sintaks).",
+  "declared_namespaces": {
+    "ExampleMod.Items": [
+      "Items/ExampleSword.cs"
+    ],
+    "ExampleMod.Systems": [
+      "Systems/ExampleSystem.cs"
+    ]
+  },
+  "using_index": {
+    "Newtonsoft.Json": [
+      "Items/ExampleSword.cs:5"
+    ],
+    "System": [
+      "Items/ExampleSword.cs:1"
+    ],
+    "System.Collections.Generic": [
+      "Systems/ExampleSystem.cs:4"
+    ],
+    "Terraria": [
+      "Systems/ExampleSystem.cs:1",
+      "Items/ExampleSword.cs:2"
+    ],
+    "Terraria.ID": [
+      "Items/ExampleSword.cs:3"
+    ],
+    "Terraria.ModLoader": [
+      "Systems/ExampleSystem.cs:2",
+      "Items/ExampleSword.cs:4"
+    ],
+    "Terraria.UI": [
+      "Systems/ExampleSystem.cs:3"
+    ]
+  },
+  "by_file": {
+    "Systems/ExampleSystem.cs": {
+      "namespaces": [
+        {
+          "name": "ExampleMod.Systems",
+          "line": 6
+        }
+      ],
+      "usings": [
+        {
+          "namespace": "Terraria",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 1
+        },
+        {
+          "namespace": "Terraria.ModLoader",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 2
+        },
+        {
+          "namespace": "Terraria.UI",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 3
+        },
+        {
+          "namespace": "System.Collections.Generic",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 4
+        }
+      ]
+    },
+    "Items/ExampleSword.cs": {
+      "namespaces": [
+        {
+          "name": "ExampleMod.Items",
+          "line": 7
+        }
+      ],
+      "usings": [
+        {
+          "namespace": "System",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 1
+        },
+        {
+          "namespace": "Terraria",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 2
+        },
+        {
+          "namespace": "Terraria.ID",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 3
+        },
+        {
+          "namespace": "Terraria.ModLoader",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 4
+        },
+        {
+          "namespace": "Newtonsoft.Json",
+          "alias": null,
+          "static": false,
+          "global": false,
+          "line": 5
+        }
+      ]
+    }
+  }
+}

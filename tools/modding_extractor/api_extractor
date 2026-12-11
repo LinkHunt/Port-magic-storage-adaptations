@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Launcher: `api_extractor` (tanpa argumen) = menu interaktif; dengan argumen = CLI biasa.
+SELF="$0"
+while [ -L "$SELF" ]; do
+  T="$(readlink "$SELF")"
+  case "$T" in /*) SELF="$T" ;; *) SELF="$(dirname "$SELF")/$T" ;; esac
+done
+DIR="$(cd "$(dirname "$SELF")" && pwd)"
+PY="$(command -v python3 || command -v python)"
+if [ -z "$PY" ]; then echo "Python tidak ditemukan. Jalankan: pkg install python"; exit 1; fi
+if [ "$#" -eq 0 ]; then exec "$PY" "$DIR/modding_extractor.py" --menu; fi
+exec "$PY" "$DIR/modding_extractor.py" "$@"

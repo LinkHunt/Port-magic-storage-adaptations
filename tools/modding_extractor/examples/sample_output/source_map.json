@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "Peta source: file -> namespace -> tipe -> rentang baris. 'findings' = jumlah temuan per file.",
+  "parse_errors": [],
+  "files": {
+    "Systems/ExampleSystem.cs": {
+      "lines": 38,
+      "bytes": 1155,
+      "namespaces": [
+        "ExampleMod.Systems"
+      ],
+      "using_count": 4,
+      "types": [
+        {
+          "name": "ExampleMod.Systems.ExampleSystem",
+          "kind": "class",
+          "start_line": 8,
+          "end_line": 31,
+          "members": 10
+        },
+        {
+          "name": "ExampleMod.Systems.Ext",
+          "kind": "class",
+          "start_line": 33,
+          "end_line": 36,
+          "members": 1
+        }
+      ],
+      "findings": {
+        "hooks": 13,
+        "registrations": 0,
+        "api_usage": 15
+      }
+    },
+    "Items/ExampleSword.cs": {
+      "lines": 41,
+      "bytes": 1079,
+      "namespaces": [
+        "ExampleMod.Items"
+      ],
+      "using_count": 5,
+      "types": [
+        {
+          "name": "ExampleMod.Items.ExampleSword",
+          "kind": "class",
+          "start_line": 9,
+          "end_line": 36,
+          "members": 5
+        },
+        {
+          "name": "ExampleMod.Items.BaseThing",
+          "kind": "class",
+          "start_line": 39,
+          "end_line": 39,
+          "members": 0
+        }
+      ],
+      "findings": {
+        "hooks": 5,
+        "registrations": 3,
+        "api_usage": 16
+      }
+    }
+  }
+}

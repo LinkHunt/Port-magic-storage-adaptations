@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "verified = confidence HIGH (struktur sintaks jelas / metadata langsung). unverified = MEDIUM/LOW (pola regex/teks, masih dugaan). 'verified' TIDAK berarti API itu terbukti ada di BunnyLoader - itu urusan mode --compare.",
+  "summary": {
+    "total": 8,
+    "verified": 8,
+    "unverified": 0,
+    "groups": {
+      "Item": 3,
+      "System": 5
+    }
+  },
+  "by_class_type": {
+    "Item": {
+      "count": 3,
+      "verified": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 11,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void SetStaticDefaults()",
+          "confidence": "HIGH",
+          "name": "SetStaticDefaults",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "class_type": "Item",
+          "base_type": "ModItem",
+          "is_override": true,
+          "in_requested_list": false,
+          "declared_signature": "void SetStaticDefaults()  (dari source mod)",
+          "note": null
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 17,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void SetDefaults()",
+          "confidence": "HIGH",
+          "name": "SetDefaults",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "class_type": "Item",
+          "base_type": "ModItem",
+          "is_override": true,
+          "in_requested_list": false,
+          "declared_signature": "void SetDefaults()  (dari source mod)",
+          "note": null
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 30,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void AddRecipes()",
+          "confidence": "HIGH",
+          "name": "AddRecipes",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "class_type": "Item",
+          "base_type": "ModItem",
+          "is_override": true,
+          "in_requested_list": false,
+          "declared_signature": "void AddRecipes()  (dari source mod)",
+          "note": null
+        }
+      ],
+      "unverified": []
+    },
+    "System": {
+      "count": 5,
+      "verified": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 13,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void Load()",
+          "confidence": "HIGH",
+          "name": "Load",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "class_type": "System",
+          "base_type": "ModSystem",
+          "is_override": true,
+          "in_requested_list": true,
+          "declared_signature": "void Load()  (dari source mod)",
+          "note": null
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 20,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void Unload()",
+          "confidence": "HIGH",
+          "name": "Unload",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "class_type": "System",
+          "base_type": "ModSystem",
+          "is_override": true,
+          "in_requested_list": true,
+          "declared_signature": "void Unload()  (dari source mod)",
+          "note": null
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 22,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag)",
+          "confidence": "HIGH",
+          "name": "SaveWorldData",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "class_type": "System",
+          "base_type": "ModSystem",
+          "is_override": true,
+          "in_requested_list": true,
+          "declared_signature": "void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag)  (dari source mod)",
+          "note": null
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 24,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)",
+          "confidence": "HIGH",
+          "name": "ModifyInterfaceLayers",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "class_type": "System",
+          "base_type": "ModSystem",
+          "is_override": true,
+          "in_requested_list": true,
+          "declared_signature": "void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)  (dari source mod)",
+          "note": null
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 26,
+          "kind": "lifecycle_method",
+          "category": "lifecycle_method",
+          "snippet": "public override void NetSend(System.IO.BinaryWriter w)",
+          "confidence": "HIGH",
+          "name": "NetSend",
+          "owner": "ExampleMod.Systems.ExampleSystem",
+          "class_type": "System",
+          "base_type": "ModSystem",
+          "is_override": true,
+          "in_requested_list": true,
+          "declared_signature": "void NetSend(System.IO.BinaryWriter w)  (dari source mod)",
+          "note": null
+        }
+      ],
+      "unverified": []
+    }
+  },
+  "by_source_file": {
+    "Systems/ExampleSystem.cs": [
+      {
+        "name": "Load",
+        "owner": "ExampleMod.Systems.ExampleSystem",
+        "line": 13,
+        "confidence": "HIGH",
+        "is_override": true
+      },
+      {
+        "name": "Unload",
+        "owner": "ExampleMod.Systems.ExampleSystem",
+        "line": 20,
+        "confidence": "HIGH",
+        "is_override": true
+      },
+      {
+        "name": "SaveWorldData",
+        "owner": "ExampleMod.Systems.ExampleSystem",
+        "line": 22,
+        "confidence": "HIGH",
+        "is_override": true
+      },
+      {
+        "name": "ModifyInterfaceLayers",
+        "owner": "ExampleMod.Systems.ExampleSystem",
+        "line": 24,
+        "confidence": "HIGH",
+        "is_override": true
+      },
+      {
+        "name": "NetSend",
+        "owner": "ExampleMod.Systems.ExampleSystem",
+        "line": 26,
+        "confidence": "HIGH",
+        "is_override": true
+      }
+    ],
+    "Items/ExampleSword.cs": [
+      {
+        "name": "SetStaticDefaults",
+        "owner": "ExampleMod.Items.ExampleSword",
+        "line": 11,
+        "confidence": "HIGH",
+        "is_override": true
+      },
+      {
+        "name": "SetDefaults",
+        "owner": "ExampleMod.Items.ExampleSword",
+        "line": 17,
+        "confidence": "HIGH",
+        "is_override": true
+      },
+      {
+        "name": "AddRecipes",
+        "owner": "ExampleMod.Items.ExampleSword",
+        "line": 30,
+        "confidence": "HIGH",
+        "is_override": true
+      }
+    ]
+  }
+}

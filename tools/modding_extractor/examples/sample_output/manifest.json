@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "found": 1,
+  "primary": "manifest.json",
+  "manifests": [
+    {
+      "path": "manifest.json",
+      "parse_ok": true,
+      "error": null,
+      "fields": {
+        "uid": {
+          "value": "a1b2c3",
+          "source_key": "uid",
+          "line": 2,
+          "confidence": "HIGH"
+        },
+        "id": {
+          "value": "ExampleMod",
+          "source_key": "id",
+          "line": 3,
+          "confidence": "HIGH"
+        },
+        "name": {
+          "value": "Example Mod",
+          "source_key": "name",
+          "line": 4,
+          "confidence": "HIGH"
+        },
+        "version": {
+          "value": "1.2.0",
+          "source_key": "version",
+          "line": 5,
+          "confidence": "HIGH"
+        },
+        "bunnyloader_version": {
+          "value": "0.5.13",
+          "source_key": "bunnyLoaderVersion",
+          "line": 6,
+          "confidence": "HIGH"
+        },
+        "terraria_version": {
+          "value": "1.4.4.9",
+          "source_key": "terrariaVersion",
+          "line": 7,
+          "confidence": "HIGH"
+        },
+        "author": {
+          "value": "tester",
+          "source_key": "author",
+          "line": 8,
+          "confidence": "HIGH"
+        },
+        "description": {
+          "value": "NOT AVAILABLE",
+          "source_key": null,
+          "line": null,
+          "confidence": null
+        }
+      },
+      "dependencies": [
+        {
+          "source_key": "dependencies",
+          "line": 9,
+          "entries": [
+            {
+              "name": "SerousCommonLib",
+              "version": "1.0.0",
+              "raw": {
+                "id": "SerousCommonLib",
+                "version": "1.0.0"
+              }
+            }
+          ],
+          "confidence": "HIGH"
+        }
+      ],
+      "unrecognized_fields": [
+        {
+          "key": "customField.foo",
+          "value": 1,
+          "line": 10
+        }
+      ],
+      "raw": {
+        "uid": "a1b2c3",
+        "id": "ExampleMod",
+        "name": "Example Mod",
+        "version": "1.2.0",
+        "bunnyLoaderVersion": "0.5.13",
+        "terrariaVersion": "1.4.4.9",
+        "author": "tester",
+        "dependencies": [
+          {
+            "id": "SerousCommonLib",
+            "version": "1.0.0"
+          }
+        ],
+        "customField": {
+          "foo": 1
+        }
+      }
+    }
+  ],
+  "note": "Field dikenali lewat alias nama key (tanpa mengasumsikan satu skema); field lain disimpan di unrecognized_fields."
+}

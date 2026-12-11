@@ -1,0 +1,11 @@
+{
+  "uid": "a1b2c3",
+  "id": "ExampleMod",
+  "name": "Example Mod",
+  "version": "1.2.0",
+  "bunnyLoaderVersion": "0.5.13",
+  "terrariaVersion": "1.4.4.9",
+  "author": "tester",
+  "dependencies": [{"id": "SerousCommonLib", "version": "1.0.0"}],
+  "customField": {"foo": 1}
+}

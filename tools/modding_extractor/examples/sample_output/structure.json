@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "input": "examples/contoh.bl",
+  "input_kind": "bl",
+  "summary": {
+    "files": 5,
+    "directories": 3,
+    "total_bytes": 2511,
+    "by_category": {
+      "csharp": 2,
+      "asset": 1,
+      "config": 2
+    }
+  },
+  "directories": [
+    "Items",
+    "Systems",
+    "assets"
+  ],
+  "files": [
+    {
+      "path": "Items/ExampleSword.cs",
+      "size": 1079,
+      "category": "csharp",
+      "ext": ".cs"
+    },
+    {
+      "path": "Systems/ExampleSystem.cs",
+      "size": 1155,
+      "category": "csharp",
+      "ext": ".cs"
+    },
+    {
+      "path": "assets/icon.png",
+      "size": 0,
+      "category": "asset",
+      "ext": ".png"
+    },
+    {
+      "path": "assets/readme.txt",
+      "size": 2,
+      "category": "config",
+      "ext": ".txt"
+    },
+    {
+      "path": "manifest.json",
+      "size": 275,
+      "category": "config",
+      "ext": ".json"
+    }
+  ],
+  "warnings": []
+}

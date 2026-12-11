@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "Metadata assembly (bukan source). Decompile hanya via --decompile + ilspycmd (opsional).",
+  "dll_count": 0,
+  "dlls": [],
+  "status": "NOT AVAILABLE (tidak ada .dll di input)"
+}

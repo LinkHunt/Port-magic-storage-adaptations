@@ -1,0 +1,993 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "Ini PENGGUNAAN API, bukan definisi. Signature external selalu UNKNOWN. Tidak ada AST: sebagian besar entri berasal dari pola regex (MEDIUM/LOW).",
+  "summary": {
+    "occurrences": 31,
+    "unique_apis": 28,
+    "by_kind": {
+      "type_reference": 7,
+      "member_access": 12,
+      "invocation": 5,
+      "unqualified_call": 2,
+      "constructor_call": 1,
+      "inheritance": 3,
+      "extension_method_definition": 1
+    },
+    "truncated": false
+  },
+  "unique": [
+    {
+      "api": "ModItem",
+      "kind": "inheritance",
+      "count": 2,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "HIGH",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 9,
+          "snippet": "ExampleSword : ModItem"
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 39,
+          "snippet": "BaseThing : ModItem"
+        }
+      ]
+    },
+    {
+      "api": "On.Terraria.Player.Update",
+      "kind": "member_access",
+      "count": 2,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 15,
+          "snippet": "On.Terraria.Player.Update += Player_Update;"
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 20,
+          "snippet": "public override void Unload() { On.Terraria.Player.Update -= Player_Update; }"
+        }
+      ]
+    },
+    {
+      "api": "Player",
+      "kind": "type_reference",
+      "count": 2,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 28,
+          "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }"
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 35,
+          "snippet": "public void OnHitHelper(Player player) { player.statLife += 5; }"
+        }
+      ]
+    },
+    {
+      "api": "Action",
+      "kind": "type_reference",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 28,
+          "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }"
+        }
+      ]
+    },
+    {
+      "api": "CreateRecipe",
+      "kind": "unqualified_call",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [
+        0
+      ],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();"
+        }
+      ]
+    },
+    {
+      "api": "DamageClass.Melee",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 20,
+          "snippet": "Item.DamageType = DamageClass.Melee;"
+        }
+      ]
+    },
+    {
+      "api": "Double",
+      "kind": "extension_method_definition",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": null,
+      "arg_counts": [],
+      "confidence": "HIGH",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 35,
+          "snippet": "int Double(int v)"
+        }
+      ]
+    },
+    {
+      "api": "Item.DamageType",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 20,
+          "snippet": "Item.DamageType = DamageClass.Melee;"
+        }
+      ]
+    },
+    {
+      "api": "Item.ResearchUnlockCount",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 14,
+          "snippet": "Item.ResearchUnlockCount = 1;"
+        }
+      ]
+    },
+    {
+      "api": "Item.damage",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 19,
+          "snippet": "Item.damage = 50;"
+        }
+      ]
+    },
+    {
+      "api": "Item.rare",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 21,
+          "snippet": "Item.rare = ItemRarityID.Blue;"
+        }
+      ]
+    },
+    {
+      "api": "ItemID.IronBar",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();"
+        }
+      ]
+    },
+    {
+      "api": "ItemRarityID.Blue",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 21,
+          "snippet": "Item.rare = ItemRarityID.Blue;"
+        }
+      ]
+    },
+    {
+      "api": "List",
+      "kind": "type_reference",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 24,
+          "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { layers.Clear(); }"
+        }
+      ]
+    },
+    {
+      "api": "Main.NewText",
+      "kind": "invocation",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [
+        1
+      ],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 30,
+          "snippet": "public void UpdateStuff() { Main.NewText(\"x\"); Mod.Logger.Info(\"a\", 1, 2); }"
+        }
+      ]
+    },
+    {
+      "api": "Main.OnTickForThirdPartySoftwareOnly",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 16,
+          "snippet": "Main.OnTickForThirdPartySoftwareOnly += () => { };"
+        }
+      ]
+    },
+    {
+      "api": "Mod.Logger.Info",
+      "kind": "invocation",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [
+        3
+      ],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 30,
+          "snippet": "public void UpdateStuff() { Main.NewText(\"x\"); Mod.Logger.Info(\"a\", 1, 2); }"
+        }
+      ]
+    },
+    {
+      "api": "ModSystem",
+      "kind": "inheritance",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "HIGH",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 8,
+          "snippet": "ExampleSystem : ModSystem"
+        }
+      ]
+    },
+    {
+      "api": "System.Collections.Generic.List",
+      "kind": "type_reference",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 25,
+          "snippet": "public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)"
+        }
+      ]
+    },
+    {
+      "api": "System.IO.BinaryWriter",
+      "kind": "type_reference",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 26,
+          "snippet": "public override void NetSend(System.IO.BinaryWriter w) { w.Write(1); }"
+        }
+      ]
+    },
+    {
+      "api": "Terraria.ModLoader.IO.TagCompound",
+      "kind": "type_reference",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 22,
+          "snippet": "public override void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag) { tag[\"x\"] = 1; }"
+        }
+      ]
+    },
+    {
+      "api": "TileID.Anvils",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type_or_member",
+      "arg_counts": [],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();"
+        }
+      ]
+    },
+    {
+      "api": "TooltipLine",
+      "kind": "constructor_call",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "type",
+      "arg_counts": [
+        3
+      ],
+      "confidence": "MEDIUM",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 27,
+          "snippet": "tooltips.Add(new TooltipLine(Mod, \"Tip\", \"hi\"));"
+        }
+      ]
+    },
+    {
+      "api": "layers.Clear",
+      "kind": "invocation",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "instance_or_local",
+      "arg_counts": [
+        0
+      ],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 24,
+          "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { layers.Clear(); }"
+        }
+      ]
+    },
+    {
+      "api": "orig",
+      "kind": "unqualified_call",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "instance_or_local",
+      "arg_counts": [
+        1
+      ],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 28,
+          "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }"
+        }
+      ]
+    },
+    {
+      "api": "player.statLife",
+      "kind": "member_access",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "instance_or_local",
+      "arg_counts": [],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 35,
+          "snippet": "public void OnHitHelper(Player player) { player.statLife += 5; }"
+        }
+      ]
+    },
+    {
+      "api": "tooltips.Add",
+      "kind": "invocation",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "instance_or_local",
+      "arg_counts": [
+        1
+      ],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 27,
+          "snippet": "tooltips.Add(new TooltipLine(Mod, \"Tip\", \"hi\"));"
+        }
+      ]
+    },
+    {
+      "api": "w.Write",
+      "kind": "invocation",
+      "count": 1,
+      "signature": "UNKNOWN",
+      "receiver_kind": "instance_or_local",
+      "arg_counts": [
+        1
+      ],
+      "confidence": "LOW",
+      "first_occurrences": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 26,
+          "snippet": "public override void NetSend(System.IO.BinaryWriter w) { w.Write(1); }"
+        }
+      ]
+    }
+  ],
+  "occurrences": [
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 24,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { layers.Clear(); }",
+      "confidence": "LOW",
+      "api": "List",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "ModifyInterfaceLayers",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 28,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }",
+      "confidence": "LOW",
+      "api": "Action",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "Player_Update",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 28,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }",
+      "confidence": "LOW",
+      "api": "Player",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "Player_Update",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 15,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "On.Terraria.Player.Update += Player_Update;",
+      "confidence": "MEDIUM",
+      "api": "On.Terraria.Player.Update",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "Load",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 16,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Main.OnTickForThirdPartySoftwareOnly += () => { };",
+      "confidence": "MEDIUM",
+      "api": "Main.OnTickForThirdPartySoftwareOnly",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "Load",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 20,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "public override void Unload() { On.Terraria.Player.Update -= Player_Update; }",
+      "confidence": "MEDIUM",
+      "api": "On.Terraria.Player.Update",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "Unload",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 22,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "public override void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag) { tag[\"x\"] = 1; }",
+      "confidence": "LOW",
+      "api": "Terraria.ModLoader.IO.TagCompound",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "SaveWorldData",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 24,
+      "kind": "invocation",
+      "category": "invocation",
+      "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { layers.Clear(); }",
+      "confidence": "LOW",
+      "api": "layers.Clear",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "ModifyInterfaceLayers",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "instance_or_local",
+      "arg_count": 0,
+      "type_args": null
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 26,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "public override void NetSend(System.IO.BinaryWriter w) { w.Write(1); }",
+      "confidence": "LOW",
+      "api": "System.IO.BinaryWriter",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "NetSend",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 26,
+      "kind": "invocation",
+      "category": "invocation",
+      "snippet": "public override void NetSend(System.IO.BinaryWriter w) { w.Write(1); }",
+      "confidence": "LOW",
+      "api": "w.Write",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "NetSend",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "instance_or_local",
+      "arg_count": 1,
+      "type_args": null
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 28,
+      "kind": "unqualified_call",
+      "category": "unqualified_call",
+      "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }",
+      "confidence": "LOW",
+      "api": "orig",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "Player_Update",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "instance_or_local",
+      "arg_count": 1,
+      "type_args": null
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 30,
+      "kind": "invocation",
+      "category": "invocation",
+      "snippet": "public void UpdateStuff() { Main.NewText(\"x\"); Mod.Logger.Info(\"a\", 1, 2); }",
+      "confidence": "MEDIUM",
+      "api": "Main.NewText",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "UpdateStuff",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "arg_count": 1,
+      "type_args": null
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 30,
+      "kind": "invocation",
+      "category": "invocation",
+      "snippet": "public void UpdateStuff() { Main.NewText(\"x\"); Mod.Logger.Info(\"a\", 1, 2); }",
+      "confidence": "MEDIUM",
+      "api": "Mod.Logger.Info",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": "UpdateStuff",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "arg_count": 3,
+      "type_args": null
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 27,
+      "kind": "constructor_call",
+      "category": "constructor_call",
+      "snippet": "tooltips.Add(new TooltipLine(Mod, \"Tip\", \"hi\"));",
+      "confidence": "MEDIUM",
+      "api": "TooltipLine",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "ModifyTooltips",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "array_creation": false,
+      "object_initializer": false,
+      "type_args": null,
+      "arg_count": 3
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 35,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "public void OnHitHelper(Player player) { player.statLife += 5; }",
+      "confidence": "LOW",
+      "api": "Player",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "OnHitHelper",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 14,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Item.ResearchUnlockCount = 1;",
+      "confidence": "MEDIUM",
+      "api": "Item.ResearchUnlockCount",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "SetStaticDefaults",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 19,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Item.damage = 50;",
+      "confidence": "MEDIUM",
+      "api": "Item.damage",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "SetDefaults",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 20,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Item.DamageType = DamageClass.Melee;",
+      "confidence": "MEDIUM",
+      "api": "Item.DamageType",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "SetDefaults",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 20,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Item.DamageType = DamageClass.Melee;",
+      "confidence": "MEDIUM",
+      "api": "DamageClass.Melee",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "SetDefaults",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "read",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 21,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Item.rare = ItemRarityID.Blue;",
+      "confidence": "MEDIUM",
+      "api": "Item.rare",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "SetDefaults",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 21,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "Item.rare = ItemRarityID.Blue;",
+      "confidence": "MEDIUM",
+      "api": "ItemRarityID.Blue",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "SetDefaults",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "read",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 25,
+      "kind": "type_reference",
+      "category": "type_reference",
+      "snippet": "public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)",
+      "confidence": "LOW",
+      "api": "System.Collections.Generic.List",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "ModifyTooltips",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "via": "deklarasi variabel/parameter"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 27,
+      "kind": "invocation",
+      "category": "invocation",
+      "snippet": "tooltips.Add(new TooltipLine(Mod, \"Tip\", \"hi\"));",
+      "confidence": "LOW",
+      "api": "tooltips.Add",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "ModifyTooltips",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "instance_or_local",
+      "arg_count": 1,
+      "type_args": null
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 32,
+      "kind": "unqualified_call",
+      "category": "unqualified_call",
+      "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();",
+      "confidence": "LOW",
+      "api": "CreateRecipe",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "AddRecipes",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "arg_count": 0,
+      "type_args": null
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 32,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();",
+      "confidence": "MEDIUM",
+      "api": "ItemID.IronBar",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "AddRecipes",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "read",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 32,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();",
+      "confidence": "MEDIUM",
+      "api": "TileID.Anvils",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "AddRecipes",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type_or_member",
+      "access": "read",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 35,
+      "kind": "member_access",
+      "category": "member_access",
+      "snippet": "public void OnHitHelper(Player player) { player.statLife += 5; }",
+      "confidence": "LOW",
+      "api": "player.statLife",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": "OnHitHelper",
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "instance_or_local",
+      "access": "write",
+      "note": "property atau field tidak dapat dibedakan dari sintaks"
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 8,
+      "kind": "inheritance",
+      "category": "inheritance",
+      "snippet": "ExampleSystem : ModSystem",
+      "confidence": "HIGH",
+      "api": "ModSystem",
+      "owner": "ExampleMod.Systems.ExampleSystem",
+      "in_member": null,
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "defined_in_mod": false
+    },
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 35,
+      "kind": "extension_method_definition",
+      "category": "extension_method_definition",
+      "snippet": "int Double(int v)",
+      "confidence": "HIGH",
+      "api": "Double",
+      "owner": "ExampleMod.Systems.Ext",
+      "in_member": "Double",
+      "signature": "int Double(int v)  (dari source mod)",
+      "is_definition": true,
+      "note": "Extension method DIDEFINISIKAN oleh mod ini (bukan API BunnyLoader)."
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 9,
+      "kind": "inheritance",
+      "category": "inheritance",
+      "snippet": "ExampleSword : ModItem",
+      "confidence": "HIGH",
+      "api": "ModItem",
+      "owner": "ExampleMod.Items.ExampleSword",
+      "in_member": null,
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "defined_in_mod": false
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 39,
+      "kind": "inheritance",
+      "category": "inheritance",
+      "snippet": "BaseThing : ModItem",
+      "confidence": "HIGH",
+      "api": "ModItem",
+      "owner": "ExampleMod.Items.BaseThing",
+      "in_member": null,
+      "signature": "UNKNOWN",
+      "is_definition": false,
+      "receiver_kind": "type",
+      "defined_in_mod": false
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "Dependency dilaporkan apa adanya dari file; klasifikasi 'platform' vs 'pihak ketiga' hanya dugaan berbasis nama (daftar nama BunnyLoader tidak diketahui tool ini).",
+  "manifest_dependencies": [
+    {
+      "manifest": "manifest.json",
+      "source_key": "dependencies",
+      "line": 9,
+      "entries": [
+        {
+          "name": "SerousCommonLib",
+          "version": "1.0.0",
+          "raw": {
+            "id": "SerousCommonLib",
+            "version": "1.0.0"
+          }
+        }
+      ],
+      "confidence": "HIGH"
+    }
+  ],
+  "build_file_references": [],
+  "project_file_references": [],
+  "assembly_references": [],
+  "external_namespaces": [
+    {
+      "namespace": "Newtonsoft.Json",
+      "used_in": [
+        "Items/ExampleSword.cs:5"
+      ],
+      "confidence": "MEDIUM",
+      "matching_assembly_refs": [],
+      "note": "bukan namespace mod sendiri & bukan prefix platform yang dikenal; asal pasti UNKNOWN"
+    }
+  ],
+  "third_party_libraries": [],
+  "errors": []
+}

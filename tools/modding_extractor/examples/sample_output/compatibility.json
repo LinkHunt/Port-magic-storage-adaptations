@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "MATCH/MISSING/UNKNOWN/POSSIBLE MISMATCH hanyalah perbandingan nama terhadap sumber di bawah. Absen di satu sumber != tidak ada di BunnyLoader.",
+  "reference_path": "examples/api_ref",
+  "reference_sources": [
+    {
+      "source": "ModApi.cs",
+      "kind": "csharp",
+      "types": 6
+    }
+  ],
+  "reference_stats": {
+    "types": 6,
+    "text_identifiers": 0
+  },
+  "summary": {
+    "compared": 25,
+    "excluded_local_or_definitions": 3,
+    "MATCH": 5,
+    "MISSING": 0,
+    "UNKNOWN": 16,
+    "POSSIBLE MISMATCH": 4
+  },
+  "results": [
+    {
+      "api": "Item.DamageType",
+      "usage_kind": "member_access",
+      "status": "POSSIBLE MISMATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe 'Item' ada di referensi tetapi member 'DamageType' tidak ditemukan di tipe/base-nya",
+      "reference_candidates": [
+        "Terraria.Item"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 20,
+          "snippet": "Item.DamageType = DamageClass.Melee;"
+        }
+      ]
+    },
+    {
+      "api": "Item.ResearchUnlockCount",
+      "usage_kind": "member_access",
+      "status": "POSSIBLE MISMATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe 'Item' ada di referensi tetapi member 'ResearchUnlockCount' tidak ditemukan di tipe/base-nya",
+      "reference_candidates": [
+        "Terraria.Item"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 14,
+          "snippet": "Item.ResearchUnlockCount = 1;"
+        }
+      ]
+    },
+    {
+      "api": "Item.rare",
+      "usage_kind": "member_access",
+      "status": "POSSIBLE MISMATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe 'Item' ada di referensi tetapi member 'rare' tidak ditemukan di tipe/base-nya",
+      "reference_candidates": [
+        "Terraria.Item"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 21,
+          "snippet": "Item.rare = ItemRarityID.Blue;"
+        }
+      ]
+    },
+    {
+      "api": "Main.OnTickForThirdPartySoftwareOnly",
+      "usage_kind": "member_access",
+      "status": "POSSIBLE MISMATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe 'Main' ada di referensi tetapi member 'OnTickForThirdPartySoftwareOnly' tidak ditemukan di tipe/base-nya",
+      "reference_candidates": [
+        "Terraria.Main"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 16,
+          "snippet": "Main.OnTickForThirdPartySoftwareOnly += () => { };"
+        }
+      ]
+    },
+    {
+      "api": "On.Terraria.Player.Update",
+      "usage_kind": "member_access",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 2,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 15,
+          "snippet": "On.Terraria.Player.Update += Player_Update;"
+        },
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 20,
+          "snippet": "public override void Unload() { On.Terraria.Player.Update -= Player_Update; }"
+        }
+      ]
+    },
+    {
+      "api": "Player",
+      "usage_kind": "type_reference",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tipe tidak ada di referensi yang diberikan; belum cukup untuk menyimpulkan MISSING",
+      "reference_candidates": [],
+      "usage_count": 2,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 28,
+          "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }"
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 35,
+          "snippet": "public void OnHitHelper(Player player) { player.statLife += 5; }"
+        }
+      ]
+    },
+    {
+      "api": "Action",
+      "usage_kind": "type_reference",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tipe tidak ada di referensi yang diberikan; belum cukup untuk menyimpulkan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 28,
+          "snippet": "private static void Player_Update(Action orig, Player self) { orig(self); }"
+        }
+      ]
+    },
+    {
+      "api": "DamageClass.Melee",
+      "usage_kind": "member_access",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 20,
+          "snippet": "Item.DamageType = DamageClass.Melee;"
+        }
+      ]
+    },
+    {
+      "api": "ItemID.IronBar",
+      "usage_kind": "member_access",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();"
+        }
+      ]
+    },
+    {
+      "api": "ItemRarityID.Blue",
+      "usage_kind": "member_access",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 21,
+          "snippet": "Item.rare = ItemRarityID.Blue;"
+        }
+      ]
+    },
+    {
+      "api": "List",
+      "usage_kind": "type_reference",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tipe tidak ada di referensi yang diberikan; belum cukup untuk menyimpulkan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 24,
+          "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { layers.Clear(); }"
+        }
+      ]
+    },
+    {
+      "api": "System.Collections.Generic.List",
+      "usage_kind": "type_reference",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "kemungkinan BCL .NET (bukan bagian API BunnyLoader)",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 25,
+          "snippet": "public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)"
+        }
+      ]
+    },
+    {
+      "api": "System.IO.BinaryWriter",
+      "usage_kind": "type_reference",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "kemungkinan BCL .NET (bukan bagian API BunnyLoader)",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 26,
+          "snippet": "public override void NetSend(System.IO.BinaryWriter w) { w.Write(1); }"
+        }
+      ]
+    },
+    {
+      "api": "Terraria.ModLoader.IO.TagCompound",
+      "usage_kind": "type_reference",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 22,
+          "snippet": "public override void SaveWorldData(Terraria.ModLoader.IO.TagCompound tag) { tag[\"x\"] = 1; }"
+        }
+      ]
+    },
+    {
+      "api": "TileID.Anvils",
+      "usage_kind": "member_access",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();"
+        }
+      ]
+    },
+    {
+      "api": "TooltipLine",
+      "usage_kind": "constructor_call",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tipe tidak ada di referensi yang diberikan; belum cukup untuk menyimpulkan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 27,
+          "snippet": "tooltips.Add(new TooltipLine(Mod, \"Tip\", \"hi\"));"
+        }
+      ]
+    },
+    {
+      "api": "layers.Clear",
+      "usage_kind": "invocation",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 24,
+          "snippet": "public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers) { layers.Clear(); }"
+        }
+      ]
+    },
+    {
+      "api": "player.statLife",
+      "usage_kind": "member_access",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 35,
+          "snippet": "public void OnHitHelper(Player player) { player.statLife += 5; }"
+        }
+      ]
+    },
+    {
+      "api": "tooltips.Add",
+      "usage_kind": "invocation",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 27,
+          "snippet": "tooltips.Add(new TooltipLine(Mod, \"Tip\", \"hi\"));"
+        }
+      ]
+    },
+    {
+      "api": "w.Write",
+      "usage_kind": "invocation",
+      "status": "UNKNOWN",
+      "confidence": "LOW",
+      "reason": "tidak ditemukan di referensi; tidak cukup bukti untuk menyatakan MISSING",
+      "reference_candidates": [],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 26,
+          "snippet": "public override void NetSend(System.IO.BinaryWriter w) { w.Write(1); }"
+        }
+      ]
+    },
+    {
+      "api": "ModItem",
+      "usage_kind": "inheritance",
+      "status": "MATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe 'ModItem' ditemukan di referensi",
+      "reference_candidates": [
+        "Terraria.ModLoader.ModItem"
+      ],
+      "usage_count": 2,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 9,
+          "snippet": "ExampleSword : ModItem"
+        },
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 39,
+          "snippet": "BaseThing : ModItem"
+        }
+      ]
+    },
+    {
+      "api": "Item.damage",
+      "usage_kind": "member_access",
+      "status": "MATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe dan member ditemukan di referensi",
+      "reference_candidates": [
+        "Terraria.Item"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 19,
+          "snippet": "Item.damage = 50;"
+        }
+      ]
+    },
+    {
+      "api": "Main.NewText",
+      "usage_kind": "invocation",
+      "status": "MATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe dan member ditemukan di referensi",
+      "reference_candidates": [
+        "Terraria.Main"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 30,
+          "snippet": "public void UpdateStuff() { Main.NewText(\"x\"); Mod.Logger.Info(\"a\", 1, 2); }"
+        }
+      ]
+    },
+    {
+      "api": "Mod.Logger.Info",
+      "usage_kind": "invocation",
+      "status": "MATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe dan member ditemukan di referensi (segmen setelah member pertama tidak diperiksa)",
+      "reference_candidates": [
+        "Terraria.ModLoader.Mod"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 30,
+          "snippet": "public void UpdateStuff() { Main.NewText(\"x\"); Mod.Logger.Info(\"a\", 1, 2); }"
+        }
+      ]
+    },
+    {
+      "api": "ModSystem",
+      "usage_kind": "inheritance",
+      "status": "MATCH",
+      "confidence": "MEDIUM",
+      "reason": "tipe 'ModSystem' ditemukan di referensi",
+      "reference_candidates": [
+        "Terraria.ModLoader.ModSystem"
+      ],
+      "usage_count": 1,
+      "evidence": [
+        {
+          "file": "Systems/ExampleSystem.cs",
+          "line": 8,
+          "snippet": "ExampleSystem : ModSystem"
+        }
+      ]
+    }
+  ]
+}

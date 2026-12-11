@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "tool": "Modding API Extractor",
+    "version": "1.0.0",
+    "input": "examples/contoh.bl",
+    "input_kind": "bl",
+    "generated_at": "2026-12-09T04:43:57+00:00"
+  },
+  "note": "verified = confidence HIGH (struktur sintaks jelas / metadata langsung). unverified = MEDIUM/LOW (pola regex/teks, masih dugaan). 'verified' TIDAK berarti API itu terbukti ada di BunnyLoader - itu urusan mode --compare.",
+  "summary": {
+    "total": 3,
+    "verified": 1,
+    "unverified": 2,
+    "groups": {
+      "recipe_registration": 1,
+      "register_call_no_args (resep/konten)": 1,
+      "registration_attribute": 1
+    }
+  },
+  "content_classes": [
+    {
+      "file": "Systems/ExampleSystem.cs",
+      "line": 8,
+      "kind": "content_class",
+      "category": "System",
+      "snippet": "class ExampleSystem : ModSystem",
+      "confidence": "HIGH",
+      "full_name": "ExampleMod.Systems.ExampleSystem",
+      "base_type": "ModSystem",
+      "referenced_in_registration_calls": [],
+      "registration_status": "UNKNOWN - registrasi tidak diverifikasi (turunan ModType BUKAN otomatis teregistrasi)"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 9,
+      "kind": "content_class",
+      "category": "Item",
+      "snippet": "class ExampleSword : ModItem",
+      "confidence": "HIGH",
+      "full_name": "ExampleMod.Items.ExampleSword",
+      "base_type": "ModItem",
+      "referenced_in_registration_calls": [],
+      "registration_status": "UNKNOWN - registrasi tidak diverifikasi (turunan ModType BUKAN otomatis teregistrasi)"
+    },
+    {
+      "file": "Items/ExampleSword.cs",
+      "line": 39,
+      "kind": "content_class",
+      "category": "Item",
+      "snippet": "class BaseThing : ModItem",
+      "confidence": "HIGH",
+      "full_name": "ExampleMod.Items.BaseThing",
+      "base_type": "ModItem",
+      "referenced_in_registration_calls": [],
+      "registration_status": "abstract - tidak bisa diregistrasi langsung (kemungkinan kelas dasar)"
+    }
+  ],
+  "content_classes_note": "Turunan tipe konten BUKAN otomatis teregistrasi; lihat registration_status.",
+  "by_kind": {
+    "recipe_registration": {
+      "count": 1,
+      "verified": [],
+      "unverified": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "kind": "recipe_registration",
+          "category": "recipe_registration",
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();",
+          "confidence": "MEDIUM",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "in_member": "AddRecipes",
+          "matched": "CreateRecipe(",
+          "arguments_preview": ").AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register()"
+        }
+      ]
+    },
+    "register_call_no_args (resep/konten)": {
+      "count": 1,
+      "verified": [],
+      "unverified": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 32,
+          "kind": "register_call_no_args (resep/konten)",
+          "category": "register_call_no_args (resep/konten)",
+          "snippet": "CreateRecipe().AddIngredient(ItemID.IronBar, 5).AddTile(TileID.Anvils).Register();",
+          "confidence": "MEDIUM",
+          "owner": "ExampleMod.Items.ExampleSword",
+          "in_member": "AddRecipes",
+          "matched": ".Register()",
+          "arguments_preview": ""
+        }
+      ]
+    },
+    "registration_attribute": {
+      "count": 1,
+      "verified": [
+        {
+          "file": "Items/ExampleSword.cs",
+          "line": 39,
+          "kind": "registration_attribute",
+          "category": "registration_attribute",
+          "snippet": "[Autoload] BaseThing",
+          "confidence": "HIGH",
+          "owner": "ExampleMod.Items.BaseThing",
+          "attribute": "Autoload",
+          "note": "Atribut yang MEMPENGARUHI registrasi (mis. Autoload(false) = perlu registrasi manual); semantik di BunnyLoader belum diverifikasi."
+        }
+      ],
+      "unverified": []
+    }
+  }
+}
