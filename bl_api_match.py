@@ -46,14 +46,38 @@ DEFAULT_SOURCES = {
     ),
 }
 DEFAULT_REPORT_DIR = Path("/storage/emulated/0/Download/BunnyLoader-Reports")
+# Filename/path-based component candidates. Keep these patterns narrow:
+# broad words such as "heart", "connector", "deposit" and "crafting" create
+# false inclusions (e.g. MissingHeartPopup.cs and DecraftingGUI.cs).
 CORE_COMPONENTS = {
-    "heart": re.compile(r"(storage.?heart|te.?storage.?heart|heart)", re.I),
-    "unit": re.compile(r"(storage.?unit|te.?storage.?unit|unit.?tier)", re.I),
-    "upgrades": re.compile(r"(upgrade|storage.?unit|unit.?tier)", re.I),
-    "connector": re.compile(r"(storage.?connector|connector)", re.I),
-    "access": re.compile(r"(storage.?access|access.?storage|deposit|withdraw)", re.I),
-    "crafting": re.compile(r"(storage.?crafting|crafting.?interface|crafting.?access|crafting.?gui)", re.I),
+    "heart": re.compile(
+        r"(?:^|/)(?:TE)?StorageHeart\\.cs$", re.I
+    ),
+    "unit": re.compile(
+        r"(?:^|/)(?:TE)?(?:Abstract|Creative)?StorageUnit(?:Tier(?:Loader)?)?\\.cs$"
+        r"|(?:^|/)(?:BaseStorageUnitItem|StorageUnitItem)\\.cs$", re.I
+    ),
+    "upgrades": re.compile(
+        r"(?:^|/)(?:BaseStorageUpgradeItem|StorageUnitTier(?:Loader)?)\\.cs$", re.I
+    ),
+    "connector": re.compile(
+        r"(?:^|/)StorageConnector\\.cs$", re.I
+    ),
+    "access": re.compile(
+        r"(?:^|/)(?:StorageAccess|CraftingAccess|PortableCraftingAccess(?:HM)?"
+        r"|UIStorageControlDepositPlayerInventoryButton)\\.cs$", re.I
+    ),
+    "crafting": re.compile(
+        r"(?:^|/)(?:TECraftingAccess|CraftingAccess|CraftingGUI"
+        r"|StorageCraftingInterface)\\.cs$", re.I
+    ),
 }
+CORE_EXCLUDE_PATHS = re.compile(
+    r"(?:^|/)(?:Examples?|Security|CrossMod|Decrafting|Shimmer)(?:/|$)"
+    r"|(?:^|/)Decrafting[^/]*\\.cs$"
+    r"|(?:^|/)MissingHeartPopup\\.cs$",
+    re.I,
+)
 CONFIG_PATH = Path.home() / ".bl_api_inspector.json"
 
 CS_KEYWORDS = {
@@ -226,19 +250,21 @@ def list_cs_files(root: Path, recursive: bool = True) -> List[Path]:
 
 
 def select_component_files(source: Path, components: List[str], recursive: bool = True) -> List[Path]:
-    """Select likely core Magic Storage files by filename/path.
+    """Select conservative filename/path candidates for the requested core components.
 
-    This is deliberately a filename-based scope filter, not semantic source analysis.
-    Review the selected list before treating it as a complete component boundary.
+    This is a scope heuristic, not semantic C# dependency analysis. Excluded folders
+    and decrafting/security/example files are intentionally kept out of the core scan.
     """
     patterns = [CORE_COMPONENTS[name] for name in components if name in CORE_COMPONENTS]
     candidates = list_cs_files(source, recursive=recursive)
-    selected = []
+    selected: List[Path] = []
     for path in candidates:
         try:
-            label = str(path.relative_to(source))
+            label = path.relative_to(source).as_posix()
         except ValueError:
-            label = str(path)
+            label = path.as_posix()
+        if CORE_EXCLUDE_PATHS.search(label):
+            continue
         if any(pattern.search(label) for pattern in patterns):
             selected.append(path)
     return selected
@@ -1094,7 +1120,7 @@ def action_core_audit(cfg: Config, api: ApiIndex) -> None:
     cfg._last_audit = report  # type: ignore[attr-defined]
     print(f"\nAudit complete. TXT report saved:\n{out}")
     print(f"Files: {report['files_scanned']} | Call sites: {report['calls_found']} | Symbols: {report['unique_symbols']}")
-    print("Reminder: this is a filename-filtered candidate scope; inspect the file list for omissions.")
+    print("Reminder: conservative filename/path filtering is used; this is not semantic dependency analysis.")
     pause()
 
 
