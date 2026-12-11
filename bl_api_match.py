@@ -473,35 +473,45 @@ def audit_source(
         for line_no, qualifier, name in extract_calls_from_text(text):
             all_calls.append((path, line_no, qualifier, name))
 
-    # Deduplicate by (qualifier, name) keeping first occurrence
-    unique: Dict[Tuple[str, str], Tuple[Path, int, str, str]] = {}
+    # Group by symbol, but retain every source call site for traceability.
+    unique: Dict[Tuple[str, str], Dict[str, Any]] = {}
     for path, line_no, qualifier, name in all_calls:
         key = (qualifier.casefold(), name.casefold())
-        unique.setdefault(key, (path, line_no, qualifier, name))
+        entry = unique.get(key)
+        if entry is None:
+            entry = {
+                "path": path,
+                "line": line_no,
+                "qualifier": qualifier,
+                "name": name,
+                "occurrences": [],
+            }
+            unique[key] = entry
+        entry["occurrences"].append({"file": str(path), "line": line_no})
 
     print(f"  Matching {len(unique)} unique symbols against API index...", flush=True)
     findings: List[Dict[str, Any]] = []
-    for _, (path, line_no, qualifier, name) in unique.items():
+    for entry in unique.values():
+        path = entry["path"]
+        line_no = entry["line"]
+        qualifier = entry["qualifier"]
+        name = entry["name"]
         evidence = api.name_matches(name, limit=limit_per_symbol)
-        if evidence:
-            # Name found – we cannot reliably verify signature here
-            status = "FOUND_NAME"
-            # If documentation lines look like signatures, mark for review
-            sig_like = any(
-                "(" in sn and ")" in sn for _, _, sn in evidence
-            )
-            if sig_like:
-                status = "NEEDS_REVIEW"
-        else:
-            status = "NOT_FOUND"
+
+        # Identifier presence is the only fact this lexical index can establish.
+        # Signature / overload compatibility remains unverified either way.
+        status = "FOUND_NAME" if evidence else "NOT_FOUND"
 
         findings.append({
             "status": status,
+            "signature_status": "UNVERIFIED",
             "file": str(path),
             "line": line_no,
             "qualifier": qualifier,
             "name": name,
             "symbol": f"{qualifier}.{name}" if qualifier else name,
+            "occurrence_count": len(entry["occurrences"]),
+            "occurrences": entry["occurrences"],
             "evidence": [
                 {"file": rel, "line": ln, "text": sn[:300]}
                 for rel, ln, sn in evidence
@@ -510,7 +520,7 @@ def audit_source(
 
     findings.sort(key=lambda x: (x["status"], x["file"], x["line"], x["name"].lower()))
 
-    counts = {"FOUND_NAME": 0, "NOT_FOUND": 0, "NEEDS_REVIEW": 0}
+    counts = {"FOUND_NAME": 0, "NOT_FOUND": 0}
     for f in findings:
         counts[f["status"]] = counts.get(f["status"], 0) + 1
 
@@ -527,9 +537,11 @@ def audit_source(
         "counts": counts,
         "findings": findings,
         "limitation": (
-            "FOUND_NAME / NEEDS_REVIEW only indicate that the identifier "
-            "appears in the documentation. Signature, overload, parameter "
-            "types and runtime compatibility are NOT verified."
+            "FOUND_NAME only indicates that the identifier appears in the "
+            "documentation; NOT_FOUND only means no name match was indexed. "
+            "Neither status proves API ownership or incompatibility. Signature, "
+            "overload, parameter types and runtime compatibility are UNVERIFIED. "
+            "Every detected source call site is retained in each finding."
         ),
     }
 
