@@ -285,6 +285,43 @@ def compare(project, unique_api, idx, ref_path):
             })
             continue
 
+        # Prefer a receiver type inferred from an actual source declaration.
+        # This is stronger than guessing the owner from the last member name.
+        resolved_types = u.get("resolved_receiver_types") or []
+        if kind in ("invocation", "member_access") and resolved_types and len(segs) > 1:
+            resolved_infos = []
+            for resolved_type in resolved_types:
+                resolved_simple = simple_name(resolved_type)
+                for tinfo in idx.types.get(resolved_simple, []):
+                    resolved_infos.append((resolved_type, tinfo))
+            if resolved_infos:
+                member = segs[-1]
+                resolved_found = None
+                resolved_owner = None
+                for resolved_type, tinfo in resolved_infos:
+                    found, _ = _members_of(idx, tinfo, member)
+                    if found:
+                        resolved_found, resolved_owner = found, tinfo["full"]
+                        break
+                if resolved_found:
+                    status, reason, conf = "MATCH", (
+                        "receiver ter-resolve sebagai %s; member '%s' ditemukan"
+                        % (resolved_owner, member)
+                    ), MEDIUM
+                    matches = [resolved_owner]
+                else:
+                    status, reason, conf = "POSSIBLE MISMATCH", (
+                        "receiver ter-resolve (%s), tetapi member '%s' tidak ditemukan pada tipe/base referensi"
+                        % (", ".join(sorted(set(x[0] for x in resolved_infos))), member)
+                    ), MEDIUM
+                    matches = sorted(set(x[1]["full"] for x in resolved_infos))[:3]
+                counts[status] += 1
+                results.append({"api": u["api"], "usage_kind": kind, "status": status,
+                                "confidence": conf, "reason": reason,
+                                "reference_candidates": matches, "usage_count": u["count"],
+                                "evidence": u["first_occurrences"]})
+                continue
+
         ti = next((i for i, s in enumerate(segs) if s in idx.types), None)
         if segs[0] in local:
             excluded += 1
