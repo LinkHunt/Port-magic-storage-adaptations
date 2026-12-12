@@ -98,8 +98,7 @@ def ask(prompt):
 def action_menu(path, conf):
     """Return True jika kembali ke daftar."""
     stem = os.path.basename(os.path.normpath(path)).replace(".", "_")  # contoh.zip != contoh.bl
-    root = pick_root(conf) or os.getcwd()
-    out_root = conf.get("output_root") or os.path.join(root, "api_extractor_out")
+    out_root = conf.get("output_root") or "/storage/emulated/0/api_extractor_out"
     outdir = os.path.join(out_root, stem)
     while True:
         print("\n" + _c("1", "File: ") + path)
