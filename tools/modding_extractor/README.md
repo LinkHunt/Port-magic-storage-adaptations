@@ -2,7 +2,7 @@
 
 Tool Python untuk menganalisis mod Terraria **BunnyLoader** langsung di Termux (Android 11, ARM64):
 manifest, struktur source, namespace/using, class, hooks, registrasi, lifecycle, API usage,
-dependency, metadata DLL, dan perbandingan API.
+dependency, metadata DLL, resolusi tipe receiver dari source C#, dan perbandingan API.
 
 Hanya butuh **Python standard library**. Tidak perlu PC, Java, Node.js, atau tool berat.
 Analisis bersifat statis: **kode mod tidak pernah dijalankan** dan **file input tidak diubah**
@@ -79,7 +79,7 @@ Tiap JSON memisahkan `verified` (HIGH) dari `unverified` (MEDIUM/LOW).
 - Hook hanya `override`/subscription/registrasi yang terstruktur; method bernama `On*`/`Update*` tanpa
   `override` hanya ditandai `possible_hook_by_name` (LOW).
 - Class turunan tipe konten tidak dianggap otomatis teregistrasi (`registration_status`).
-- `--compare` tidak menyimpulkan MISSING hanya karena absen di satu sumber; sumber pembanding selalu dicantumkan.
+- Source Type Resolver menelusuri tipe receiver dari parameter, variabel lokal (`new`/deklarasi eksplisit), field/property, dan chained member access yang dapat diverifikasi dari source. Hasil inferensi disimpan sebagai evidence, bukan dianggap definisi API.\n- `--compare` memakai receiver type yang berhasil di-resolve untuk memeriksa member pada tipe referensi; jika receiver tidak bisa dibuktikan, hasil tetap UNKNOWN.
 - Info yang tidak bisa diambil ditulis `UNKNOWN` / `NOT AVAILABLE`. Metadata DLL tidak diklaim sebagai hasil decompile.
 
 ## Batasan (jujur)
@@ -95,7 +95,7 @@ Tiap JSON memisahkan `verified` (HIGH) dari `unverified` (MEDIUM/LOW).
 ```
 modding_extractor.py   entry CLI        api_extractor   launcher menu       install.sh
 extractor/  cli.py menu.py pipeline.py loader.py manifest.py structure.py csharp.py project.py
-            analyzers.py (namespace/class/hooks/registrasi/lifecycle) api_usage.py dll.py
+            analyzers.py (namespace/class/hooks/registrasi/lifecycle) api_usage.py source_types.py dll.py
             dependencies.py compat.py report.py common.py knowledge.py
 tests/      make_test_dll.py test_dll.py        examples/   contoh hasil ekstraksi
 ```
