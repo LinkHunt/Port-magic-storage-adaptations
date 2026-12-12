@@ -1,8 +1,11 @@
+import os
+import sys
 import unittest
 from types import SimpleNamespace
 
-from tools.modding_extractor.extractor.csharp import parse_file
-from tools.modding_extractor.extractor.source_types import SourceTypeResolver
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from extractor.csharp import parse_file
+from extractor.source_types import SourceTypeResolver
 
 
 class SourceTypeResolverTests(unittest.TestCase):
