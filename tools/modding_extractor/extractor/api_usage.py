@@ -6,6 +6,7 @@ import re
 from .common import HIGH, MEDIUM, LOW, UNKNOWN, ev
 from .csharp import locate, count_args, simple_name
 from .knowledge import KEYWORDS, LINQ_NAMES
+from .source_types import SourceTypeResolver
 
 CHAIN_RE = re.compile(r"(?<![\w.@$])([A-Za-z_]\w*(?:[ \t]*\??\.[ \t]*[A-Za-z_]\w*)*)")
 NEW_RE = re.compile(r"\bnew\s+([A-Za-z_][\w.]*)\s*(<[^<>(){};]*(?:<[^<>]*>[^<>(){};]*)*>)?\s*([(\[{])")
@@ -32,6 +33,7 @@ def _prep(pf):
 
 
 def extract_api_usage(project, max_occ=60000):
+    resolver = SourceTypeResolver(project)
     occ = []
     truncated = False
 
@@ -46,6 +48,13 @@ def extract_api_usage(project, max_occ=60000):
         d = ev(pf["path"], line, kind, pf["_li"].line_text(line), conf, api=name, owner=owner, in_member=member,
                signature=UNKNOWN, is_definition=False)
         d.update(extra)
+        if kind in ("invocation", "member_access", "extension_method_call_candidate"):
+            resolved = resolver.resolve(pf, pos, name, kind)
+            if resolved:
+                d["resolved_receiver_type"] = resolved["type"]
+                d["resolved_receiver_simple_type"] = resolved["simple_type"]
+                d["receiver_type_confidence"] = resolved["confidence"]
+                d["receiver_type_source"] = resolved["source"]
         occ.append(d)
 
     for pf in project.files:
@@ -150,11 +159,19 @@ def summarize_api(occ):
         u["count"] += 1
         if o.get("arg_count") is not None:
             u["arg_counts"].add(o["arg_count"])
+        resolved_type = o.get("resolved_receiver_type")
+        if resolved_type:
+            u.setdefault("resolved_receiver_types", set()).add(resolved_type)
         if len(u["first_occurrences"]) < 3:
-            u["first_occurrences"].append({"file": o["file"], "line": o["line"], "snippet": o["snippet"]})
+            evidence = {"file": o["file"], "line": o["line"], "snippet": o["snippet"]}
+            if resolved_type:
+                evidence["resolved_receiver_type"] = resolved_type
+            u["first_occurrences"].append(evidence)
     out = []
     for u in sorted(uniq.values(), key=lambda x: (-x["count"], x["api"])):
         u["arg_counts"] = sorted(u["arg_counts"])
+        if "resolved_receiver_types" in u:
+            u["resolved_receiver_types"] = sorted(u["resolved_receiver_types"])
         out.append(u)
     by_kind = {}
     for o in occ:
