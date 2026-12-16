@@ -18,6 +18,8 @@ public sealed class StorageNetworkResult
     public List<StorageUnitEntity> Units { get; } = new();
     public List<Point16> Accesses { get; } = new();
     public List<Point16> CraftingUnits { get; } = new();
+    public int UsedSlots { get; internal set; }
+    public int Capacity { get; internal set; }
 }
 
 /// <summary>
@@ -132,8 +134,34 @@ public static class StorageNetwork
             switch (owner.Value)
             {
                 case CellKind.Unit:
-                    if (TileEntity.TryGet(owner.Key.X, owner.Key.Y, out StorageUnitEntity unit) && !unit.Inactive)
+                    if (!TileEntity.TryGet(owner.Key.X, owner.Key.Y, out StorageUnitEntity unit))
+                    {
+                        // Fail closed: silently omitting a placed unit could make
+                        // the Heart appear usable while part of its inventory is absent.
+                        result.Units.Clear();
+                        result.Accesses.Clear();
+                        result.CraftingUnits.Clear();
+                        result.Heart = null;
+                        result.Error = "StorageUnitEntityMissing";
+                        return result;
+                    }
+
+                    if (!unit.SynchronizeTierFromTile())
+                    {
+                        result.Units.Clear();
+                        result.Accesses.Clear();
+                        result.CraftingUnits.Clear();
+                        result.Heart = null;
+                        result.Error = "StorageUnitTileInvalid";
+                        return result;
+                    }
+
+                    if (!unit.Inactive)
+                    {
                         result.Units.Add(unit);
+                        result.UsedSlots += unit.UsedSlots;
+                        result.Capacity += unit.Capacity;
+                    }
                     break;
                 case CellKind.Access:
                     result.Accesses.Add(new Point16((short)owner.Key.X, (short)owner.Key.Y));
