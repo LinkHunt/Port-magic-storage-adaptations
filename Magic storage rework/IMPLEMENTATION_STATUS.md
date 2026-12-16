@@ -268,10 +268,19 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 
 ## Batch: Player inventory custom-data fingerprint and minimal commit (2026-12-17)
 
-- Re-audited BunnyLoader `ItemIO.Save`, `ItemLoader.SavedText`, `ModItem.SaveData`, and `GlobalItem.SaveData`. `ItemIO.Save` serializes ModItem custom data and opted-in GlobalItem custom data through BunnyLoader's SavedText pipeline, in addition to item identity, prefix, stack (when above one), and favorite state.
-- Extended the immutable player-slot fingerprint to include the serialized `ItemIO.Save(item)` representation plus the existing scalar type/stack/prefix/favorite values and `newAndShiny`. If custom save serialization throws during validation, crafting aborts before any ingredient commit.
-- This catches changes to custom data that participating mods actually expose through SaveData. Arbitrary transient fields that a mod does not serialize remain impossible to fingerprint through this public persistence API; no claim is made that every in-memory custom field is covered.
+- Re-audited BunnyLoader `ItemIO.Save`, `ItemLoader.SavedText`, `ModItem.SaveData`, and `GlobalItem.SaveData`. `ItemIO.Save` routes through `ItemLoader.SavedText` for ModItem instances; that pipeline includes opted-in GlobalItem data. For vanilla items, `ItemIO.Save` stores only vanilla identity/prefix/stack/favorite and does not call GlobalItem.SaveData.
+- Corrected the immutable player-slot fingerprint to serialize `ItemIO.Save(item)` plus an explicit pass over the item's attached `EntityGlobals`, calling each `GlobalItem.SaveData(item, tag)`. This covers opted-in GlobalItem save data on vanilla and modded items, alongside type/stack/prefix/favorite and `newAndShiny` scalar checks.
+- If ModItem or GlobalItem save serialization throws during snapshot or validation, crafting aborts before any ingredient commit. Arbitrary transient fields that a mod does not serialize remain impossible to fingerprint through these public persistence callbacks; this does not cover every in-memory field.
 - Changed player inventory commit behavior: only slots from which ingredients were actually consumed are committed. For a partially consumed stack, MSR updates only the live Item's stack count, preserving its existing ModItem/GlobalItem instances and any transient custom fields. A fully consumed stack is turned to air. Unchanged slots are not touched.
 - Source-only static audit: 10/10 targeted checks passed. No compile, in-game, inventory-full, custom-item mutation, or save/load test has been run.
 
 - Follow-up hardening: player inventory commit no longer swaps staged Item clones into live slots. It applies only the staged stack result to the already-validated live Item instance, or turns the instance to air when fully consumed. This avoids losing non-serialized runtime custom state on partially consumed modded items.
+
+
+## Batch: Correct GlobalItem custom-data fingerprint coverage (2026-12-17)
+
+- Source audit found that BunnyLoader `ItemIO.Save` only invokes the ModItem saved-text path for items with a ModItem instance. That saved-text path includes opted-in GlobalItem.SaveData data. Vanilla items with attached GlobalItem instances do not pass through that path.
+- Corrected `RecipeExecution` fingerprint capture to explicitly enumerate `Item.EntityGlobals` and call each attached `GlobalItem.SaveData` into a per-global TagCompound. This closes the vanilla-item GlobalItem coverage gap while retaining ItemIO.Save for item identity and ModItem saved data.
+- `TagCompound.ToString()` is backed by `TagJson.Write`, so the fingerprint uses serialized tag content rather than the default object type name.
+- This still fingerprints only state exposed by SaveData callbacks. Transient fields omitted by a mod's SaveData implementation remain outside the available persistence contract.
+- Source-only correction. No compile or in-game tests have been run.
