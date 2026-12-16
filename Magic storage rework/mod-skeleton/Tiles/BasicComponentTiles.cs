@@ -20,6 +20,10 @@ public abstract class BasicComponentTile : ModTile
         TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
         TileObjectData.newTile.Origin = new Point16(1, 1);
         TileObjectData.newTile.CoordinateHeights = new int[] { 16, 18 };
+        TileObjectData.newTile.LavaDeath = false;
+        TileObjectData.newAlternate.CopyFrom(TileObjectData.newTile);
+        TileObjectData.newAlternate.AnchorBottom = AnchorData.Empty;
+        TileObjectData.addAlternate(0);
         TileObjectData.addTile(Type);
         AddMapEntry(new Color(153, 107, 61));
     }
