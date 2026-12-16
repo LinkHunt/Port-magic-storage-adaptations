@@ -25,6 +25,38 @@ public sealed class StorageHeartEntity : ModTileEntity
     public List<Item> Stations { get; } = new();
     public List<Item> Graves { get; } = new();
 
+    /// <summary>
+    /// Detached, multi-unit ingredient reservation. Nothing is removed from live
+    /// Storage Units until Commit is called; abandoning the reservation is rollback.
+    /// </summary>
+    public sealed class CraftingMaterialReservation
+    {
+        private readonly List<(StorageUnitEntity Unit, List<Item> Items)> stagedUnits;
+        private bool committed;
+
+        public IReadOnlyList<Item> Items { get; }
+
+        internal CraftingMaterialReservation(
+            List<(StorageUnitEntity Unit, List<Item> Items)> staged,
+            List<Item> materials)
+        {
+            stagedUnits = staged;
+            Items = materials;
+        }
+
+        public bool Commit()
+        {
+            if (committed)
+                return false;
+
+            foreach (var staged in stagedUnits)
+                staged.Unit.CommitInventorySnapshot(staged.Items);
+
+            committed = true;
+            return true;
+        }
+    }
+
     private sealed class WithdrawPlan
     {
         public Item Result;
@@ -458,6 +490,112 @@ public sealed class StorageHeartEntity : ModTileEntity
     {
         foreach (var staged in plan.StagedUnits)
             staged.Unit.CommitInventorySnapshot(staged.Items);
+    }
+
+    /// <summary>
+    /// Plans ingredient extraction across every active Storage Unit in the
+    /// connected network. The returned items are detached clones. The live
+    /// storage remains unchanged until reservation.Commit() is called.
+    /// A connected Crafting Unit is required.
+    /// </summary>
+    public bool TryReserveCraftingMaterials(
+        IReadOnlyDictionary<int, int> requirements,
+        out CraftingMaterialReservation reservation)
+    {
+        reservation = null;
+        if (requirements == null || requirements.Count == 0)
+            return false;
+
+        foreach (var requirement in requirements)
+            if (requirement.Key <= 0 || requirement.Value <= 0)
+                return false;
+
+        StorageNetworkResult network = GetNetwork();
+        if (!network.Valid || network.CraftingUnits.Count == 0 || network.Units.Count == 0)
+            return false;
+
+        var stagedByUnit = new Dictionary<StorageUnitEntity, List<Item>>();
+        var changedUnits = new List<(StorageUnitEntity Unit, List<Item> Items)>();
+        var extracted = new List<Item>();
+
+        try
+        {
+            foreach (var requirement in requirements.OrderBy(entry => entry.Key))
+            {
+                int remaining = requirement.Value;
+
+                foreach (StorageUnitEntity unit in network.Units)
+                {
+                    if (remaining <= 0)
+                        break;
+
+                    if (!stagedByUnit.TryGetValue(unit, out List<Item> stagedItems))
+                    {
+                        stagedItems = new List<Item>(unit.Items.Count);
+                        foreach (Item stored in unit.Items)
+                        {
+                            if (stored.IsNull || stored.IsAir || stored.stack <= 0)
+                                return false;
+
+                            Item clone = stored.Clone();
+                            if (clone.IsNull || clone.IsAir)
+                                throw new InvalidOperationException("Failed to clone a Storage Unit item.");
+
+                            stagedItems.Add(clone);
+                        }
+
+                        stagedByUnit.Add(unit, stagedItems);
+                    }
+
+                    for (int i = stagedItems.Count - 1; i >= 0 && remaining > 0; i--)
+                    {
+                        Item stored = stagedItems[i];
+                        if (stored.type != requirement.Key)
+                            continue;
+
+                        int take = Math.Min(remaining, stored.stack);
+                        if (take <= 0)
+                            continue;
+
+                        Item material = stored.Clone();
+                        if (material.IsNull || material.IsAir)
+                            throw new InvalidOperationException("Failed to clone a crafting ingredient.");
+
+                        material.stack = take;
+                        extracted.Add(material);
+
+                        stored.stack -= take;
+                        remaining -= take;
+                        if (stored.stack <= 0)
+                            stagedItems.RemoveAt(i);
+                    }
+                }
+
+                if (remaining > 0)
+                    return false;
+            }
+
+            foreach (var entry in stagedByUnit)
+            {
+                if (entry.Value.Count != entry.Key.Items.Count
+                    || !entry.Value.SequenceEqual(entry.Key.Items))
+                {
+                    changedUnits.Add((entry.Key, entry.Value));
+                }
+            }
+
+            if (extracted.Count == 0 || changedUnits.Count == 0)
+                return false;
+
+            reservation = new CraftingMaterialReservation(changedUnits, extracted);
+            return true;
+        }
+        catch
+        {
+            // All work is on detached Item clones. A failed plan has no live effect.
+            reservation = null;
+            return false;
+        }
     }
 
     public override void SaveData(TagCompound tag)
