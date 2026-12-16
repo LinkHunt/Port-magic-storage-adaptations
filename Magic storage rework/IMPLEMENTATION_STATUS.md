@@ -283,4 +283,4 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Corrected `RecipeExecution` fingerprint capture to explicitly enumerate `Item.EntityGlobals` and call each attached `GlobalItem.SaveData` into a per-global TagCompound. This closes the vanilla-item GlobalItem coverage gap while retaining ItemIO.Save for item identity and ModItem saved data.
 - `TagCompound.ToString()` is backed by `TagJson.Write`, so the fingerprint uses serialized tag content rather than the default object type name.
 - This still fingerprints only state exposed by SaveData callbacks. Transient fields omitted by a mod's SaveData implementation remain outside the available persistence contract.
-- Source-only correction. No compile or in-game tests have been run.
+- Static source checks: 10/10 passed for explicit global enumeration, SaveData invocation, stable global key, ItemIO retention, constructor/validation use, namespace import, and documentation accuracy. Source-only correction; no compile or in-game tests have been run.
