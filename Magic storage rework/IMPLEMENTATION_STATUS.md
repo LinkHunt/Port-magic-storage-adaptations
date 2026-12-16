@@ -17,7 +17,7 @@ Last updated: 2026-12-16
 - [x] Admin-style network architecture: `StorageNetworkScan` performs four-neighbour cell discovery and owner summarization; `StorageNetwork.Resolve` resolves summarized owners to Heart/Unit entities and Access/Crafting positions.
 - [x] Network validation requires exactly one Heart; a truncated scan is rejected rather than exposing a partial network.
 - [x] Storage placement rejects a component that would connect two Hearts, matching original `StorageComponent.CanPlace`.
-- [x] Network discovery recognizes the same five node kinds as admin: Heart, Unit, Connector, Access, and Crafting. The generic `StorageComponentTile` is not treated as a network node in this admin-parity pass.
+- [x] Network discovery recognizes the same five node kinds as admin: Heart, Unit, Connector, Access, and Crafting. Storage Component is material-only; no StorageComponentTile exists.
 - [x] Access/Crafting positions are recorded and active Storage Units are resolved in stable world-coordinate order.
 - [x] Non-empty Storage Units cannot be broken through any clicked cell of the 2x2 tile (top-left entity coordinate normalization).
 
@@ -155,7 +155,7 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 
 - Compared original `StorageComponent.CanPlace` and `TEStorageComponent.AdjacentComponents` with the MSR scanner and the admin BunnyLoader reference. Original source is authoritative for the single-Heart restriction; the admin implementation does not include that restriction.
 - Historical placement note: the generic Storage Component tile hook described here was removed in the admin-parity correction below; Storage Component is now a crafting material only.
-- Added generic `StorageComponentTile` to network traversal. It is a 2x2 component node without a TileEntity or storage capacity, but it must not split an otherwise connected network.
+- SUPERSEDED: a generic `StorageComponentTile` was briefly added to network traversal; the admin-parity correction below removes the tile entirely and makes Storage Component material-only.
 - Preserved connector-specific 1x1 adjacency offsets and original 2x2 owner normalization in the placement guard.
 - Static source changes only. Compile and in-game bridge/placement tests remain pending.
 
