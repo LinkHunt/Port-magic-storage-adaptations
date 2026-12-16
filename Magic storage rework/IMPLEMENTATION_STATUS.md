@@ -165,3 +165,15 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Upgrade item consumption happens only after validation and successful frame transition. Failed validation/transition consumes nothing.
 - This interaction intentionally follows the admin BunnyLoader reference, not the original tModLoader recipe-only progression. The original source and admin adaptation differ here; the project decision is to use the admin-style in-place behavior.
 - Source changes only. Build, in-game tap/held-item behavior, every tier branch, item preservation, and save/load round-trip remain unverified.
+
+## Admin-parity correction - single Storage Unit item (2026-12-16)
+
+- Re-audited admin Content/Items/StorageBlocks.cs, Content/Tiles/StorageTiles.cs, Content/TileEntities/StorageEntities.cs, and Common/Storage/StorageDefs.cs.
+- Replaced eight tier-specific MSR placeable item classes with one StorageUnitItem, using the admin's generic item recipe/defaults.
+- Every placed unit now drops the same generic StorageUnitItem; a non-empty unit remains protected from breaking, matching the admin's safe removal behavior.
+- StorageUnitEntity.Tier is now the sole authority for capacity progression. Tier is no longer inferred from tile frame rows or item placeStyle.
+- StorageUnitFraming derives the visual tier row from the entity. Network resolution validates the tile/entity position but never overwrites tier from visual frames.
+- Upgrade Items still represent progression materials. Demonite and Crimtane Upgrade Items both target the shared 80-slot tier; subsequent upgrades advance one tier at a time.
+- Existing MSR saves retain their persisted tier; the old style field is ignored during load. Legacy tier-specific item classes are removed from the mod source.
+- This is an intentional admin-reference behavior choice. Original tModLoader Magic Storage has separate tier-specific item classes and recipe progression; MSR follows the BunnyLoader admin's one-item/in-place-upgrade model.
+- Source edits only. No build, runtime placement/drop/upgrade, or save/load round-trip has been run.
