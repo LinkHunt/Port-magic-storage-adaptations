@@ -31,13 +31,13 @@ public sealed class StorageHeartEntity : ModTileEntity
     /// </summary>
     public sealed class CraftingMaterialReservation
     {
-        private readonly List<(StorageUnitEntity Unit, List<Item> Items)> stagedUnits;
+        private readonly List<(StorageUnitEntity Unit, long ExpectedRevision, List<Item> Items)> stagedUnits;
         private bool committed;
 
         public IReadOnlyList<Item> Items { get; }
 
         internal CraftingMaterialReservation(
-            List<(StorageUnitEntity Unit, List<Item> Items)> staged,
+            List<(StorageUnitEntity Unit, long ExpectedRevision, List<Item> Items)> staged,
             List<Item> materials)
         {
             stagedUnits = staged;
@@ -49,8 +49,15 @@ public sealed class StorageHeartEntity : ModTileEntity
             if (committed)
                 return false;
 
+            // Validate every unit before committing any snapshot. A stale plan
+            // is rejected without overwriting newer deposits or withdrawals.
             foreach (var staged in stagedUnits)
-                staged.Unit.CommitInventorySnapshot(staged.Items);
+                if (!staged.Unit.CanCommitInventorySnapshot(staged.ExpectedRevision))
+                    return false;
+
+            foreach (var staged in stagedUnits)
+                if (!staged.Unit.CommitInventorySnapshot(staged.ExpectedRevision, staged.Items))
+                    throw new InvalidOperationException("Storage changed during crafting reservation commit.");
 
             committed = true;
             return true;
@@ -515,6 +522,7 @@ public sealed class StorageHeartEntity : ModTileEntity
             return false;
 
         var stagedByUnit = new Dictionary<StorageUnitEntity, List<Item>>();
+        var stagedRevisions = new Dictionary<StorageUnitEntity, long>();
         var dirtyUnits = new HashSet<StorageUnitEntity>();
         var changedUnits = new List<(StorageUnitEntity Unit, List<Item> Items)>();
         var extracted = new List<Item>();
@@ -532,6 +540,7 @@ public sealed class StorageHeartEntity : ModTileEntity
 
                     if (!stagedByUnit.TryGetValue(unit, out List<Item> stagedItems))
                     {
+                        long revision = unit.InventoryRevision;
                         stagedItems = new List<Item>(unit.Items.Count);
                         foreach (Item stored in unit.Items)
                         {
@@ -545,7 +554,11 @@ public sealed class StorageHeartEntity : ModTileEntity
                             stagedItems.Add(clone);
                         }
 
+                        if (unit.InventoryRevision != revision)
+                            return false;
+
                         stagedByUnit.Add(unit, stagedItems);
+                        stagedRevisions.Add(unit, revision);
                     }
 
                     for (int i = stagedItems.Count - 1; i >= 0 && remaining > 0; i--)
@@ -579,7 +592,7 @@ public sealed class StorageHeartEntity : ModTileEntity
 
             foreach (var unit in network.Units)
                 if (dirtyUnits.Contains(unit) && stagedByUnit.TryGetValue(unit, out List<Item> stagedItems))
-                    changedUnits.Add((unit, stagedItems));
+                    changedUnits.Add((unit, stagedRevisions[unit], stagedItems));
 
             if (extracted.Count == 0 || changedUnits.Count == 0)
                 return false;
