@@ -118,7 +118,7 @@ public static class RecipeExecution
         {
             for (int craftIndex = 0; craftIndex < crafts; craftIndex++)
             {
-                Recipe.RequiredItemEntry[] requirements = recipe.requiredItemQuickLookup;
+                var requirements = recipe.requiredItemQuickLookup;
                 for (int requirementIndex = 0; requirementIndex < requirements.Length; requirementIndex++)
                 {
                     Recipe.RequiredItemEntry requirement = requirements[requirementIndex];
