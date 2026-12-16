@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
+using Terraria.Audio;
+using Terraria.ID;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
@@ -69,8 +71,79 @@ public sealed class StorageUnitTile : ModTile
         AddMapEntry(new Color(115, 125, 165));
     }
 
-    // Storage tier changes are inventory recipes (base unit + matching upgrade item),
-    // matching original Magic Storage. Placed units are not upgraded by right-click.
+    /// <summary>
+    /// Admin-reference interaction: hold a matching Upgrade Item and right-click/tap
+    /// a connected Storage Unit. The entity and its complete ItemIO inventory remain
+    /// in place; only tier/style metadata and capacity change.
+    /// </summary>
+    public override bool RightClick(int i, int j)
+    {
+        Point16 topLeft = TileObjectData.TopLeft(i, j);
+        if (!TileEntity.TryGet(topLeft.X, topLeft.Y, out StorageUnitEntity unit))
+            return true;
+
+        Item held = Main.LocalPlayer.HeldItem;
+        if (!TryGetUpgradeTarget(held.type, out int targetTier, out int targetStyle))
+        {
+            Main.NewText($"Storage Unit: {unit.UsedSlots}/{unit.Capacity} slots. Hold a matching Storage Upgrade and tap to upgrade.");
+            return true;
+        }
+
+        // Require a valid Heart network. Inactive units are still discoverable by the scan.
+        StorageNetworkResult network = StorageNetwork.Resolve(i, j);
+        if (!network.Valid || network.Heart == null)
+        {
+            Main.NewText("Connect this Storage Unit to a Storage Heart before upgrading.");
+            return true;
+        }
+
+        if (!StorageTier.CanUpgradeTo(unit.Tier, targetTier)
+            || !StorageTier.IsStyleForTier(targetTier, targetStyle))
+        {
+            Main.NewText("That Storage Upgrade does not match this Storage Unit's current tier.");
+            return true;
+        }
+
+        // Change the existing TileEntity in place. Its stored Item list is untouched.
+        if (!unit.TryUpgradeTo(targetTier, targetStyle))
+        {
+            Main.NewText("Storage Unit upgrade failed. No item was consumed.");
+            return true;
+        }
+
+        held.stack -= 1;
+        if (held.stack <= 0)
+        {
+            held.SetDefaults(0, default);
+            held.stack = 0;
+        }
+
+        SoundEngine.PlaySound(SoundID.Item37);
+        Main.NewText($"Storage Unit upgraded: {unit.UsedSlots}/{unit.Capacity} slots. Stored items preserved.");
+        return true;
+    }
+
+    private static bool TryGetUpgradeTarget(int itemType, out int targetTier, out int targetStyle)
+    {
+        if (itemType == ModContent.ItemType<DemoniteStorageUpgradeItem>())
+        { targetTier = StorageTier.DemoniteCrimtane; targetStyle = StorageTier.StyleDemonite; return true; }
+        if (itemType == ModContent.ItemType<CrimtaneStorageUpgradeItem>())
+        { targetTier = StorageTier.DemoniteCrimtane; targetStyle = StorageTier.StyleCrimtane; return true; }
+        if (itemType == ModContent.ItemType<HellstoneStorageUpgradeItem>())
+        { targetTier = StorageTier.Hellstone; targetStyle = StorageTier.StyleHellstone; return true; }
+        if (itemType == ModContent.ItemType<HallowedStorageUpgradeItem>())
+        { targetTier = StorageTier.Hallowed; targetStyle = StorageTier.StyleHallowed; return true; }
+        if (itemType == ModContent.ItemType<BlueChlorophyteStorageUpgradeItem>())
+        { targetTier = StorageTier.BlueChlorophyte; targetStyle = StorageTier.StyleBlueChlorophyte; return true; }
+        if (itemType == ModContent.ItemType<LuminiteStorageUpgradeItem>())
+        { targetTier = StorageTier.Luminite; targetStyle = StorageTier.StyleLuminite; return true; }
+        if (itemType == ModContent.ItemType<TerraStorageUpgradeItem>())
+        { targetTier = StorageTier.Terra; targetStyle = StorageTier.StyleTerra; return true; }
+
+        targetTier = -1;
+        targetStyle = -1;
+        return false;
+    }
 
     public override bool CanKillTile(int i, int j, ref bool blockDamaged)
     {
