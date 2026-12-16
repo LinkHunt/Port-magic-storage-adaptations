@@ -7,7 +7,7 @@ namespace magicstoragerework.Items;
 
 /// <summary>
 /// Upgrade items change a Storage Unit's tier without moving or rewriting its
-/// contents. The tile interaction that consumes these items is implemented separately.
+/// contents. StorageUnitTile owns the single-player interaction and consumption.
 /// </summary>
 public abstract class StorageUpgradeItem : ModItem
 {
@@ -21,16 +21,8 @@ public abstract class StorageUpgradeItem : ModItem
         Item.width = 12;
         Item.height = 12;
         Item.maxStack = 99;
-        Item.rare = TargetTier switch
-        {
-            StorageTier.DemoniteCrimtane => ItemRarityID.Blue,
-            StorageTier.Hellstone => ItemRarityID.Green,
-            StorageTier.Hallowed => ItemRarityID.LightRed,
-            StorageTier.BlueChlorophyte => ItemRarityID.Lime,
-            StorageTier.Luminite => ItemRarityID.Red,
-            StorageTier.Terra => ItemRarityID.Purple,
-            _ => ItemRarityID.White
-        };
+        Item.rare = UpgradeRarity;
+        Item.value = UpgradeValue;
     }
 
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
