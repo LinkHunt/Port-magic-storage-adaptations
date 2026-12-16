@@ -101,7 +101,11 @@ public sealed class StorageConnectorItem : CorePlaceableItem
     }
 }
 
-public sealed class BasicStorageUnitItem : CorePlaceableItem
+/// <summary>
+/// The single placeable Storage Unit item. Capacity tier belongs to the placed
+/// StorageUnitEntity, matching the BunnyLoader admin reference.
+/// </summary>
+public sealed class StorageUnitItem : CorePlaceableItem
 {
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
     protected override int Rarity => ItemRarityID.White;
@@ -118,77 +122,5 @@ public sealed class BasicStorageUnitItem : CorePlaceableItem
             .AddRecipeGroup("MagicStorage:AnySilverBar", 10)
             .AddTile(TileID.WorkBenches)
             .Register();
-
     }
-}
-
-/// <summary>Tier variants are the drops/placeable forms of upgraded units; progression is applied in place.</summary>
-public sealed class DemoniteStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 1;
-    protected override int Rarity => ItemRarityID.Blue;
-    protected override int Value => Item.sellPrice(silver: 32);
-    public override string Texture => "Assets/original/Items/StorageUnitDemonite";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-}
-
-public sealed class CrimtaneStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 2;
-    protected override int Rarity => ItemRarityID.Blue;
-    protected override int Value => Item.sellPrice(silver: 32);
-    public override string Texture => "Assets/original/Items/StorageUnitCrimtane";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-}
-
-public sealed class HellstoneStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 3;
-    protected override int Rarity => ItemRarityID.Green;
-    protected override int Value => Item.sellPrice(silver: 50);
-    public override string Texture => "Assets/original/Items/StorageUnitHellstone";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-}
-
-public sealed class HallowedStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 4;
-    protected override int Rarity => ItemRarityID.LightRed;
-    protected override int Value => Item.sellPrice(gold: 1);
-    public override string Texture => "Assets/original/Items/StorageUnitHallowed";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-}
-
-public sealed class BlueChlorophyteStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 5;
-    protected override int Rarity => ItemRarityID.Lime;
-    protected override int Value => Item.sellPrice(gold: 1, silver: 60);
-    public override string Texture => "Assets/original/Items/StorageUnitBlueChlorophyte";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-}
-
-public sealed class LuminiteStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 6;
-    protected override int Rarity => ItemRarityID.Red;
-    protected override int Value => Item.sellPrice(gold: 2, silver: 50);
-    public override string Texture => "Assets/original/Items/StorageUnitLuminite";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 5;
-}
-
-public sealed class TerraStorageUnitItem : CorePlaceableItem
-{
-    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
-    protected override int PlaceStyle => 7;
-    protected override int Rarity => ItemRarityID.Purple;
-    protected override int Value => Item.sellPrice(silver: 12);
-    public override string Texture => "Assets/original/Items/StorageUnitTerra";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 1;
 }
