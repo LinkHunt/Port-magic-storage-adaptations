@@ -264,3 +264,12 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Admin `Transfer.MakeDeliver` confirms its simple output policy: fill player inventory, then drop any remainder. MSR intentionally delegates this to the verified BunnyLoader craft-grant entry point instead of reimplementing a type-only delivery path that would lose custom item data.
 - BunnyLoader exposes item `CanStack`, `OnStack`, and `SplitStack` hooks for stack merging/splitting, but these are not ingredient-consumption callbacks. MSR's ingredient removal decrements the cloned stack and preserves the remaining Item instance/custom data; it does not merge unlike stacks.
 - Source changes only. No build, inventory-full runtime test, modded-item callback test, prefix test, save/load test, or in-game test has been run.
+
+
+## Batch: Player inventory custom-data fingerprint and minimal commit (2026-12-17)
+
+- Re-audited BunnyLoader `ItemIO.Save`, `ItemLoader.SavedText`, `ModItem.SaveData`, and `GlobalItem.SaveData`. `ItemIO.Save` serializes ModItem custom data and opted-in GlobalItem custom data through BunnyLoader's SavedText pipeline, in addition to item identity, prefix, stack (when above one), and favorite state.
+- Extended the immutable player-slot fingerprint to include the serialized `ItemIO.Save(item)` representation plus the existing scalar type/stack/prefix/favorite values and `newAndShiny`. If custom save serialization throws during validation, crafting aborts before any ingredient commit.
+- This catches changes to custom data that participating mods actually expose through SaveData. Arbitrary transient fields that a mod does not serialize remain impossible to fingerprint through this public persistence API; no claim is made that every in-memory custom field is covered.
+- Changed player inventory commit behavior: only slots from which ingredients were actually consumed are replaced with staged clones. Unchanged slots retain their original Item instances instead of replacing all 50 slots on every craft.
+- Source-only static audit: 10/10 targeted checks passed. No compile, in-game, inventory-full, custom-item mutation, or save/load test has been run.
