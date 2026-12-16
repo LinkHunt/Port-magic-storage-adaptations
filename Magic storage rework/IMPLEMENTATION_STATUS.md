@@ -49,7 +49,7 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 
 - Added six upgrade item definitions with original recipes: Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte and Luminite.
 - Added the Terra upgrade item texture/type, but its recipe is intentionally blocked until the original Radiant Jewel material is ported. No substitute ingredient was invented.
-- Added `StorageUnitEntity.TryUpgradeTo`: advances exactly one capacity tier, records the selected variant row, and preserves the stored item collection.
+- Storage Unit tier progression is represented by crafting the next tier item from the previous tier item plus its matching Upgrade item; no in-place entity upgrade method remains.
 - Demonite and Crimtane both target tier 1 (80 slots), matching the original branching progression.
 - At the time of this initial slice, upgrade interaction and framing were pending; they are implemented in the following tier-style slice. No build or runtime verification.
 
