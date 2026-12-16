@@ -41,8 +41,7 @@ public static class StoragePlacement
         || type == ModContent.TileType<StorageUnitTile>()
         || type == ModContent.TileType<StorageConnectorTile>()
         || type == ModContent.TileType<StorageAccessTile>()
-        || type == ModContent.TileType<CraftingAccessTile>()
-        || type == ModContent.TileType<StorageComponentTile>();
+        || type == ModContent.TileType<CraftingAccessTile>();
 
     private static bool IsHeart(ushort type)
         => type == ModContent.TileType<StorageHeartTile>();
