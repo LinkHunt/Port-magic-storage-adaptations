@@ -67,7 +67,7 @@ public sealed class StorageHeartEntity : ModTileEntity
     private sealed class WithdrawPlan
     {
         public Item Result;
-        public List<(StorageUnitEntity Unit, List<Item> Items)> StagedUnits { get; } = new();
+        public List<(StorageUnitEntity Unit, long ExpectedRevision, List<Item> Items)> StagedUnits { get; } = new();
     }
 
     public override bool IsTileValidForEntity(int x, int y)
@@ -257,7 +257,9 @@ public sealed class StorageHeartEntity : ModTileEntity
         if (!TryCreateWithdrawPlan(lookFor, amount, keepOneIfFavorite, out WithdrawPlan plan))
             return Item.New();
 
-        CommitWithdrawPlan(plan);
+        if (!CommitWithdrawPlan(plan))
+            return Item.New();
+
         return plan.Result;
     }
 
@@ -368,13 +370,15 @@ public sealed class StorageHeartEntity : ModTileEntity
         // below is a sequence of inventory-list reference swaps with guarded framing.
         // Keep commit operations outside the staging catch so an unexpected commit
         // failure is never misreported as a clean rollback.
+        if (!CommitWithdrawPlan(plan))
+            return false;
+
         for (int i = 0; i < slotCount; i++)
         {
             if (changedSlots[i])
                 inventory[i] = stagedInventory[i];
         }
 
-        CommitWithdrawPlan(plan);
         return true;
     }
 
@@ -400,6 +404,7 @@ public sealed class StorageHeartEntity : ModTileEntity
                 if (remaining <= 0)
                     break;
 
+                long revision = unit.InventoryRevision;
                 List<Item> stagedItems = new(unit.Items.Count);
                 foreach (Item stored in unit.Items)
                 {
@@ -475,8 +480,11 @@ public sealed class StorageHeartEntity : ModTileEntity
                         stagedItems.RemoveAt(i);
                 }
 
+                if (unit.InventoryRevision != revision)
+                    return false;
+
                 if (changed)
-                    stagedPlan.StagedUnits.Add((unit, stagedItems));
+                    stagedPlan.StagedUnits.Add((unit, revision, stagedItems));
             }
 
             if (result.IsNull || result.IsAir || result.stack <= 0)
@@ -493,10 +501,18 @@ public sealed class StorageHeartEntity : ModTileEntity
         }
     }
 
-    private static void CommitWithdrawPlan(WithdrawPlan plan)
+    private static bool CommitWithdrawPlan(WithdrawPlan plan)
     {
+        // Reject stale snapshots before changing any Storage Unit.
         foreach (var staged in plan.StagedUnits)
-            staged.Unit.CommitInventorySnapshot(staged.Items);
+            if (!staged.Unit.CanCommitInventorySnapshot(staged.ExpectedRevision))
+                return false;
+
+        foreach (var staged in plan.StagedUnits)
+            if (!staged.Unit.CommitInventorySnapshot(staged.ExpectedRevision, staged.Items))
+                throw new InvalidOperationException("Storage changed during withdrawal commit.");
+
+        return true;
     }
 
     /// <summary>
