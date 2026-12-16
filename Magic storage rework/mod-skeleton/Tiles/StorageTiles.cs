@@ -42,7 +42,16 @@ public sealed class StorageUnitTile : ModTile
 
     public override bool CanKillTile(int i, int j, ref bool blockDamaged)
     {
-        if (TileEntity.TryGet(i, j, out StorageUnitEntity unit) && !unit.IsEmpty)
+        if (!WorldGen.InWorld(i, j))
+            return true;
+
+        // TileEntity positions are stored at the 2x2 object's top-left.
+        // CanKillTile receives the exact clicked cell, which may be any corner.
+        Tile clicked = Main.tile[i, j];
+        int entityX = i - (clicked.TileFrameX % 36 == 18 ? 1 : 0);
+        int entityY = j - (clicked.TileFrameY % 36 == 18 ? 1 : 0);
+
+        if (TileEntity.TryGet(entityX, entityY, out StorageUnitEntity unit) && !unit.IsEmpty)
             return false;
 
         return true;

@@ -58,7 +58,7 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// <summary>Returns a copy of a slot and removes up to amount from that slot.</summary>
     public Item WithdrawSlot(int slot, int amount)
     {
-        if (slot < 0 || slot >= items.Count || amount <= 0)
+        if (Inactive || slot < 0 || slot >= items.Count || amount <= 0)
             return new Item();
 
         Item stored = items[slot];

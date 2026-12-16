@@ -39,6 +39,8 @@ public sealed class StorageHeartEntity : ModTileEntity
         if (source == null || source.IsAir)
             return 0;
 
+        // Deposit consumes the accepted quantity from the caller's Item, matching
+        // the original Magic Storage contract. Any unaccepted remainder stays there.
         int initialStack = source.stack;
         int remaining = initialStack;
         foreach (StorageUnitEntity unit in GetStorageUnits())
@@ -50,6 +52,11 @@ public sealed class StorageHeartEntity : ModTileEntity
             remaining -= accepted;
             source.stack = remaining;
         }
+
+        if (remaining <= 0)
+            source.TurnToAir();
+        else
+            source.stack = remaining;
 
         return initialStack - remaining;
     }
