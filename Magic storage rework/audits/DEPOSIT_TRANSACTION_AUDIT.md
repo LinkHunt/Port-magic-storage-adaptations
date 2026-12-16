@@ -45,7 +45,7 @@ Scope: single-player transfer from one source Item into all active Storage Units
 
 ## Static review findings
 
-- Existing-stack merge precedes new-slot allocation inside each unit.
+- Existing-stack merge precedes new-slot allocation inside each unit, including when the unit has reached its slot-count capacity. A full slot count prevents only new slot allocation; it must not prevent topping up partial stacks.
 - Heart-level iteration allows one source stack to span multiple active Storage Units.
 - New entries are cloned from the original Item, preserving prefix and serialized ModItem/GlobalItem data.
 - Stack merging is conservative: if full ItemIO identity cannot be serialized, the items are not merged.
@@ -61,10 +61,11 @@ Scope: single-player transfer from one source Item into all active Storage Units
 
 ## Required tests
 
-- [ ] Existing compatible stack fills before a new slot is allocated.
+- [x] Existing compatible stack fills before a new slot is allocated, even when the unit has no free slots.
 - [ ] One input stack merges into existing stacks across multiple units.
 - [ ] Remaining quantity creates new entries across multiple units.
 - [ ] Full network leaves exact remainder in the source Item.
+- [ ] Unit at slot capacity still accepts compatible items into partial existing stacks.
 - [ ] Inactive units are skipped and retain their contents.
 - [ ] Invalid/multiple-Heart network leaves source unchanged.
 - [ ] Prefix and custom ItemIO data survive insertion and world save/load.

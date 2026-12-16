@@ -24,7 +24,7 @@ Last updated: 2026-12-16
 - [ ] Runtime placement and TileEntity lifecycle (including validation that advanced item placement initializes the correct tier).
 - [ ] Save/load round-trip on device.
 - [x] Conservative stack merge: explicit type/prefix checks, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree. The transfer uses BunnyLoader `ItemLoader.StackItems` with `infiniteSource: true`, so native stack hooks run while source quantity remains under Heart-level accounting. Merging is disabled when identity serialization throws.
-- [x] Storage Unit insertion fills compatible existing stacks before allocating new slots and returns an accepted count.
+- [x] Storage Unit insertion fills compatible existing stacks before allocating new slots and returns an accepted count. Reaching slot-count capacity does not block topping up existing partial stacks; it only blocks creation of new slots.
 - [x] Storage Heart distributes a source Item across active connected units and preserves unaccepted remainder.
 - [x] Per-unit deposit staging: clone the complete unit inventory, apply merge hooks and new-slot cloning to detached Items, then commit by swapping the inventory-list reference only after the whole insertion succeeds. A staging exception returns zero and leaves the live unit inventory unchanged.
 - [ ] Runtime exception-injection and multi-unit tests to confirm no loss/duplication, including third-party hooks with external side effects.
@@ -98,3 +98,5 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - The source Item passed into native stack hooks is a detached clone. Heart-level source reduction remains after each unit reports a committed accepted count.
 - Tile framing is treated as cosmetic after commit; a framing exception is contained so a successful inventory commit is not reported as a failed deposit.
 - This is source-level exception containment, not proof of runtime safety. External side effects performed by arbitrary third-party hooks cannot be rolled back by MSR. Runtime exception injection, multi-unit tests, build, and save/load tests remain pending.
+
+- Follow-up edge-case fix: removed the early `IsFull` rejection from insertion. A unit whose slot list is at capacity can still have partially filled stacks, and original Magic Storage tops those up before considering free-slot capacity.
