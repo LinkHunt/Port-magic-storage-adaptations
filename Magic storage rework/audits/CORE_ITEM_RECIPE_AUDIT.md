@@ -78,3 +78,19 @@ MSR registers the same AnyChest predicate and AnySilverBar alternatives. AnyDiam
 ## Validation status
 
 Static code review only. No BunnyLoader compilation, package build, item registration test, recipe-menu test, placement/drop test, or in-game test has been run. The code should be treated as an implementation slice, not a playable release.
+
+
+## Multi-style Storage Unit implementation (2026-12-16)
+
+The original `CrossMod/Default/StorageUnitTiers.cs` and `Components/StorageUnit.cs` were checked directly. They define one shared Storage Unit tile with tier rows 0-7 and six state columns. The horizontal frame columns are empty, partially full, full, then the same three fullness states while inactive. Tier rows are Basic 0, Demonite 1, Crimtane 2, Hellstone 3, Hallowed 4, Blue Chlorophyte 5, Luminite 6 and Terra 7.
+
+MSR now has:
+- Tier-specific placeable item types using the matching original item textures and placement row.
+- Shared tile object data configured with the original six horizontal styles.
+- `StorageUnitFraming` to derive and apply all four 2x2 tile frames from tier, used slots and inactive state.
+- Frame refresh after insert, withdraw and successful tier change.
+- Single-player right-click upgrade application. An upgrade is consumed only after the entity accepts the exact next tier.
+- Per-style item drops for each tier.
+- Tier conversion recipes matching the original branch graph: Basic -> Demonite/Crimtane; either tier-1 branch -> Hellstone; then the linear late-game chain.
+
+The item drop style mapping and actual TileObjectData placement behavior still require an in-game check. This is not compile-verified. Terra's conversion recipe references the Terra Upgrade item, whose own recipe is intentionally absent until Radiant Jewel exists in the selected MSR scope.
