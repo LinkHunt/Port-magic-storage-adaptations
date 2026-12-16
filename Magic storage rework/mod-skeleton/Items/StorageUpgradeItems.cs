@@ -12,6 +12,7 @@ namespace magicstoragerework.Items;
 public abstract class StorageUpgradeItem : ModItem
 {
     public abstract int TargetTier { get; }
+    public abstract int TargetStyle { get; }
     protected virtual int UpgradeRarity => ItemRarityID.Blue;
     protected virtual int UpgradeValue => 0;
     public override string Texture => "Assets/original/Items/UpgradeDemonite";
@@ -28,12 +29,13 @@ public abstract class StorageUpgradeItem : ModItem
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
 
     public bool TryApply(StorageUnitEntity unit)
-        => unit != null && unit.TryUpgradeTo(TargetTier);
+        => unit != null && unit.TryUpgradeTo(TargetTier, TargetStyle);
 }
 
 public sealed class DemoniteStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.DemoniteCrimtane;
+    public override int TargetStyle => StorageTier.StyleDemonite;
     protected override int UpgradeValue => Item.sellPrice(silver: 32);
     public override string Texture => "Assets/original/Items/UpgradeDemonite";
     public override void AddRecipes() => CreateRecipe()
@@ -44,6 +46,7 @@ public sealed class DemoniteStorageUpgradeItem : StorageUpgradeItem
 public sealed class CrimtaneStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.DemoniteCrimtane;
+    public override int TargetStyle => StorageTier.StyleCrimtane;
     protected override int UpgradeValue => Item.sellPrice(silver: 32);
     public override string Texture => "Assets/original/Items/UpgradeCrimtane";
     public override void AddRecipes() => CreateRecipe()
@@ -54,6 +57,7 @@ public sealed class CrimtaneStorageUpgradeItem : StorageUpgradeItem
 public sealed class HellstoneStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Hellstone;
+    public override int TargetStyle => StorageTier.StyleHellstone;
     protected override int UpgradeRarity => ItemRarityID.Green;
     protected override int UpgradeValue => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/UpgradeHellstone";
@@ -65,6 +69,7 @@ public sealed class HellstoneStorageUpgradeItem : StorageUpgradeItem
 public sealed class HallowedStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Hallowed;
+    public override int TargetStyle => StorageTier.StyleHallowed;
     protected override int UpgradeRarity => ItemRarityID.LightRed;
     protected override int UpgradeValue => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/UpgradeHallowed";
@@ -78,6 +83,7 @@ public sealed class HallowedStorageUpgradeItem : StorageUpgradeItem
 public sealed class BlueChlorophyteStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.BlueChlorophyte;
+    public override int TargetStyle => StorageTier.StyleBlueChlorophyte;
     protected override int UpgradeRarity => ItemRarityID.Lime;
     protected override int UpgradeValue => Item.sellPrice(gold: 1);
     public override string Texture => "Assets/original/Items/UpgradeBlueChlorophyte";
@@ -90,6 +96,7 @@ public sealed class BlueChlorophyteStorageUpgradeItem : StorageUpgradeItem
 public sealed class LuminiteStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Luminite;
+    public override int TargetStyle => StorageTier.StyleLuminite;
     protected override int UpgradeRarity => ItemRarityID.Red;
     protected override int UpgradeValue => Item.sellPrice(gold: 1, silver: 50);
     public override string Texture => "Assets/original/Items/UpgradeLuminite";
@@ -104,6 +111,7 @@ public sealed class LuminiteStorageUpgradeItem : StorageUpgradeItem
 public sealed class TerraStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Terra;
+    public override int TargetStyle => StorageTier.StyleTerra;
     protected override int UpgradeRarity => ItemRarityID.Purple;
     protected override int UpgradeValue => Item.sellPrice(gold: 10);
     public override string Texture => "Assets/original/Items/UpgradeTerra";
