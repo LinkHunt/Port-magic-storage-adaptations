@@ -119,8 +119,6 @@ public sealed class BasicStorageUnitItem : CorePlaceableItem
             .AddTile(TileID.WorkBenches)
             .Register();
 
-        CreateRecipe().AddIngredient<DemoniteStorageUpgradeItem>().Register();
-        CreateRecipe().AddIngredient<CrimtaneStorageUpgradeItem>().Register();
     }
 }
 
@@ -157,8 +155,11 @@ public sealed class HellstoneStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/StorageUnitHellstone";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<DemoniteStorageUnitItem>().AddIngredient<HellstoneStorageUpgradeItem>().Register();
+    public override void AddRecipes()
+    {
+        CreateRecipe().AddIngredient<DemoniteStorageUnitItem>().AddIngredient<HellstoneStorageUpgradeItem>().Register();
+        CreateRecipe().AddIngredient<CrimtaneStorageUnitItem>().AddIngredient<HellstoneStorageUpgradeItem>().Register();
+    }
 }
 
 public sealed class HallowedStorageUnitItem : CorePlaceableItem
