@@ -20,6 +20,7 @@ public sealed class StorageUnitEntity : ModTileEntity
     private bool inactive;
 
     public int Tier { get; private set; } = StorageTier.Basic;
+    public int Style { get; private set; } = StorageTier.StyleBasic;
     public bool Inactive
     {
         get => inactive;
@@ -130,14 +131,42 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// Applies a valid next-tier upgrade while preserving all stored Item instances.
     /// Returns false for downgrades, skipped tiers, and already-max-tier units.
     /// </summary>
-    public bool TryUpgradeTo(int targetTier)
+    public bool TryUpgradeTo(int targetTier, int targetStyle)
     {
-        if (Inactive || !StorageTier.CanUpgradeTo(Tier, targetTier))
+        if (Inactive
+            || !StorageTier.CanUpgradeTo(Tier, targetTier)
+            || !StorageTier.IsStyleForTier(targetTier, targetStyle))
             return false;
 
         Tier = StorageTier.Clamp(targetTier);
+        Style = targetStyle;
         RefreshTileFrame();
         return true;
+    }
+
+    /// <summary>
+    /// Placement styles are encoded in the tile's frame row. Read that row once
+    /// the TileEntity is active so placing Demonite/Crimtane variants initializes
+    /// both their shared capacity tier and their distinct sprite identity.
+    /// </summary>
+    public override void Update()
+    {
+        if (!WorldGen.InWorld(Position.X, Position.Y))
+            return;
+
+        Tile tile = Main.tile[Position.X, Position.Y];
+        if (!tile.HasTile || tile.TileType != ModContent.TileType<StorageUnitTile>())
+            return;
+
+        int style = tile.TileFrameY / 36;
+        if (!StorageTier.TryGetTierFromStyle(style, out int tier))
+            return;
+
+        if (Style == style && Tier == tier)
+            return;
+
+        Style = style;
+        Tier = tier;
     }
 
     public void RefreshTileFrame() => StorageUnitFraming.Apply(this);
@@ -146,6 +175,7 @@ public sealed class StorageUnitEntity : ModTileEntity
     {
         tag["schema"] = 1;
         tag["tier"] = Tier;
+        tag["style"] = Style;
         tag["inactive"] = Inactive;
         tag["items"] = items.Select(ItemIO.Save).ToList();
     }
@@ -153,6 +183,18 @@ public sealed class StorageUnitEntity : ModTileEntity
     public override void LoadData(TagCompound tag)
     {
         Tier = StorageTier.Clamp(tag.ContainsKey("tier") ? tag.GetInt("tier") : StorageTier.Basic);
+        Style = tag.ContainsKey("style") && StorageTier.IsStyleForTier(Tier, tag.GetInt("style"))
+            ? tag.GetInt("style")
+            : Tier switch
+            {
+                StorageTier.Basic => StorageTier.StyleBasic,
+                StorageTier.DemoniteCrimtane => StorageTier.StyleDemonite,
+                StorageTier.Hellstone => StorageTier.StyleHellstone,
+                StorageTier.Hallowed => StorageTier.StyleHallowed,
+                StorageTier.BlueChlorophyte => StorageTier.StyleBlueChlorophyte,
+                StorageTier.Luminite => StorageTier.StyleLuminite,
+                _ => StorageTier.StyleTerra
+            };
         inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
         items.Clear();
 
