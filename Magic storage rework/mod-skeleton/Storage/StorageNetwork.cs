@@ -16,12 +16,16 @@ public sealed class StorageNetworkResult
     public string Error { get; internal set; }
     public StorageHeartEntity Heart { get; internal set; }
     public List<StorageUnitEntity> Units { get; } = new();
+    public List<Point16> Accesses { get; } = new();
+    public List<Point16> CraftingUnits { get; } = new();
 }
 
 /// <summary>
-/// Single-player adjacency scan. Connectors are 1x1; Heart and Unit are 2x2.
-/// All cells are visited, then multi-tile cells are collapsed to their top-left
-/// entity coordinate. A network is usable only when it contains exactly one Heart.
+/// Single-player adjacency scan. Connectors are 1x1; Heart, Unit, Storage Access
+/// and Crafting Unit are 2x2. All cells are visited, then multi-tile cells are
+/// collapsed to their top-left owner. Access/Crafting tiles are network nodes
+/// even though their interaction entities are implemented in later slices.
+/// A network is usable only when it contains exactly one Heart.
 /// </summary>
 public static class StorageNetwork
 {
@@ -32,7 +36,7 @@ public static class StorageNetwork
         new Point16(0, 1), new Point16(0, -1)
     };
 
-    private enum CellKind { Heart, Unit, Connector }
+    private enum CellKind { Heart, Unit, Connector, Access, Crafting }
 
     private static CellKind? KindAt(int x, int y)
     {
@@ -49,6 +53,10 @@ public static class StorageNetwork
             return CellKind.Unit;
         if (tile.TileType == ModContent.TileType<StorageConnectorTile>())
             return CellKind.Connector;
+        if (tile.TileType == ModContent.TileType<StorageAccessTile>())
+            return CellKind.Access;
+        if (tile.TileType == ModContent.TileType<CraftingAccessTile>())
+            return CellKind.Crafting;
 
         return null;
     }
@@ -116,10 +124,24 @@ public static class StorageNetwork
         }
 
         result.Heart = heart;
-        foreach (var owner in owners.Where(pair => pair.Value == CellKind.Unit))
+
+        // Stable world-coordinate order makes deposit distribution repeatable
+        // between repeated scans instead of depending on dictionary enumeration.
+        foreach (var owner in owners.OrderBy(pair => pair.Key.Y).ThenBy(pair => pair.Key.X))
         {
-            if (TileEntity.TryGet(owner.Key.X, owner.Key.Y, out StorageUnitEntity unit) && !unit.Inactive)
-                result.Units.Add(unit);
+            switch (owner.Value)
+            {
+                case CellKind.Unit:
+                    if (TileEntity.TryGet(owner.Key.X, owner.Key.Y, out StorageUnitEntity unit) && !unit.Inactive)
+                        result.Units.Add(unit);
+                    break;
+                case CellKind.Access:
+                    result.Accesses.Add(new Point16((short)owner.Key.X, (short)owner.Key.Y));
+                    break;
+                case CellKind.Crafting:
+                    result.CraftingUnits.Add(new Point16((short)owner.Key.X, (short)owner.Key.Y));
+                    break;
+            }
         }
 
         result.Valid = true;
