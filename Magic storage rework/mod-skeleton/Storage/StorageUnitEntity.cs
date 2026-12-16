@@ -80,15 +80,27 @@ public sealed class StorageUnitEntity : ModTileEntity
             if (transfer <= 0)
                 continue;
 
-            ItemLoader.OnStack(stored, source, transfer);
-            stored.stack += transfer;
+            // Use BunnyLoader's native stack operation so item hooks and stack
+            // transfer semantics stay aligned with the game's own inventory code.
+            // infiniteSource keeps source.stack unchanged; this method accounts for
+            // the accepted quantity and the Heart updates the caller's remainder.
+            ItemLoader.StackItems(
+                stored,
+                source,
+                out int transferred,
+                infiniteSource: true,
+                numToTransfer: transfer);
+
+            if (transferred <= 0)
+                continue;
+
             if (source.favorited)
                 stored.favorited = true;
             if (source.newAndShiny)
                 stored.newAndShiny = true;
 
-            remaining -= transfer;
-            accepted += transfer;
+            remaining -= transferred;
+            accepted += transferred;
         }
 
         while (remaining > 0 && items.Count < Capacity)
