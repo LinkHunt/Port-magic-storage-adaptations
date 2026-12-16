@@ -14,10 +14,11 @@ Last updated: 2026-12-16
 - [x] Storage Unit TileEntity with tier, inactive state, slot inventory, and ItemIO-based save/load.
 - [x] Per-entry exception isolation during item load.
 - [x] Storage Heart TileEntity coordinator.
-- [x] Four-neighbour network scan across Heart, Unit, Connector, Storage Access, and Crafting Unit tiles.
-- [x] Network validation requires exactly one Heart.
+- [x] Admin-style network architecture: `StorageNetworkScan` performs four-neighbour cell discovery and owner summarization; `StorageNetwork.Resolve` resolves summarized owners to Heart/Unit entities and Access/Crafting positions.
+- [x] Network validation requires exactly one Heart; a truncated scan is rejected rather than exposing a partial network.
 - [x] Storage placement rejects a component that would connect two Hearts, matching original `StorageComponent.CanPlace`.
-- [x] Network discovery records Access/Crafting node positions while resolving active Storage Units in stable world-coordinate order.
+- [x] Network discovery recognizes the same five node kinds as admin: Heart, Unit, Connector, Access, and Crafting. The generic `StorageComponentTile` is not treated as a network node in this admin-parity pass.
+- [x] Access/Crafting positions are recorded and active Storage Units are resolved in stable world-coordinate order.
 - [x] Non-empty Storage Units cannot be broken through any clicked cell of the 2x2 tile (top-left entity coordinate normalization).
 
 ### Known incomplete work
@@ -68,12 +69,22 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 
 ## Phase 1 - Network discovery integration (2026-12-16)
 
-- Expanded network tile classification to include Storage Access and Crafting Unit. These tiles now remain traversable network nodes instead of accidentally splitting a connected network.
-- Added the generic Storage Component tile as a traversable, non-entity network node after confirming original adjacency includes all StorageComponent-derived tiles.
-- Added Access and Crafting Unit top-left positions to the resolved result for later interaction/UI integration; their TileEntity interaction behavior is not implemented by this change.
+- Network discovery recognizes the admin reference's five node kinds: Heart, Storage Unit, Connector, Storage Access, and Crafting Unit.
+- Generic `StorageComponentTile` is deliberately not a network node in this admin-parity implementation; this differs from the broader original component hierarchy and should not be silently treated as connected.
+- Access and Crafting Unit top-left positions are captured for UI/crafting integration.
 - Active Storage Units are resolved in stable Y-then-X world-coordinate order so deposit distribution does not depend on incidental dictionary enumeration.
-- Connector remains a passive 1x1 bridge; Heart, Storage Unit, Storage Access and Crafting Unit are treated as multi-tile nodes and collapsed through `TileObjectData.TopLeft`.
+- Connector remains a passive 1x1 bridge; Heart, Storage Unit, Storage Access, and Crafting Unit owners are collapsed through `TileObjectData.TopLeft`.
 - This remains source-level implementation only. No build, placement, connector adjacency, save/load reconstruction, or in-game test has been run.
+
+## Phase 1 - Admin-style network architecture (2026-12-16)
+
+- Split network discovery from entity resolution to mirror the admin reference's `NetworkScan` / `NetworkAccess` separation.
+- Added `StorageNetworkScan.Scan`: four-neighbour breadth-first discovery over storage tile cells with a 6000-cell limit.
+- Added `StorageNetworkScan.Summarize`: collapses discovered cells to one owner per multi-tile using `TileObjectData.TopLeft`, then groups owners by node kind and validates the Heart count.
+- `StorageNetwork.Resolve` now performs the entity-resolution role: resolves the Heart, Storage Units, Access nodes, and Crafting nodes from the summary.
+- Retained MSR-specific integrity protections: truncated scans fail closed; missing or invalid Storage Unit entities invalidate the network rather than silently omitting their inventory; active units remain sorted Y-then-X for deterministic deposit distribution.
+- This mirrors the admin's discovery/resolution architecture and five recognized node kinds, without adopting its reduced item storage model or permissive missing-unit handling.
+- Source changes only. No compile, in-game, save/load, or connector-adjacency test has been run.
 
 ## Phase 1 - Deposit transaction source audit (2026-12-16)
 
