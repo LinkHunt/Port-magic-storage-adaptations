@@ -60,14 +60,8 @@ public sealed class StorageUnitTile : ModTile
         TileObjectData.newTile.HookPostPlaceMyPlayer =
             ModContent.GetInstance<StorageUnitEntity>().Generic_HookPostPlaceMyPlayer;
         TileObjectData.addTile(Type);
-        RegisterItemDrop(ModContent.ItemType<BasicStorageUnitItem>(), 0);
-        RegisterItemDrop(ModContent.ItemType<DemoniteStorageUnitItem>(), 1);
-        RegisterItemDrop(ModContent.ItemType<CrimtaneStorageUnitItem>(), 2);
-        RegisterItemDrop(ModContent.ItemType<HellstoneStorageUnitItem>(), 3);
-        RegisterItemDrop(ModContent.ItemType<HallowedStorageUnitItem>(), 4);
-        RegisterItemDrop(ModContent.ItemType<BlueChlorophyteStorageUnitItem>(), 5);
-        RegisterItemDrop(ModContent.ItemType<LuminiteStorageUnitItem>(), 6);
-        RegisterItemDrop(ModContent.ItemType<TerraStorageUnitItem>(), 7);
+        // Every tier drops the same generic Storage Unit item, as in admin reference.
+        RegisterItemDrop(ModContent.ItemType<StorageUnitItem>());
         AddMapEntry(new Color(115, 125, 165));
     }
 
@@ -83,7 +77,7 @@ public sealed class StorageUnitTile : ModTile
             return true;
 
         Item held = Main.LocalPlayer.HeldItem;
-        if (!TryGetUpgradeTarget(held.type, out int targetTier, out int targetStyle))
+        if (!TryGetUpgradeTarget(held.type, out int targetTier))
         {
             Main.NewText($"Storage Unit: {unit.UsedSlots}/{unit.Capacity} slots. Hold a matching Storage Upgrade and tap to upgrade.");
             return true;
@@ -97,15 +91,14 @@ public sealed class StorageUnitTile : ModTile
             return true;
         }
 
-        if (!StorageTier.CanUpgradeTo(unit.Tier, targetTier)
-            || !StorageTier.IsStyleForTier(targetTier, targetStyle))
+        if (!StorageTier.CanUpgradeTo(unit.Tier, targetTier))
         {
             Main.NewText("That Storage Upgrade does not match this Storage Unit's current tier.");
             return true;
         }
 
         // Change the existing TileEntity in place. Its stored Item list is untouched.
-        if (!unit.TryUpgradeTo(targetTier, targetStyle))
+        if (!unit.TryUpgradeTo(targetTier))
         {
             Main.NewText("Storage Unit upgrade failed. No item was consumed.");
             return true;
@@ -123,25 +116,24 @@ public sealed class StorageUnitTile : ModTile
         return true;
     }
 
-    private static bool TryGetUpgradeTarget(int itemType, out int targetTier, out int targetStyle)
+    private static bool TryGetUpgradeTarget(int itemType, out int targetTier)
     {
-        if (itemType == ModContent.ItemType<DemoniteStorageUpgradeItem>())
-        { targetTier = StorageTier.DemoniteCrimtane; targetStyle = StorageTier.StyleDemonite; return true; }
-        if (itemType == ModContent.ItemType<CrimtaneStorageUpgradeItem>())
-        { targetTier = StorageTier.DemoniteCrimtane; targetStyle = StorageTier.StyleCrimtane; return true; }
+        // Demonite and Crimtane are alternate Upgrade Items for the same 80-slot tier.
+        if (itemType == ModContent.ItemType<DemoniteStorageUpgradeItem>()
+            || itemType == ModContent.ItemType<CrimtaneStorageUpgradeItem>())
+        { targetTier = StorageTier.DemoniteCrimtane; return true; }
         if (itemType == ModContent.ItemType<HellstoneStorageUpgradeItem>())
-        { targetTier = StorageTier.Hellstone; targetStyle = StorageTier.StyleHellstone; return true; }
+        { targetTier = StorageTier.Hellstone; return true; }
         if (itemType == ModContent.ItemType<HallowedStorageUpgradeItem>())
-        { targetTier = StorageTier.Hallowed; targetStyle = StorageTier.StyleHallowed; return true; }
+        { targetTier = StorageTier.Hallowed; return true; }
         if (itemType == ModContent.ItemType<BlueChlorophyteStorageUpgradeItem>())
-        { targetTier = StorageTier.BlueChlorophyte; targetStyle = StorageTier.StyleBlueChlorophyte; return true; }
+        { targetTier = StorageTier.BlueChlorophyte; return true; }
         if (itemType == ModContent.ItemType<LuminiteStorageUpgradeItem>())
-        { targetTier = StorageTier.Luminite; targetStyle = StorageTier.StyleLuminite; return true; }
+        { targetTier = StorageTier.Luminite; return true; }
         if (itemType == ModContent.ItemType<TerraStorageUpgradeItem>())
-        { targetTier = StorageTier.Terra; targetStyle = StorageTier.StyleTerra; return true; }
+        { targetTier = StorageTier.Terra; return true; }
 
         targetTier = -1;
-        targetStyle = -1;
         return false;
     }
 
