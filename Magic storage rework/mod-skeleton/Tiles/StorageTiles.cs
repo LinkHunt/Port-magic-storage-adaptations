@@ -10,6 +10,7 @@ namespace magicstoragerework.Tiles;
 
 public sealed class StorageHeartTile : ModTile
 {
+    public override string Texture => "Assets/original/Components/StorageHeart";
     public override void SetStaticDefaults()
     {
         Main.tileFrameImportant[Type] = true;
@@ -28,6 +29,7 @@ public sealed class StorageHeartTile : ModTile
 
 public sealed class StorageUnitTile : ModTile
 {
+    public override string Texture => "Assets/original/Components/StorageUnit";
     public override void SetStaticDefaults()
     {
         Main.tileFrameImportant[Type] = true;
@@ -63,6 +65,7 @@ public sealed class StorageUnitTile : ModTile
 
 public sealed class StorageConnectorTile : ModTile
 {
+    public override string Texture => "Assets/original/Components/StorageConnector";
     public override void SetStaticDefaults()
     {
         Main.tileFrameImportant[Type] = true;
