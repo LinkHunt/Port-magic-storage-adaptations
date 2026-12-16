@@ -20,6 +20,14 @@ public static class StorageTier
 
     public static int GetCapacity(int tier) => Capacities[Clamp(tier)];
 
+    private static readonly string[] Names =
+    {
+        "Basic", "Demonite/Crimtane", "Hellstone", "Hallowed",
+        "Blue Chlorophyte", "Luminite", "Terra"
+    };
+
+    public static string GetName(int tier) => Names[Clamp(tier)];
+
     public static bool CanUpgradeTo(int currentTier, int targetTier)
     {
         if (targetTier < 0 || targetTier >= Capacities.Length)
