@@ -23,13 +23,28 @@ internal static class StorageItemStacking
             || destination.prefix != source.prefix)
             return false;
 
+        return SameIdentity(destination, source);
+    }
+
+    /// <summary>
+    /// Tests whether two Items represent the same stack identity without requiring
+    /// the destination to have free stack capacity. Used for extraction matching.
+    /// </summary>
+    public static bool SameIdentity(Item first, Item second)
+    {
+        if (first == null || second == null
+            || first.IsAir || second.IsAir
+            || first.type != second.type
+            || first.prefix != second.prefix)
+            return false;
+
         // Matches original Magic Storage's StorageAggregator default path.
-        if (!ItemLoader.CanStack(destination, source))
+        if (!ItemLoader.CanStack(first, second))
             return false;
 
         try
         {
-            return GetIdentity(destination).SequenceEqual(GetIdentity(source));
+            return GetIdentity(first).SequenceEqual(GetIdentity(second));
         }
         catch
         {

@@ -183,6 +183,23 @@ public sealed class StorageUnitEntity : ModTileEntity
     }
 
     /// <summary>
+    /// Commits a complete detached inventory snapshot prepared by a Heart-level
+    /// multi-unit transaction. The caller must finish all fallible staging first.
+    /// </summary>
+    internal void CommitInventorySnapshot(List<Item> snapshot)
+    {
+        items = snapshot;
+        try
+        {
+            RefreshTileFrame();
+        }
+        catch
+        {
+            // Inventory state is authoritative; framing can be repaired on Update.
+        }
+    }
+
+    /// <summary>
     /// Applies a valid next-tier upgrade while preserving all stored Item instances.
     /// Returns false for downgrades, skipped tiers, and already-max-tier units.
     /// </summary>

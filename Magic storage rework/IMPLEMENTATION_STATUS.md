@@ -100,3 +100,12 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - This is source-level exception containment, not proof of runtime safety. External side effects performed by arbitrary third-party hooks cannot be rolled back by MSR. Runtime exception injection, multi-unit tests, build, and save/load tests remain pending.
 
 - Follow-up edge-case fix: removed the early `IsFull` rejection from insertion. A unit whose slot list is at capacity can still have partially filled stacks, and original Magic Storage tops those up before considering free-slot capacity.
+
+
+## Phase 1 - Withdraw transaction source audit (2026-12-16)
+
+- Compared original `TEStorageHeart.Withdraw` and `TEStorageUnit.WithdrawFromItemCollection` semantics, including reverse slot traversal, item identity, favorite retention, and aggregation of quantities from multiple units.
+- Compared admin `Transfer.Withdraw` as a flow reference. Its reduced type/prefix/stack inventory model was not adopted.
+- Added network-level staged extraction returning one detached full Item stack. All affected unit snapshots are committed only after clone, identity, and native stack-hook work completes.
+- Player inventory insertion remains a separate pending transaction. The current method returns the extracted Item to its caller and does not mutate player inventory.
+- No compile, runtime, exception-injection, save/load, or device test has been run.
