@@ -34,7 +34,26 @@ public sealed class StorageHeartTile : ModTile
     }
 
     public override void KillMultiTile(int i, int j, int frameX, int frameY)
-        => ModContent.GetInstance<StorageHeartEntity>().Kill(i, j);
+    {
+        if (Main.netMode != NetmodeID.MultiplayerClient
+            && TileEntity.TryGet(i, j, out StorageHeartEntity heart))
+        {
+            var source = new EntitySource_TileBreak(i, j);
+            var area = new Microsoft.Xna.Framework.Rectangle(i * 16, j * 16, 32, 32);
+
+            // Match the admin reference: installed stations and gravestones are returned
+            // when their owning Heart is destroyed, rather than silently deleted.
+            foreach (Item item in heart.Stations.Concat(heart.Graves))
+            {
+                if (item.IsNull || item.IsAir || item.stack <= 0)
+                    continue;
+
+                Item.NewItem(source, area, item.type, item.stack, item.prefix, NewItemOwnership.None);
+            }
+        }
+
+        ModContent.GetInstance<StorageHeartEntity>().Kill(i, j);
+    }
 }
 
 public sealed class StorageUnitTile : ModTile
