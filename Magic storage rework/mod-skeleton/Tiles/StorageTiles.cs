@@ -4,6 +4,7 @@ using Terraria.DataStructures;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
 using magicstoragerework.Components;
+using magicstoragerework.Items;
 using magicstoragerework.Storage;
 
 namespace magicstoragerework.Tiles;
@@ -20,6 +21,7 @@ public sealed class StorageHeartTile : ModTile
         TileObjectData.newTile.HookPostPlaceMyPlayer =
             ModContent.GetInstance<StorageHeartEntity>().Generic_HookPostPlaceMyPlayer;
         TileObjectData.addTile(Type);
+        RegisterItemDrop(ModContent.ItemType<StorageHeartItem>());
         AddMapEntry(new Color(190, 65, 80));
     }
 
@@ -39,6 +41,7 @@ public sealed class StorageUnitTile : ModTile
         TileObjectData.newTile.HookPostPlaceMyPlayer =
             ModContent.GetInstance<StorageUnitEntity>().Generic_HookPostPlaceMyPlayer;
         TileObjectData.addTile(Type);
+        RegisterItemDrop(ModContent.ItemType<BasicStorageUnitItem>());
         AddMapEntry(new Color(115, 125, 165));
     }
 
@@ -72,6 +75,7 @@ public sealed class StorageConnectorTile : ModTile
         Main.tileSolid[Type] = false;
         TileObjectData.newTile.CopyFrom(TileObjectData.Style1x1);
         TileObjectData.addTile(Type);
+        RegisterItemDrop(ModContent.ItemType<StorageConnectorItem>());
         AddMapEntry(new Color(145, 145, 155));
     }
 }
