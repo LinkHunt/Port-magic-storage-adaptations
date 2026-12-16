@@ -13,8 +13,8 @@ public sealed class StorageComponentItem : CorePlaceableItem
     public override void AddRecipes()
     {
         CreateRecipe()
-            .AddRecipeGroup(RecipeGroupID.Wood, 10)
-            .AddRecipeGroup(RecipeGroupID.IronBar, 2)
+            .AddRecipeGroup("Wood", 10)
+            .AddRecipeGroup("IronBar", 2)
             .AddTile(TileID.WorkBenches)
             .Register();
     }
@@ -94,8 +94,8 @@ public sealed class StorageConnectorItem : CorePlaceableItem
     public override void AddRecipes()
     {
         CreateRecipe(16)
-            .AddRecipeGroup(RecipeGroupID.Wood, 16)
-            .AddRecipeGroup(RecipeGroupID.IronBar)
+            .AddRecipeGroup("Wood", 16)
+            .AddRecipeGroup("IronBar")
             .AddTile(TileID.WorkBenches)
             .Register();
     }
