@@ -211,7 +211,6 @@ public static class RecipeEvaluator
                     continue;
 
                 player.adjTile[tile] = true;
-                TileLoader.AdjTiles(player, tile);
             }
 
             return Recipe.PlayerMeetsTileRequirements(player, recipe);
@@ -339,18 +338,15 @@ public static class RecipeEvaluator
                 int tile = item.createTile;
                 if (tile >= 0 && tile < TileLoader.TileCount)
                 {
-                    if (tile < TileID.Sets.CountsAsWaterSource.Length
-                        && TileID.Sets.CountsAsWaterSource[tile])
-                        player.adjWater = true;
-                    if (tile < TileID.Sets.CountsAsLavaSource.Length
-                        && TileID.Sets.CountsAsLavaSource[tile])
+                    // BunnyLoader exposes the crafting-specific lava/honey
+                    // tile sets. Water and shimmer source sets are not exposed
+                    // by the inspected API, so those are not guessed here.
+                    if (tile < TileID.Sets.CountsAsLavaForCrafting.Length
+                        && TileID.Sets.CountsAsLavaForCrafting[tile])
                         player.adjLava = true;
-                    if (tile < TileID.Sets.CountsAsHoneySource.Length
-                        && TileID.Sets.CountsAsHoneySource[tile])
+                    if (tile < TileID.Sets.CountsAsHoneyForCrafting.Length
+                        && TileID.Sets.CountsAsHoneyForCrafting[tile])
                         player.adjHoney = true;
-                    if (tile < TileID.Sets.CountsAsShimmerSource.Length
-                        && TileID.Sets.CountsAsShimmerSource[tile])
-                        player.adjShimmer = true;
 
                     if (tile == TileID.AlchemyTable)
                         player.alchemyTable = true;
