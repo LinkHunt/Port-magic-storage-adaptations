@@ -203,23 +203,6 @@ public sealed class StorageUnitEntity : ModTileEntity
     }
 
     /// <summary>
-    /// Applies a valid next-tier upgrade while preserving all stored Item instances.
-    /// Returns false for downgrades, skipped tiers, and already-max-tier units.
-    /// </summary>
-    public bool TryUpgradeTo(int targetTier, int targetStyle)
-    {
-        if (Inactive
-            || !StorageTier.CanUpgradeTo(Tier, targetTier)
-            || !StorageTier.IsStyleForTier(targetTier, targetStyle))
-            return false;
-
-        Tier = StorageTier.Clamp(targetTier);
-        Style = targetStyle;
-        RefreshTileFrame();
-        return true;
-    }
-
-    /// <summary>
     /// Placement styles are encoded in the tile's frame row. Read that row once
     /// the TileEntity is active so placing Demonite/Crimtane variants initializes
     /// both their shared capacity tier and their distinct sprite identity.
