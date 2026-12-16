@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
+using Terraria.ModLoader.IO;
 using magicstoragerework.Components;
 
 namespace magicstoragerework.Storage;
@@ -38,6 +39,8 @@ public static class RecipeExecution
         public readonly int Stack;
         public readonly int Prefix;
         public readonly bool Favorited;
+        public readonly bool NewAndShiny;
+        public readonly string SavedItemData;
 
         public PlayerSlotFingerprint(Item item)
         {
@@ -45,13 +48,23 @@ public static class RecipeExecution
             Stack = item.stack;
             Prefix = item.prefix;
             Favorited = item.favorited;
+            NewAndShiny = item.newAndShiny;
+
+            // ItemIO.Save includes ModItem.SaveData and GlobalItem.SaveData
+            // through BunnyLoader's SavedText pipeline.
+            SavedItemData = ItemIO.Save(item).ToString();
         }
 
         public bool Matches(Item item)
             => item.type == Type
                 && item.stack == Stack
                 && item.prefix == Prefix
-                && item.favorited == Favorited;
+                && item.favorited == Favorited
+                && item.newAndShiny == NewAndShiny
+                && string.Equals(
+                    ItemIO.Save(item).ToString(),
+                    SavedItemData,
+                    StringComparison.Ordinal);
     }
 
     public static RecipeCraftExecutionResult Craft(
@@ -108,6 +121,7 @@ public static class RecipeExecution
         int playerSlotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
         var playerOriginal = new PlayerSlotFingerprint[playerSlotCount];
         var stagedPlayer = new List<Item>(playerSlotCount);
+        var changedPlayerSlots = new bool[playerSlotCount];
         try
         {
             for (int slot = 0; slot < playerSlotCount; slot++)
@@ -162,7 +176,8 @@ public static class RecipeExecution
                         amount,
                         network,
                         unitSnapshots,
-                        stagedPlayer))
+                        stagedPlayer,
+                        changedPlayerSlots))
                     {
                         result.Error = $"Insufficient ingredients for requirement {requirement.itemIdOrRecipeGroup}.";
                         return result;
@@ -187,14 +202,22 @@ public static class RecipeExecution
 
         // A custom consume callback may have changed inventory while it ran.
         // Reject the plan rather than applying a snapshot based on stale player data.
-        for (int slot = 0; slot < playerSlotCount; slot++)
+        try
         {
-            Item current = player.inventory[slot];
-            if (!playerOriginal[slot].Matches(current))
+            for (int slot = 0; slot < playerSlotCount; slot++)
             {
-                result.Error = "Player inventory changed while crafting was being staged.";
-                return result;
+                Item current = player.inventory[slot];
+                if (!playerOriginal[slot].Matches(current))
+                {
+                    result.Error = "Player inventory changed while crafting was being staged.";
+                    return result;
+                }
             }
+        }
+        catch (Exception e)
+        {
+            result.Error = $"Player inventory validation failed: {e.Message}";
+            return result;
         }
 
         var stagedUnitCommits = unitSnapshots.Values
@@ -215,7 +238,10 @@ public static class RecipeExecution
         }
 
         for (int slot = 0; slot < playerSlotCount; slot++)
-            player.inventory[slot] = stagedPlayer[slot];
+        {
+            if (changedPlayerSlots[slot])
+                player.inventory[slot] = stagedPlayer[slot];
+        }
 
         // This is BunnyLoader's verified craft-grant entry point. It runs
         // Recipe.OnCraft callbacks, ModItem.OnCraft, and ItemLoader.OnCreated,
@@ -245,7 +271,8 @@ public static class RecipeExecution
         int amount,
         StorageNetworkResult network,
         Dictionary<StorageUnitEntity, UnitSnapshot> unitSnapshots,
-        List<Item> playerInventory)
+        List<Item> playerInventory,
+        bool[] changedPlayerSlots)
     {
         int remaining = amount;
 
@@ -294,6 +321,7 @@ public static class RecipeExecution
             int take = Math.Min(remaining, item.stack);
             item.stack -= take;
             remaining -= take;
+            changedPlayerSlots[slot] = true;
 
             if (item.stack <= 0)
                 playerInventory[slot] = Item.New();
