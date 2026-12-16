@@ -82,12 +82,12 @@ Static code review only. No BunnyLoader compilation, package build, item registr
 
 ## Multi-style Storage Unit implementation (2026-12-16)
 
-The original `CrossMod/Default/StorageUnitTiers.cs` and `Components/StorageUnit.cs` were checked directly. They define one shared Storage Unit tile with tier rows 0-7 and six state columns. The horizontal frame columns are empty, partially full, full, then the same three fullness states while inactive. Tier rows are Basic 0, Demonite 1, Crimtane 2, Hellstone 3, Hallowed 4, Blue Chlorophyte 5, Luminite 6 and Terra 7.
+The original `CrossMod/Default/StorageUnitTiers.cs` and `Components/StorageUnit.cs` were checked directly. They define one shared Storage Unit tile with tier rows 0-7 and six state columns. The horizontal frame columns are empty, partially full, full, then the same three fullness states while inactive. Sprite rows are Basic 0, Demonite 1, Crimtane 2, Hellstone 3, Hallowed 4, Blue Chlorophyte 5, Luminite 6 and Terra 7. Capacity tier IDs are separate: Demonite and Crimtane both map to the 80-slot tier even though they have distinct sprite rows.
 
 MSR now has:
-- Tier-specific placeable item types using the matching original item textures and placement row.
+- Tier-specific placeable item types using the matching original item textures and placement row. Entity initialization maps the tile's sprite row back to the correct capacity tier, including both Demonite and Crimtane variants.
 - Shared tile object data configured with the original six horizontal styles.
-- `StorageUnitFraming` to derive and apply all four 2x2 tile frames from tier, used slots and inactive state.
+- `StorageUnitFraming` to derive and apply all four 2x2 tile frames from variant sprite row, used slots and inactive state.
 - Frame refresh after insert, withdraw and successful tier change.
 - Single-player right-click upgrade application. An upgrade is consumed only after the entity accepts the exact next tier.
 - Per-style item drops for each tier.
