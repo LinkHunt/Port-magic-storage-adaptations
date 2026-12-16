@@ -32,6 +32,28 @@ public static class RecipeExecution
         public bool Changed;
     }
 
+    private readonly struct PlayerSlotFingerprint
+    {
+        public readonly int Type;
+        public readonly int Stack;
+        public readonly int Prefix;
+        public readonly bool Favorited;
+
+        public PlayerSlotFingerprint(Item item)
+        {
+            Type = item.type;
+            Stack = item.stack;
+            Prefix = item.prefix;
+            Favorited = item.favorited;
+        }
+
+        public bool Matches(Item item)
+            => item.type == Type
+                && item.stack == Stack
+                && item.prefix == Prefix
+                && item.favorited == Favorited;
+    }
+
     public static RecipeCraftExecutionResult Craft(
         StorageHeartEntity heart,
         Player player,
@@ -84,14 +106,14 @@ public static class RecipeExecution
         }
 
         int playerSlotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
-        var playerOriginal = new Item[playerSlotCount];
+        var playerOriginal = new PlayerSlotFingerprint[playerSlotCount];
         var stagedPlayer = new List<Item>(playerSlotCount);
         try
         {
             for (int slot = 0; slot < playerSlotCount; slot++)
             {
                 Item current = player.inventory[slot];
-                playerOriginal[slot] = current;
+                playerOriginal[slot] = new PlayerSlotFingerprint(current);
 
                 if (current.IsNull || current.IsAir)
                 {
@@ -164,11 +186,7 @@ public static class RecipeExecution
         for (int slot = 0; slot < playerSlotCount; slot++)
         {
             Item current = player.inventory[slot];
-            Item original = playerOriginal[slot];
-            if (current.type != original.type
-                || current.stack != original.stack
-                || current.prefix != original.prefix
-                || current.favorited != original.favorited)
+            if (!playerOriginal[slot].Matches(current))
             {
                 result.Error = "Player inventory changed while crafting was being staged.";
                 return result;
