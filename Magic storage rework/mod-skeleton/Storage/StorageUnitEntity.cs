@@ -18,6 +18,10 @@ public sealed class StorageUnitEntity : ModTileEntity
     private List<Item> items = new();
 
     private bool inactive;
+    private long inventoryRevision;
+
+    /// <summary>Changes whenever the stored item list is committed or mutated.</summary>
+    public long InventoryRevision => inventoryRevision;
 
     public int Tier { get; private set; } = StorageTier.Basic;
     public bool Inactive
@@ -141,6 +145,7 @@ public sealed class StorageUnitEntity : ModTileEntity
 
             // Single reference swap: the live inventory is untouched until now.
             items = stagedItems;
+            inventoryRevision++;
 
             // Framing is cosmetic. A frame failure must not make the caller believe
             // that a committed inventory transfer failed and retry the same items.
@@ -180,6 +185,7 @@ public sealed class StorageUnitEntity : ModTileEntity
         if (stored.stack <= 0)
             items.RemoveAt(slot);
 
+        inventoryRevision++;
         RefreshTileFrame();
         return result;
     }
@@ -188,9 +194,16 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// Commits a complete detached inventory snapshot prepared by a Heart-level
     /// multi-unit transaction. The caller must finish all fallible staging first.
     /// </summary>
-    internal void CommitInventorySnapshot(List<Item> snapshot)
+    internal bool CanCommitInventorySnapshot(long expectedRevision)
+        => inventoryRevision == expectedRevision;
+
+    internal bool CommitInventorySnapshot(long expectedRevision, List<Item> snapshot)
     {
+        if (inventoryRevision != expectedRevision)
+            return false;
+
         items = snapshot;
+        inventoryRevision++;
         try
         {
             RefreshTileFrame();
@@ -237,6 +250,7 @@ public sealed class StorageUnitEntity : ModTileEntity
         // Older MSR saves may contain a style field; tier remains authoritative.
         inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
         items.Clear();
+        inventoryRevision++;
 
         if (!tag.ContainsKey("items"))
         {
