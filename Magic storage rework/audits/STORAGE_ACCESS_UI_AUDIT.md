@@ -53,3 +53,21 @@ Branch: `feature/msr-storage-foundation`
 - [ ] Repeated open/close does not duplicate UI elements or stale rows.
 - [ ] Touches inside UI do not trigger world tile/item actions.
 - [ ] Performance with large storage networks and many distinct item identities.
+
+
+## Exact BunnyLoader UI source references
+
+Checked against BunnyLoader commit `fa05333f0496e670cf02bc36c73318019d061112`:
+
+- `samples/ExampleMod/Common/UI/ExampleCoinsUI/ExampleCoinsUI.cs` — UIState layout, UIPanel/UIText composition, click callbacks, and mouse-interface handling.
+- `samples/ExampleMod/Common/UI/ExampleCoinsUI/ExampleCoinsUISystem.cs` — client-only ModSystem, UserInterface lifecycle, UpdateUI, and interface-layer insertion.
+- `csharp/BunnyLoader/Terraria/UI/UIElement.cs` — OnLeftClick/OnRightClick, Append/Remove, ContainsPoint, and IgnoresMouseInteraction.
+- `csharp/BunnyLoader/Terraria/UI/UserInterface.cs` — state update/draw and touch input-region registration.
+- `csharp/BunnyLoader/Terraria/GameContent/UI/Elements/UIText.cs` — UIText constructors and SetText overloads.
+
+Links:
+- https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/samples/ExampleMod/Common/UI/ExampleCoinsUI/ExampleCoinsUI.cs
+- https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/samples/ExampleMod/Common/UI/ExampleCoinsUI/ExampleCoinsUISystem.cs
+- https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/csharp/BunnyLoader/Terraria/UI/UIElement.cs
+- https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/csharp/BunnyLoader/Terraria/UI/UserInterface.cs
+- https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/csharp/BunnyLoader/Terraria/GameContent/UI/Elements/UIText.cs
