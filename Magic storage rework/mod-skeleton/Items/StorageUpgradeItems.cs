@@ -5,8 +5,8 @@ using Terraria.ModLoader;
 namespace magicstoragerework.Items;
 
 /// <summary>
-/// Upgrade items are recipe ingredients used to craft the next Storage Unit item,
-/// matching original Magic Storage's inventory-based tier progression.
+/// Upgrade items are crafted from progression materials and consumed by right-clicking
+/// a connected Storage Unit to increase its tier in place.
 /// </summary>
 public abstract class StorageUpgradeItem : ModItem
 {
