@@ -23,7 +23,8 @@ Last updated: 2026-12-16
 - [ ] Runtime placement and TileEntity lifecycle.
 - [ ] Save/load round-trip on device.
 - [x] Conservative stack merge: vanilla `Item.CanStack`, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree; `ItemLoader.OnStack` runs before the stack count changes. Merging is disabled when identity serialization throws.
-- [ ] Upgrade item implementation and tier transition interaction.
+- [x] Storage upgrade item definitions and guarded in-memory tier transition method.
+- [ ] Connect upgrade items to Storage Unit right-click interaction and update tile framing/style for each tier.
 - [ ] Heart destruction/drop behavior.
 - [ ] Connector and multi-tile adjacency behavior in-game.
 - [ ] Item recovery/quarantine for malformed save entries.
@@ -36,3 +37,12 @@ Last updated: 2026-12-16
 - SAVE/LOAD VERIFIED: world restart round-trip confirmed without loss or duplication.
 
 No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME TESTED.
+
+
+## Phase 1 - Tier upgrade slice (2026-12-16)
+
+- Added six upgrade item definitions with original recipes: Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte and Luminite.
+- Added the Terra upgrade item texture/type, but its recipe is intentionally blocked until the original Radiant Jewel material is ported. No substitute ingredient was invented.
+- Added `StorageUnitEntity.TryUpgradeTo`: advances exactly one capacity tier and preserves the stored item collection.
+- Demonite and Crimtane both target tier 1 (80 slots), matching the original branching progression.
+- This slice is source-only. Upgrade items are not yet consumed by tile interaction, and tier-specific multi-style tile framing is not wired. No build or runtime verification.
