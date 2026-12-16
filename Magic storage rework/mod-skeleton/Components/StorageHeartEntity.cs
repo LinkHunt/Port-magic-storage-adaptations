@@ -17,6 +17,13 @@ namespace magicstoragerework.Components;
 public sealed class StorageHeartEntity : ModTileEntity
 {
     private const int MainInventorySlotCount = 50;
+    public const int MaxInstalledStations = 24;
+    public const int RequiredGravestones = 7;
+
+    // Installed crafting stations and gravestones belong to the Heart, not the network inventory.
+    // Keep complete ItemIO records so modded item data is retained where BunnyLoader supports it.
+    public List<Item> Stations { get; } = new();
+    public List<Item> Graves { get; } = new();
 
     private sealed class WithdrawPlan
     {
@@ -342,11 +349,40 @@ public sealed class StorageHeartEntity : ModTileEntity
 
     public override void SaveData(TagCompound tag)
     {
-        tag["schema"] = 1;
+        tag["schema"] = 2;
+        tag["stations"] = Stations.Where(item => !item.IsNull && !item.IsAir).Select(ItemIO.Save).ToList();
+        tag["graves"] = Graves.Where(item => !item.IsNull && !item.IsAir).Select(ItemIO.Save).ToList();
     }
 
     public override void LoadData(TagCompound tag)
     {
         // Storage contents are saved by each StorageUnitEntity, not duplicated here.
+        Stations.Clear();
+        Graves.Clear();
+        LoadItems(tag, "stations", Stations, MaxInstalledStations);
+        LoadItems(tag, "graves", Graves, RequiredGravestones);
+    }
+
+    private static void LoadItems(TagCompound tag, string key, List<Item> destination, int maximum)
+    {
+        if (!tag.ContainsKey(key))
+            return;
+
+        foreach (TagCompound savedItem in tag.GetList<TagCompound>(key))
+        {
+            if (destination.Count >= maximum)
+                break;
+
+            try
+            {
+                Item item = ItemIO.Load(savedItem);
+                if (!item.IsNull && !item.IsAir && item.stack > 0)
+                    destination.Add(item);
+            }
+            catch
+            {
+                // A damaged station entry must not prevent the Heart or its other entries loading.
+            }
+        }
     }
 }
