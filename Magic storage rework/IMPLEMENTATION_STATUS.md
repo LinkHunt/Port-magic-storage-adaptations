@@ -23,7 +23,10 @@ Last updated: 2026-12-16
 - [ ] Build/compile against the exact BunnyLoader version.
 - [ ] Runtime placement and TileEntity lifecycle (including validation that advanced item placement initializes the correct tier).
 - [ ] Save/load round-trip on device.
-- [x] Conservative stack merge: vanilla `Item.CanStack`, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree; `ItemLoader.OnStack` runs before the stack count changes. Merging is disabled when identity serialization throws.
+- [x] Conservative stack merge: explicit type/prefix checks, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree; `ItemLoader.OnStack` runs before the destination stack count changes. Merging is disabled when identity serialization throws.
+- [x] Storage Unit insertion fills compatible existing stacks before allocating new slots and returns an accepted count.
+- [x] Storage Heart distributes a source Item across active connected units and preserves unaccepted remainder.
+- [ ] Deposit exception atomicity and no-loss/no-duplication behavior under throwing hooks.
 - [x] Storage upgrade item definitions and guarded in-memory tier transition method.
 - [x] Connect upgrade items to Storage Unit right-click interaction and update tile framing/style for each variant.
 - [ ] Heart destruction/drop behavior.
@@ -39,7 +42,6 @@ Last updated: 2026-12-16
 
 No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME TESTED.
 
-
 ## Phase 1 - Tier upgrade slice (2026-12-16)
 
 - Added six upgrade item definitions with original recipes: Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte and Luminite.
@@ -47,7 +49,6 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added `StorageUnitEntity.TryUpgradeTo`: advances exactly one capacity tier, records the selected variant row, and preserves the stored item collection.
 - Demonite and Crimtane both target tier 1 (80 slots), matching the original branching progression.
 - At the time of this initial slice, upgrade interaction and framing were pending; they are implemented in the following tier-style slice. No build or runtime verification.
-
 
 ## Phase 1 - Storage Unit tier styles (2026-12-16)
 
@@ -61,7 +62,6 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Terra remains craft-gated because its original Radiant Jewel ingredient is not yet implemented.
 - No multiplayer behavior is claimed. No build, package, in-game placement, break/drop, upgrade, or save/load test has been run.
 
-
 ## Phase 1 - Network discovery integration (2026-12-16)
 
 - Expanded network tile classification to include Storage Access and Crafting Unit. These tiles now remain traversable network nodes instead of accidentally splitting a connected network.
@@ -70,3 +70,11 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Active Storage Units are resolved in stable Y-then-X world-coordinate order so deposit distribution does not depend on incidental dictionary enumeration.
 - Connector remains a passive 1x1 bridge; Heart, Storage Unit, Storage Access and Crafting Unit are treated as multi-tile nodes and collapsed through `TileObjectData.TopLeft`.
 - This remains source-level implementation only. No build, placement, connector adjacency, save/load reconstruction, or in-game test has been run.
+
+## Phase 1 - Deposit transaction source audit (2026-12-16)
+
+- Compared original `TEStorageUnit.DepositToItemCollection` behavior with the current MSR insertion and Heart distribution paths.
+- Compared admin `Transfer.DepositSlot` as a BunnyLoader-side transfer-flow reference; retained full Item instances/ItemIO data rather than adopting its reduced inventory-entry model.
+- Confirmed in source that existing stacks are considered before new slots, active units are traversed in deterministic order, and unaccepted remainder stays on the source Item.
+- Added `audits/DEPOSIT_TRANSACTION_AUDIT.md` with edge cases and explicit exception-atomicity requirements.
+- Deposit is source-implemented but not yet proven loss/duplication-safe. No compile, runtime, save/load, or device tests have been run.
