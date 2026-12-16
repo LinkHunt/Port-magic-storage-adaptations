@@ -186,7 +186,18 @@ public sealed class StorageUnitEntity : ModTileEntity
             items.RemoveAt(slot);
 
         inventoryRevision++;
-        RefreshTileFrame();
+
+        // The item has already been detached from storage. Tile framing is
+        // cosmetic and must never prevent the caller from receiving the result.
+        try
+        {
+            RefreshTileFrame();
+        }
+        catch
+        {
+            // Inventory state is authoritative; framing can be repaired later.
+        }
+
         return result;
     }
 
@@ -228,11 +239,30 @@ public sealed class StorageUnitEntity : ModTileEntity
         int previousTier = Tier;
         Tier = targetTier;
 
-        if (StorageUnitFraming.Apply(this))
+        bool applied = false;
+        try
+        {
+            applied = StorageUnitFraming.Apply(this);
+        }
+        catch
+        {
+            // A cosmetic frame failure must not leave the entity at a tier
+            // whose visual state was not successfully applied.
+        }
+
+        if (applied)
             return true;
 
         Tier = previousTier;
-        StorageUnitFraming.Apply(this);
+        try
+        {
+            StorageUnitFraming.Apply(this);
+        }
+        catch
+        {
+            // Keep the authoritative tier even if visual repair also fails.
+        }
+
         return false;
     }
 
