@@ -64,7 +64,7 @@ public sealed class CraftingUnitItem : CorePlaceableItem
 {
     protected override int PlacedTile => ModContent.TileType<CraftingAccessTile>();
     protected override int Rarity => ItemRarityID.Blue;
-    protected override int Value => Item.sellPrice(gold: 0, silver: 1, copper: 16);
+    protected override int Value => Item.sellPrice(gold: 1, silver: 16, copper: 25);
     public override string Texture => "Assets/original/Items/CraftingAccess";
 
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
