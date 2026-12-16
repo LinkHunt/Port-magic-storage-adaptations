@@ -47,7 +47,9 @@ Last updated: 2026-12-16
 
 No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME TESTED.
 
-## Phase 1 - Tier upgrade slice (2026-12-16)
+## SUPERSEDED - Phase 1 tier upgrade slice (2026-12-16)
+
+> Historical note: the recipe-conversion item progression described below was replaced by the admin-style single-item, in-place upgrade model documented later.
 
 - Added six upgrade item definitions with original recipes: Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte and Luminite.
 - Added the Terra upgrade item texture/type, but its recipe is intentionally blocked until the original Radiant Jewel material is ported. No substitute ingredient was invented.
@@ -55,7 +57,9 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Demonite and Crimtane both target tier 1 (80 slots), matching the original branching progression.
 - At the time of this initial slice, upgrade interaction and framing were pending; they are implemented in the following tier-style slice. No build or runtime verification.
 
-## Phase 1 - Storage Unit tier styles (2026-12-16)
+## SUPERSEDED - Phase 1 Storage Unit tier styles (2026-12-16)
+
+> Historical note: the eight tier-specific placeable item classes and item-style-derived tier initialization described below were removed by the single-item admin-parity correction.
 
 - Added tier-specific placeable item variants for Basic, Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte, Luminite and Terra.
 - Added original sprite rows 0 through 7 and the six-column state layout: empty/partial/full, followed by inactive empty/partial/full. Capacity tier IDs are separate from sprite rows because Demonite and Crimtane share 80 slots but use rows 1 and 2.
