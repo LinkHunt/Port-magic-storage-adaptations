@@ -188,5 +188,5 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added Heart-owned station and gravestone collections to MSR, using full `ItemIO.Save/Load` records rather than reducing entries to item type IDs. This preserves full item data to the extent supported by BunnyLoader's ItemIO implementation.
 - Added bounded load recovery: up to 24 station entries and 7 gravestone entries are restored; an invalid individual entry does not abort loading the Heart.
 - Heart destruction now returns installed station and gravestone items before removing the TileEntity, matching the admin lifecycle and preventing silent loss.
-- The actual install/remove interaction remains deferred with the UI work. These collections are persistence/lifecycle foundations only; they are not yet populated by gameplay code.
+- Added UI-independent Heart operations to install one unique station, install up to seven gravestones from a stack, and remove an installed station/gravestone while returning a complete cloned Item. The caller remains responsible for classifying valid station/grave items; UI wiring is deferred.
 - Source changes only. No build, in-game destruction/drop, or save/load round-trip has been run.
