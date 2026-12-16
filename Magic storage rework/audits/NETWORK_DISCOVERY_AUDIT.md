@@ -57,14 +57,14 @@ Scope: single-player local network discovery for the five MSR core components an
 - Added `Access` and `Crafting` network kinds.
 - Added `StorageAccessTile` and `CraftingAccessTile` to tile classification.
 - Added resolved top-left coordinate lists for Access and Crafting Unit nodes.
-- Kept the ingredient `StorageComponentTile` outside the network: it is a crafting ingredient, not a connected component.
+- Included `StorageComponentTile` as a traversable generic component node. Original `TEStorageComponent.AdjacentComponents` traverses every `StorageComponent`-derived tile, including the generic material component; it has no TileEntity and contributes no capacity.
 - Kept inactive Storage Units out of the active inventory list.
 - Sorted resolved owners by Y then X before collecting Units/Access/Crafting nodes, giving repeatable traversal and deposit order across scans.
 - Kept the exactly-one-Heart validation and 6000-cell safety limit.
 
 ## Current behavior and limits
 
-- Heart, Unit, Access, and Crafting Unit are collapsed to top-left owner coordinates through `TileObjectData.TopLeft`.
+- Heart, Unit, Access, Crafting Unit, and generic Storage Component are collapsed to top-left owner coordinates through `TileObjectData.TopLeft`.
 - Connector remains a passive 1x1 bridge and has no TileEntity.
 - Access and Crafting Unit are discoverable network nodes, but this change does not add their TileEntities, UI interaction, or crafting station behavior.
 - Storage Unit entities are included only if they resolve at their owner coordinate and are not inactive.
@@ -73,8 +73,8 @@ Scope: single-player local network discovery for the five MSR core components an
 
 ## Static validation checklist
 
-- [x] All five core tile types are recognized: Heart, Storage Unit, Connector, Storage Access, Crafting Unit.
-- [x] Ingredient-only Storage Component is not treated as a network node.
+- [x] All five core tile types plus the generic Storage Component node are recognized: Heart, Storage Unit, Connector, Storage Access, Crafting Unit, Component.
+- [x] Generic Storage Component is traversed as a component node without a TileEntity or capacity.
 - [x] Access/Crafting tiles are retained as traversable nodes.
 - [x] Multi-tile owners are collapsed to top-left coordinates.
 - [x] Inactive Storage Units are excluded from active unit results.
@@ -127,3 +127,10 @@ Static source inspection and repository consistency checks only. No build, packa
 - [ ] Save world, reload, and verify the same item identities, prefixes, mod data, stack totals, tiers, and network membership.
 - [ ] Test missing/corrupt entity recovery and ensure no item is silently lost.
 
+
+
+## Placement integrity follow-up
+
+- Original `StorageComponent.CanPlace` starts from the candidate's surrounding components and rejects placement when it would connect two Storage Centers. `TEStorageComponent.AdjacentComponents` uses eight perimeter offsets for 2x2 components and four cardinal offsets for 1x1 connectors, normalizing 2x2 cells by frame offsets.
+- Added `StoragePlacement.CanPlace` and attached it to every MSR storage component tile, including the 1x1 Connector. The admin reference provides the BunnyLoader TileObjectData pattern but does not implement this original gameplay restriction.
+- Static implementation mirrors original traversal and returns `-1` once a second Heart is found. It still requires build and in-game verification, especially around all four placement orientations and connector joins.
