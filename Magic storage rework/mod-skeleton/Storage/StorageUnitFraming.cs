@@ -7,7 +7,7 @@ namespace magicstoragerework.Storage;
 /// <summary>
 /// Mirrors the original Storage Unit sprite sheet:
 /// X = fullness column (0/1/2), plus 3 columns when inactive;
-/// Y = original variant row (0 Basic through 7 Terra; Demonite/Crimtane are separate rows).
+/// Y = entity-owned capacity tier row (0 Basic through 6 Terra).
 /// Each frame is a 2x2 object with 18-pixel frame spacing.
 /// </summary>
 public static class StorageUnitFraming
