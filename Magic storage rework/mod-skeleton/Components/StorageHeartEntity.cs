@@ -515,6 +515,7 @@ public sealed class StorageHeartEntity : ModTileEntity
             return false;
 
         var stagedByUnit = new Dictionary<StorageUnitEntity, List<Item>>();
+        var dirtyUnits = new HashSet<StorageUnitEntity>();
         var changedUnits = new List<(StorageUnitEntity Unit, List<Item> Items)>();
         var extracted = new List<Item>();
 
@@ -565,6 +566,7 @@ public sealed class StorageHeartEntity : ModTileEntity
                         extracted.Add(material);
 
                         stored.stack -= take;
+                        dirtyUnits.Add(unit);
                         remaining -= take;
                         if (stored.stack <= 0)
                             stagedItems.RemoveAt(i);
@@ -575,14 +577,9 @@ public sealed class StorageHeartEntity : ModTileEntity
                     return false;
             }
 
-            foreach (var entry in stagedByUnit)
-            {
-                if (entry.Value.Count != entry.Key.Items.Count
-                    || !entry.Value.SequenceEqual(entry.Key.Items))
-                {
-                    changedUnits.Add((entry.Key, entry.Value));
-                }
-            }
+            foreach (var unit in network.Units)
+                if (dirtyUnits.Contains(unit) && stagedByUnit.TryGetValue(unit, out List<Item> stagedItems))
+                    changedUnits.Add((unit, stagedItems));
 
             if (extracted.Count == 0 || changedUnits.Count == 0)
                 return false;
