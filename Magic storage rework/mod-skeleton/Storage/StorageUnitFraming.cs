@@ -12,13 +12,13 @@ namespace magicstoragerework.Storage;
 /// </summary>
 public static class StorageUnitFraming
 {
-    public static void GetFrame(int style, int usedSlots, int capacity, bool inactive,
+    public static void GetFrame(int tier, int usedSlots, int capacity, bool inactive,
         out short frameX, out short frameY)
     {
         int fullness = usedSlots <= 0 ? 0 : usedSlots >= capacity ? 2 : 1;
         int column = fullness + (inactive ? 3 : 0);
         frameX = (short)(column * 36);
-        int row = style < StorageTier.StyleBasic ? StorageTier.StyleBasic : style > StorageTier.StyleTerra ? StorageTier.StyleTerra : style;
+        int row = StorageTier.Clamp(tier);
         frameY = (short)(row * 36);
     }
 
@@ -27,7 +27,7 @@ public static class StorageUnitFraming
         if (entity == null || !WorldGen.InWorld(entity.Position.X + 1, entity.Position.Y + 1))
             return false;
 
-        GetFrame(entity.Style, entity.UsedSlots, entity.Capacity, entity.Inactive,
+        GetFrame(entity.Tier, entity.UsedSlots, entity.Capacity, entity.Inactive,
             out short frameX, out short frameY);
 
         Set(entity.Position.X, entity.Position.Y, frameX, frameY);
