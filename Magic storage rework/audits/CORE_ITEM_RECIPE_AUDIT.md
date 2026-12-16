@@ -45,3 +45,36 @@ Confirmed upgrade-item recipes:
 ## Verification status
 
 Static original-source inspection only. No compilation, package build, in-game recipe visibility, placement, or save/load tests have been run.
+
+
+## BunnyLoader recipe API and first implementation slice (2026-12-16)
+
+The BunnyLoader Recipes/API Items documentation confirms these supported hooks and methods: ModSystem.AddRecipeGroups, RecipeGroup.Register(string, Func<string>, params int[]), ModItem.AddRecipes, ModItem.CreateRecipe, Recipe.AddIngredient, Recipe.AddRecipeGroup, Recipe.AddTile and Recipe.Register. The recipe-group setup runs before AddRecipes. The API docs also confirm ModItem.Texture can override the default namespace/class texture path.
+
+The exact original group definitions were checked in MagicStorage Common/Systems/MagicRecipes.cs:
+
+- AnyChest enumerates vanilla item samples whose createTile is marked TileID.Sets.BasicChest, with ItemID.Chest as its icon.
+- AnyDiamond contains ItemID.Diamond and Magic Storage's ShadowDiamond.
+- AnySilverBar contains ItemID.SilverBar and ItemID.TungstenBar.
+
+MSR registers the same AnyChest predicate and AnySilverBar alternatives. AnyDiamond currently contains only the vanilla Diamond because ShadowDiamond is outside the selected five-component scope and is not being added as unrelated content. This is a deliberate compatibility difference, not an accidental omission.
+
+### Code added
+
+- Items/CorePlaceableItem.cs: shared original-style placeable item defaults.
+- Items/CoreItems.cs: Storage Component, Storage Heart, Storage Access, Crafting Unit (original CraftingAccess), Storage Connector and Basic Storage Unit items, with original recipes and selected original PNG paths.
+- Storage/CoreRecipeGroups.cs: AnyDiamond, AnyChest and AnySilverBar recipe groups.
+- Tiles/BasicComponentTiles.cs: basic 2x2 Storage Component, Storage Access and Crafting Access tile shells with explicit item drops.
+- Tiles/StorageTiles.cs: explicit original tile texture paths and item drops for Heart, Basic Storage Unit and Connector.
+
+### Deliberate limits of this slice
+
+- Storage Access and Crafting Access are placement shells only. Their network tile entities, right-click opening, inventory UI, station storage and touch handling are not implemented yet.
+- Storage Component's original special placement rules and tile-entity behavior are not implemented yet.
+- Only the Basic Storage Unit item is wired. Advanced tier item styles and upgrade application are deferred until the original multi-style tile framing is ported; mapping all tiers to the current basic style would silently create incorrect capacity.
+- The original ShadowDiamond alternate ingredient is not included, as described above.
+- Asset paths are explicit and documented by BunnyLoader, but actual package loading still needs device verification.
+
+## Validation status
+
+Static code review only. No BunnyLoader compilation, package build, item registration test, recipe-menu test, placement/drop test, or in-game test has been run. The code should be treated as an implementation slice, not a playable release.
