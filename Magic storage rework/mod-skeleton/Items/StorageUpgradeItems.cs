@@ -12,6 +12,8 @@ namespace magicstoragerework.Items;
 public abstract class StorageUpgradeItem : ModItem
 {
     public abstract int TargetTier { get; }
+    protected virtual int UpgradeRarity => ItemRarityID.Blue;
+    protected virtual int UpgradeValue => 0;
     public override string Texture => "Assets/original/Items/UpgradeDemonite";
 
     public override void SetDefaults()
@@ -40,6 +42,7 @@ public abstract class StorageUpgradeItem : ModItem
 public sealed class DemoniteStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.DemoniteCrimtane;
+    protected override int UpgradeValue => Item.sellPrice(silver: 32);
     public override string Texture => "Assets/original/Items/UpgradeDemonite";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.DemoniteBar, 10).AddIngredient(ItemID.Amethyst)
@@ -49,6 +52,7 @@ public sealed class DemoniteStorageUpgradeItem : StorageUpgradeItem
 public sealed class CrimtaneStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.DemoniteCrimtane;
+    protected override int UpgradeValue => Item.sellPrice(silver: 32);
     public override string Texture => "Assets/original/Items/UpgradeCrimtane";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.CrimtaneBar, 10).AddIngredient(ItemID.Amethyst)
@@ -58,6 +62,8 @@ public sealed class CrimtaneStorageUpgradeItem : StorageUpgradeItem
 public sealed class HellstoneStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Hellstone;
+    protected override int UpgradeRarity => ItemRarityID.Green;
+    protected override int UpgradeValue => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/UpgradeHellstone";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.HellstoneBar, 10).AddIngredient(ItemID.Topaz)
@@ -67,6 +73,8 @@ public sealed class HellstoneStorageUpgradeItem : StorageUpgradeItem
 public sealed class HallowedStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Hallowed;
+    protected override int UpgradeRarity => ItemRarityID.LightRed;
+    protected override int UpgradeValue => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/UpgradeHallowed";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.HallowedBar, 10)
@@ -78,6 +86,8 @@ public sealed class HallowedStorageUpgradeItem : StorageUpgradeItem
 public sealed class BlueChlorophyteStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.BlueChlorophyte;
+    protected override int UpgradeRarity => ItemRarityID.Lime;
+    protected override int UpgradeValue => Item.sellPrice(gold: 1);
     public override string Texture => "Assets/original/Items/UpgradeBlueChlorophyte";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.ShroomiteBar, 5).AddIngredient(ItemID.SpectreBar, 5)
@@ -88,6 +98,8 @@ public sealed class BlueChlorophyteStorageUpgradeItem : StorageUpgradeItem
 public sealed class LuminiteStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Luminite;
+    protected override int UpgradeRarity => ItemRarityID.Red;
+    protected override int UpgradeValue => Item.sellPrice(gold: 1, silver: 50);
     public override string Texture => "Assets/original/Items/UpgradeLuminite";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.LunarBar, 10)
@@ -100,6 +112,8 @@ public sealed class LuminiteStorageUpgradeItem : StorageUpgradeItem
 public sealed class TerraStorageUpgradeItem : StorageUpgradeItem
 {
     public override int TargetTier => StorageTier.Terra;
+    protected override int UpgradeRarity => ItemRarityID.Purple;
+    protected override int UpgradeValue => Item.sellPrice(gold: 10);
     public override string Texture => "Assets/original/Items/UpgradeTerra";
 
     // Original recipe requires Magic Storage's Radiant Jewel. It is intentionally
