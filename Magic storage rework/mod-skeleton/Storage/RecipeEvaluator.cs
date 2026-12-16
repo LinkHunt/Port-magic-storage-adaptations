@@ -175,11 +175,19 @@ public static class RecipeEvaluator
 
         try
         {
-            result.MeetsStationRequirement = MeetsStations(player, recipe, stationTiles);
-            if (!result.MeetsStationRequirement && recipe.requiredTile >= 0)
-                result.MissingStationTile = recipe.requiredTile;
+            EvaluateCraftingEnvironment(
+                player,
+                recipe,
+                heart,
+                network,
+                stationTiles,
+                out bool meetsStations,
+                out bool meetsEnvironment);
 
-            result.MeetsEnvironmentRequirements = MeetsEnvironment(player, recipe, heart, network);
+            result.MeetsStationRequirement = meetsStations;
+            result.MeetsEnvironmentRequirements = meetsEnvironment;
+            if (!meetsStations && recipe.requiredTile >= 0)
+                result.MissingStationTile = recipe.requiredTile;
 
             PlanIngredients(recipe, network, player, result);
             result.HasIngredients = result.MissingIngredients.Count == 0;
@@ -197,28 +205,99 @@ public static class RecipeEvaluator
         return result;
     }
 
-    private static bool MeetsStations(Player player, Recipe recipe, HashSet<int> supplementalTiles)
+    private static void EvaluateCraftingEnvironment(
+        Player player,
+        Recipe recipe,
+        StorageHeartEntity heart,
+        StorageNetworkResult network,
+        HashSet<int> supplementalTiles,
+        out bool meetsStations,
+        out bool meetsEnvironment)
     {
-        bool[] original = new bool[player.adjTile.Length];
-        for (int i = 0; i < original.Length; i++)
-            original[i] = player.adjTile[i];
+        bool[] oldAdjTiles = new bool[player.adjTile.Length];
+        for (int i = 0; i < oldAdjTiles.Length; i++)
+            oldAdjTiles[i] = player.adjTile[i];
+
+        bool oldWater = player.adjWater;
+        bool oldLava = player.adjLava;
+        bool oldHoney = player.adjHoney;
+        bool oldShimmer = player.adjShimmer;
+        bool oldAlchemyTable = player.alchemyTable;
+        bool oldGraveyard = player.ZoneGraveyard;
+
+        meetsStations = false;
+        meetsEnvironment = false;
 
         try
         {
             foreach (int tile in supplementalTiles)
+                if ((uint)tile < (uint)player.adjTile.Length)
+                    player.adjTile[tile] = true;
+
+            // Storage-held environment items contribute just as they do in
+            // original Magic Storage. Installed stations are included too.
+            foreach (Item item in heart.Stations
+                         .Concat(network.Units.SelectMany(unit => unit.Items)))
             {
-                if ((uint)tile >= (uint)player.adjTile.Length)
+                if (item.IsNull || item.IsAir || item.stack <= 0)
                     continue;
 
-                player.adjTile[tile] = true;
+                int tile = item.createTile;
+                if (tile >= 0 && tile < TileLoader.TileCount)
+                {
+                    // BunnyLoader exposes the crafting-specific lava/honey
+                    // tile sets. Water and shimmer source sets are not exposed
+                    // by the inspected API, so those are not guessed here.
+                    if (tile < TileID.Sets.CountsAsLavaForCrafting.Length
+                        && TileID.Sets.CountsAsLavaForCrafting[tile])
+                        player.adjLava = true;
+                    if (tile < TileID.Sets.CountsAsHoneyForCrafting.Length
+                        && TileID.Sets.CountsAsHoneyForCrafting[tile])
+                        player.adjHoney = true;
+
+                    if (tile == TileID.AlchemyTable)
+                        player.alchemyTable = true;
+                    if (tile == TileID.Tombstones)
+                        player.ZoneGraveyard = true;
+                }
+
+                switch (item.type)
+                {
+                    case ItemID.WaterBucket:
+                    case ItemID.BottomlessBucket:
+                        player.adjWater = true;
+                        break;
+                    case ItemID.LavaBucket:
+                    case ItemID.BottomlessLavaBucket:
+                        player.adjLava = true;
+                        break;
+                    case ItemID.HoneyBucket:
+                    case ItemID.BottomlessHoneyBucket:
+                        player.adjHoney = true;
+                        break;
+                }
             }
 
-            return Recipe.PlayerMeetsTileRequirements(player, recipe);
+            if (heart.Graves.Count >= StorageHeartEntity.RequiredGravestones)
+                player.ZoneGraveyard = true;
+
+            // Keep custom RecipeAvailable conditions inside the same temporary
+            // station/environment context, matching the admin/original flow.
+            meetsStations = Recipe.PlayerMeetsTileRequirements(player, recipe);
+            meetsEnvironment = Recipe.PlayerMeetsEnvironmentConditions(player, recipe)
+                && RecipeLoader.RecipeAvailable(recipe);
         }
         finally
         {
-            for (int i = 0; i < original.Length; i++)
-                player.adjTile[i] = original[i];
+            for (int i = 0; i < oldAdjTiles.Length; i++)
+                player.adjTile[i] = oldAdjTiles[i];
+
+            player.adjWater = oldWater;
+            player.adjLava = oldLava;
+            player.adjHoney = oldHoney;
+            player.adjShimmer = oldShimmer;
+            player.alchemyTable = oldAlchemyTable;
+            player.ZoneGraveyard = oldGraveyard;
         }
     }
 
