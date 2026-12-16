@@ -1,8 +1,8 @@
 namespace magicstoragerework.Storage;
 
 /// <summary>
-/// Built-in storage capacity tiers. Values mirror the selected Magic Storage source.
-/// Tier upgrades are implemented in a later phase.
+/// Built-in storage capacities from the original Magic Storage tier table.
+/// Demonite and Crimtane are alternate tier-1 variants.
 /// </summary>
 public static class StorageTier
 {
@@ -20,4 +20,15 @@ public static class StorageTier
         => tier < 0 ? 0 : tier >= Capacities.Length ? Capacities.Length - 1 : tier;
 
     public static int GetCapacity(int tier) => Capacities[Clamp(tier)];
+
+    /// <summary>
+    /// Basic can branch into Demonite or Crimtane (both tier 1).
+    /// All later upgrades must advance exactly one tier.
+    /// </summary>
+    public static bool CanUpgradeTo(int currentTier, int targetTier)
+    {
+        int current = Clamp(currentTier);
+        int target = Clamp(targetTier);
+        return target == current + 1;
+    }
 }
