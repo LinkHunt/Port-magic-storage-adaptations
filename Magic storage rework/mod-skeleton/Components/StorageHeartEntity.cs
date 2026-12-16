@@ -39,7 +39,8 @@ public sealed class StorageHeartEntity : ModTileEntity
         if (source == null || source.IsAir)
             return 0;
 
-        int remaining = source.stack;
+        int initialStack = source.stack;
+        int remaining = initialStack;
         foreach (StorageUnitEntity unit in GetStorageUnits())
         {
             if (remaining <= 0)
@@ -47,11 +48,10 @@ public sealed class StorageHeartEntity : ModTileEntity
 
             int accepted = unit.Insert(source);
             remaining -= accepted;
-            if (accepted > 0)
-                source.stack = remaining;
+            source.stack = remaining;
         }
 
-        return source.stack - remaining + (remaining == 0 ? 0 : 0);
+        return initialStack - remaining;
     }
 
     public override void SaveData(TagCompound tag)
