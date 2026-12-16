@@ -17,8 +17,21 @@ public sealed class StorageUnitEntity : ModTileEntity
 {
     private readonly List<Item> items = new();
 
+    private bool inactive;
+
     public int Tier { get; private set; } = StorageTier.Basic;
-    public bool Inactive { get; set; }
+    public bool Inactive
+    {
+        get => inactive;
+        set
+        {
+            if (inactive == value)
+                return;
+
+            inactive = value;
+            RefreshTileFrame();
+        }
+    }
     public int Capacity => StorageTier.GetCapacity(Tier);
     public int UsedSlots => items.Count;
     public bool IsFull => items.Count >= Capacity;
@@ -111,11 +124,6 @@ public sealed class StorageUnitEntity : ModTileEntity
 
         RefreshTileFrame();
         return result;
-    }
-
-    public void SetTier(int tier)
-    {
-        Tier = StorageTier.Clamp(tier);
     }
 
     /// <summary>
