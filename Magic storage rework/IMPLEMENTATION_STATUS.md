@@ -190,3 +190,15 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Heart destruction now returns installed station and gravestone items before removing the TileEntity, matching the admin lifecycle and preventing silent loss.
 - Added UI-independent Heart operations to install one unique station, install up to seven gravestones from a stack, and remove an installed station/gravestone while returning a complete cloned Item. The caller remains responsible for classifying valid station/grave items; UI wiring is deferred.
 - Source changes only. No build, in-game destruction/drop, or save/load round-trip has been run.
+
+
+## Crafting foundation - staged multi-unit ingredient reservation (2026-12-16)
+
+- Audited admin `Common/Storage/Recipes.cs`, `Common/Storage/Transfer.cs`, `Common/UI/StorageUIState.Actions.cs`, and `StorageUIState.Session.cs`.
+- Confirmed admin crafting evaluates recipe ingredients, required station tiles, and environment conditions separately. Its material pool takes from the connected storage group first, then the player inventory; failed partial takes are returned through the pool log.
+- Confirmed installed crafting stations and gravestones are owned by the Heart. Nearby world stations and station items stored in the network also contribute to recipe station availability in the admin implementation.
+- Added `StorageHeartEntity.TryReserveCraftingMaterials`: accepts aggregated item-type requirements, scans every active connected Storage Unit, stages complete Item clones, and returns detached ingredient stacks. It requires at least one connected Crafting Unit.
+- The new `CraftingMaterialReservation` does not mutate live storage until `Commit()`. If planning fails or the caller abandons the reservation, storage remains unchanged. This gives the future recipe executor a safe point to run recipe/output preparation before committing ingredient removal.
+- This is the storage-side reservation foundation only. Recipe enumeration/evaluation, BunnyLoader recipe hooks, player-inventory fallback, output delivery, and UI integration are not yet implemented.
+- Admin reference audit warns that its custom recipe pipeline is not full original Magic Storage parity. The BunnyLoader API/source must be checked before wiring the recipe engine; no unsupported recipe API has been assumed.
+- Source changes only. No compile or in-game test has been run.
