@@ -18,7 +18,7 @@ This slice implements network-level extraction of one requested Item stack from 
 
 ### Admin BunnyLoader reference
 
-- `Magic storage source code/admin-reference/Common/Storage/Transfer.cs` demonstrates a network extraction followed by inventory insertion and reinsertion of any amount that could not be placed.
+- `Magic storage source code/admin-reference/Common/Storage/Transfer.cs`, method `Transfer.Withdraw`, demonstrates a network extraction followed by inventory insertion and reinsertion of any amount that could not be placed.
 - The admin model uses reduced type/prefix/stack entries. MSR does not adopt that representation because its save requirement includes complete ItemIO data and modded item state.
 - Direct player-inventory insertion was initially deferred; the follow-up below records the source verification and staged implementation.
 
