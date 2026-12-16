@@ -5,6 +5,7 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using magicstoragerework.Components;
+using magicstoragerework.Tiles;
 
 namespace magicstoragerework.Storage;
 
@@ -306,6 +307,11 @@ public static class RecipeEvaluator
         StorageNetworkResult network)
     {
         var tiles = new HashSet<int>();
+
+        // The admin treats the Crafting Unit itself as an available recipe tile.
+        int craftingAccessTile = ModContent.TileType<CraftingAccessTile>();
+        if (craftingAccessTile >= 0 && craftingAccessTile < TileLoader.TileCount)
+            tiles.Add(craftingAccessTile);
 
         foreach (Item station in heart.Stations)
             if (!station.IsNull && !station.IsAir)
