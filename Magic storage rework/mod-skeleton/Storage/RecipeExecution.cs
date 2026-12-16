@@ -239,8 +239,15 @@ public static class RecipeExecution
 
         for (int slot = 0; slot < playerSlotCount; slot++)
         {
-            if (changedPlayerSlots[slot])
-                player.inventory[slot] = stagedPlayer[slot];
+            if (!changedPlayerSlots[slot])
+                continue;
+
+            Item current = player.inventory[slot];
+            Item staged = stagedPlayer[slot];
+            if (staged.IsNull || staged.IsAir || staged.stack <= 0)
+                current.TurnToAir();
+            else
+                current.stack = staged.stack;
         }
 
         // This is BunnyLoader's verified craft-grant entry point. It runs
