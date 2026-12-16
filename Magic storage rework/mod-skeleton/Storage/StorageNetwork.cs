@@ -115,7 +115,7 @@ public static class StorageNetwork
                 return result;
             }
 
-            if (!unit.SynchronizeTierFromTile())
+            if (!unit.IsTileValidForEntity(unit.Position.X, unit.Position.Y))
             {
                 result.Units.Clear();
                 result.Accesses.Clear();
