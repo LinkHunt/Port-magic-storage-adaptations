@@ -46,8 +46,43 @@ public sealed class StorageUnitTile : ModTile
         TileObjectData.newTile.HookPostPlaceMyPlayer =
             ModContent.GetInstance<StorageUnitEntity>().Generic_HookPostPlaceMyPlayer;
         TileObjectData.addTile(Type);
-        RegisterItemDrop(ModContent.ItemType<BasicStorageUnitItem>());
+        RegisterItemDrop(ModContent.ItemType<BasicStorageUnitItem>(), 0);
+        RegisterItemDrop(ModContent.ItemType<DemoniteStorageUnitItem>(), 1);
+        RegisterItemDrop(ModContent.ItemType<CrimtaneStorageUnitItem>(), 2);
+        RegisterItemDrop(ModContent.ItemType<HellstoneStorageUnitItem>(), 3);
+        RegisterItemDrop(ModContent.ItemType<HallowedStorageUnitItem>(), 4);
+        RegisterItemDrop(ModContent.ItemType<BlueChlorophyteStorageUnitItem>(), 5);
+        RegisterItemDrop(ModContent.ItemType<LuminiteStorageUnitItem>(), 6);
+        RegisterItemDrop(ModContent.ItemType<TerraStorageUnitItem>(), 7);
         AddMapEntry(new Color(115, 125, 165));
+    }
+
+    public override bool RightClick(int i, int j)
+    {
+        Tile clicked = Main.tile[i, j];
+        if (clicked.TileFrameX % 36 == 18)
+            i--;
+        if (clicked.TileFrameY % 36 == 18)
+            j--;
+
+        if (!TileEntity.TryGet(i, j, out StorageUnitEntity unit))
+            return false;
+
+        Player player = Main.LocalPlayer;
+        if (player.HeldItem.ModItem is not StorageUpgradeItem upgrade || !upgrade.TryApply(unit))
+            return false;
+
+        Item held = player.HeldItem;
+        held.stack--;
+        if (held.stack <= 0)
+            held.TurnToAir();
+
+        if (player.selectedItem == 58)
+            Main.mouseItem = held.Clone();
+
+        player.tileInteractionHappened = true;
+        unit.RefreshTileFrame();
+        return true;
     }
 
     public override bool CanKillTile(int i, int j, ref bool blockDamaged)
