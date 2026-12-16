@@ -19,8 +19,19 @@ public abstract class StorageUpgradeItem : ModItem
         Item.width = 12;
         Item.height = 12;
         Item.maxStack = 99;
-        Item.rare = ItemRarityID.Blue;
+        Item.rare = TargetTier switch
+        {
+            StorageTier.DemoniteCrimtane => ItemRarityID.Blue,
+            StorageTier.Hellstone => ItemRarityID.Green,
+            StorageTier.Hallowed => ItemRarityID.LightRed,
+            StorageTier.BlueChlorophyte => ItemRarityID.Lime,
+            StorageTier.Luminite => ItemRarityID.Red,
+            StorageTier.Terra => ItemRarityID.Purple,
+            _ => ItemRarityID.White
+        };
     }
+
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
 
     public bool TryApply(StorageUnitEntity unit)
         => unit != null && unit.TryUpgradeTo(TargetTier);
