@@ -20,7 +20,6 @@ public sealed class StorageUnitEntity : ModTileEntity
     private bool inactive;
 
     public int Tier { get; private set; } = StorageTier.Basic;
-    public int Style { get; private set; } = StorageTier.StyleBasic;
     public bool Inactive
     {
         get => inactive;
@@ -203,64 +202,24 @@ public sealed class StorageUnitEntity : ModTileEntity
     }
 
     /// <summary>
-    /// Placement styles are encoded in the tile's frame row. Read that row once
-    /// the TileEntity is active so placing Demonite/Crimtane variants initializes
-    /// both their shared capacity tier and their distinct sprite identity.
+    /// Changes the tier on the existing entity. The stored Item list is never
+    /// replaced or serialized during the upgrade; only capacity and tile framing change.
     /// </summary>
-    /// <summary>
-    /// Reconciles persisted tier/style metadata with the actual placed tile row.
-    /// Called by Update and by network resolution so a newly placed or reloaded
-    /// unit is interpreted correctly even before its next entity update tick.
-    /// </summary>
-    public bool SynchronizeTierFromTile()
+    public bool TryUpgradeTo(int targetTier)
     {
-        if (!WorldGen.InWorld(Position.X, Position.Y))
-            return false;
-
-        Tile tile = Main.tile[Position.X, Position.Y];
-        if (!tile.HasTile || tile.TileType != ModContent.TileType<StorageUnitTile>())
-            return false;
-
-        int style = tile.TileFrameY / 36;
-        if (!StorageTier.TryGetTierFromStyle(style, out int tier))
-            return false;
-
-        if (Style != style || Tier != tier)
-        {
-            Style = style;
-            Tier = tier;
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Changes the tier/style of this existing placed unit without touching its
-    /// stored Item instances. The target must be exactly the next valid tier.
-    /// </summary>
-    public bool TryUpgradeTo(int targetTier, int targetStyle)
-    {
-        if (!SynchronizeTierFromTile()
-            || !StorageTier.CanUpgradeTo(Tier, targetTier)
-            || !StorageTier.IsStyleForTier(targetTier, targetStyle))
+        if (!StorageTier.CanUpgradeTo(Tier, targetTier))
             return false;
 
         int previousTier = Tier;
-        int previousStyle = Style;
         Tier = targetTier;
-        Style = targetStyle;
 
-        // All valid upgrades increase capacity; the existing item list stays intact.
         if (StorageUnitFraming.Apply(this))
             return true;
 
         Tier = previousTier;
-        Style = previousStyle;
         StorageUnitFraming.Apply(this);
         return false;
     }
-
-    public override void Update() => SynchronizeTierFromTile();
 
     public void RefreshTileFrame() => StorageUnitFraming.Apply(this);
 
@@ -268,7 +227,6 @@ public sealed class StorageUnitEntity : ModTileEntity
     {
         tag["schema"] = 1;
         tag["tier"] = Tier;
-        tag["style"] = Style;
         tag["inactive"] = Inactive;
         tag["items"] = items.Select(ItemIO.Save).ToList();
     }
@@ -276,18 +234,7 @@ public sealed class StorageUnitEntity : ModTileEntity
     public override void LoadData(TagCompound tag)
     {
         Tier = StorageTier.Clamp(tag.ContainsKey("tier") ? tag.GetInt("tier") : StorageTier.Basic);
-        Style = tag.ContainsKey("style") && StorageTier.IsStyleForTier(Tier, tag.GetInt("style"))
-            ? tag.GetInt("style")
-            : Tier switch
-            {
-                StorageTier.Basic => StorageTier.StyleBasic,
-                StorageTier.DemoniteCrimtane => StorageTier.StyleDemonite,
-                StorageTier.Hellstone => StorageTier.StyleHellstone,
-                StorageTier.Hallowed => StorageTier.StyleHallowed,
-                StorageTier.BlueChlorophyte => StorageTier.StyleBlueChlorophyte,
-                StorageTier.Luminite => StorageTier.StyleLuminite,
-                _ => StorageTier.StyleTerra
-            };
+        // Older MSR saves may contain a style field; tier remains authoritative.
         inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
         items.Clear();
 
