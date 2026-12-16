@@ -152,7 +152,7 @@ public sealed class HellstoneStorageUnitItem : CorePlaceableItem
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
     protected override int PlaceStyle => 3;
     protected override int Rarity => ItemRarityID.Green;
-    protected override int Value => Item.sellPrice(silver: 40);
+    protected override int Value => Item.sellPrice(silver: 50);
     public override string Texture => "Assets/original/Items/StorageUnitHellstone";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
     public override void AddRecipes()
@@ -167,6 +167,7 @@ public sealed class HallowedStorageUnitItem : CorePlaceableItem
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
     protected override int PlaceStyle => 4;
     protected override int Rarity => ItemRarityID.LightRed;
+    protected override int Value => Item.sellPrice(gold: 1);
     public override string Texture => "Assets/original/Items/StorageUnitHallowed";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
     public override void AddRecipes() => CreateRecipe()
@@ -178,6 +179,7 @@ public sealed class BlueChlorophyteStorageUnitItem : CorePlaceableItem
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
     protected override int PlaceStyle => 5;
     protected override int Rarity => ItemRarityID.Lime;
+    protected override int Value => Item.sellPrice(gold: 1, silver: 60);
     public override string Texture => "Assets/original/Items/StorageUnitBlueChlorophyte";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
     public override void AddRecipes() => CreateRecipe()
@@ -189,8 +191,9 @@ public sealed class LuminiteStorageUnitItem : CorePlaceableItem
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
     protected override int PlaceStyle => 6;
     protected override int Rarity => ItemRarityID.Red;
+    protected override int Value => Item.sellPrice(gold: 2, silver: 50);
     public override string Texture => "Assets/original/Items/StorageUnitLuminite";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 5;
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient<BlueChlorophyteStorageUnitItem>().AddIngredient<LuminiteStorageUpgradeItem>().Register();
 }
@@ -200,8 +203,9 @@ public sealed class TerraStorageUnitItem : CorePlaceableItem
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
     protected override int PlaceStyle => 7;
     protected override int Rarity => ItemRarityID.Purple;
+    protected override int Value => Item.sellPrice(silver: 12);
     public override string Texture => "Assets/original/Items/StorageUnitTerra";
-    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 1;
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient<LuminiteStorageUnitItem>().AddIngredient<TerraStorageUpgradeItem>().Register();
 }
