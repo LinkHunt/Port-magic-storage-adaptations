@@ -127,7 +127,7 @@ public sealed class StorageUnitEntity : ModTileEntity
             {
                 int transfer = Math.Min(remaining, maxStack);
                 Item stored = sourceSnapshot.Clone();
-                if (stored == null || stored.IsAir)
+                if (stored.IsNull || stored.IsAir)
                     throw new InvalidOperationException("Failed to clone source item for storage.");
 
                 stored.stack = transfer;
@@ -172,6 +172,9 @@ public sealed class StorageUnitEntity : ModTileEntity
         Item stored = items[slot];
         int taken = Math.Min(amount, stored.stack);
         Item result = stored.Clone();
+        if (result.IsNull || result.IsAir)
+            return Item.New();
+
         result.stack = taken;
 
         stored.stack -= taken;
