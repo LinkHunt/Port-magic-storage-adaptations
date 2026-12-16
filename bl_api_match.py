@@ -46,6 +46,38 @@ DEFAULT_SOURCES = {
     ),
 }
 DEFAULT_REPORT_DIR = Path("/storage/emulated/0/Download/BunnyLoader-Reports")
+# Filename/path-based component candidates. Keep these patterns narrow:
+# broad words such as "heart", "connector", "deposit" and "crafting" create
+# false inclusions (e.g. MissingHeartPopup.cs and DecraftingGUI.cs).
+CORE_COMPONENTS = {
+    "heart": re.compile(
+        r"(?:^|/)(?:TE)?StorageHeart\.cs$", re.I
+    ),
+    "unit": re.compile(
+        r"(?:^|/)(?:TE)?(?:Abstract|Creative)?StorageUnit(?:Tier(?:Loader)?)?\.cs$"
+        r"|(?:^|/)(?:BaseStorageUnitItem|StorageUnitItem)\.cs$", re.I
+    ),
+    "upgrades": re.compile(
+        r"(?:^|/)(?:BaseStorageUpgradeItem|StorageUnitTier(?:Loader)?)\.cs$", re.I
+    ),
+    "connector": re.compile(
+        r"(?:^|/)StorageConnector\.cs$", re.I
+    ),
+    "access": re.compile(
+        r"(?:^|/)(?:StorageAccess|CraftingAccess|PortableCraftingAccess(?:HM)?"
+        r"|UIStorageControlDepositPlayerInventoryButton)\.cs$", re.I
+    ),
+    "crafting": re.compile(
+        r"(?:^|/)(?:TECraftingAccess|CraftingAccess|CraftingGUI"
+        r"|StorageCraftingInterface)\.cs$", re.I
+    ),
+}
+CORE_EXCLUDE_PATHS = re.compile(
+    r"(?:^|/)(?:Examples?|Security|CrossMod|Decrafting|Shimmer)(?:/|$)"
+    r"|(?:^|/)Decrafting[^/]*\.cs$"
+    r"|(?:^|/)MissingHeartPopup\.cs$",
+    re.I,
+)
 CONFIG_PATH = Path.home() / ".bl_api_inspector.json"
 
 CS_KEYWORDS = {
@@ -215,6 +247,27 @@ def list_cs_files(root: Path, recursive: bool = True) -> List[Path]:
     except Exception as exc:
         print(f"[error] Cannot list files in {root}: {exc}", flush=True)
     return sorted(files)
+
+
+def select_component_files(source: Path, components: List[str], recursive: bool = True) -> List[Path]:
+    """Select conservative filename/path candidates for the requested core components.
+
+    This is a scope heuristic, not semantic C# dependency analysis. Excluded folders
+    and decrafting/security/example files are intentionally kept out of the core scan.
+    """
+    patterns = [CORE_COMPONENTS[name] for name in components if name in CORE_COMPONENTS]
+    candidates = list_cs_files(source, recursive=recursive)
+    selected: List[Path] = []
+    for path in candidates:
+        try:
+            label = path.relative_to(source).as_posix()
+        except ValueError:
+            label = path.as_posix()
+        if CORE_EXCLUDE_PATHS.search(label):
+            continue
+        if any(pattern.search(label) for pattern in patterns):
+            selected.append(path)
+    return selected
 
 
 def iter_api_files(root: Path):
@@ -583,6 +636,7 @@ def export_report(report: AuditResult, fmt: str, out_dir: Path) -> Path:
             f"- **Scan time**: {report['timestamp']}",
             f"- **API folder**: `{report['api_root']}`",
             f"- **Source folder**: `{report['source_root']}`",
+            f"- **Component scope**: {', '.join(report.get('scope', [])) or 'ALL SOURCE'}",
             f"- **Files scanned**: {report['files_scanned']}",
             f"- **Call sites found**: {report['calls_found']}",
             f"- **Unique symbols**: {report['unique_symbols']}",
@@ -620,6 +674,7 @@ def export_report(report: AuditResult, fmt: str, out_dir: Path) -> Path:
         f"Scan time     : {report['timestamp']}",
         f"API folder    : {report['api_root']}",
         f"Source folder : {report['source_root']}",
+        f"Component scope: {', '.join(report.get('scope', [])) or 'ALL SOURCE'}",
         f"Files scanned : {report['files_scanned']}",
         f"Call sites    : {report['calls_found']}",
         f"Unique symbols: {report['unique_symbols']}",
@@ -1005,6 +1060,70 @@ def action_audit(cfg: Config, api: ApiIndex) -> None:
     pause()
 
 
+def action_core_audit(cfg: Config, api: ApiIndex) -> None:
+    """Run a focused audit for the core Magic Storage components."""
+    print_header("CORE COMPONENTS AUDIT")
+    source = cfg.source_dir
+    if source is None or not is_dir(source):
+        source = select_folder(cfg, "SELECT MAGIC STORAGE SOURCE")
+        if source is None:
+            return
+        cfg.source_dir = source
+        cfg.save()
+
+    labels = [
+        "Storage Heart",
+        "Storage Unit",
+        "Storage Unit Upgrades",
+        "Storage Connector",
+        "Storage Access",
+        "Storage Crafting Interface",
+    ]
+    keys = list(CORE_COMPONENTS)
+    print("Select one or more components (e.g. 1 2 3, or all):")
+    for i, label in enumerate(labels, 1):
+        print(f"[{i}] {label}")
+    print("[0] Back")
+    raw = safe_input("Components: ").strip().lower()
+    if raw in {"", "0", "q", "back"}:
+        return
+    if raw == "all":
+        chosen = keys
+    else:
+        indices = _parse_file_selection(raw, len(keys))
+        if not indices:
+            print("No components selected.")
+            pause()
+            return
+        chosen = [keys[i] for i in indices]
+
+    files = select_component_files(source, chosen, recursive=cfg.recursive)
+    print(f"\nMatched {len(files)} candidate .cs file(s):")
+    for path in files:
+        try:
+            print(f"  - {path.relative_to(source)}")
+        except ValueError:
+            print(f"  - {path}")
+    if not files:
+        print("No filenames matched these component patterns.")
+        print("Use the normal audit's manual file picker for unusual filenames.")
+        pause()
+        return
+    if safe_input("\nStart focused audit? [Y/n]: ").lower() == "n":
+        return
+
+    report = audit_source(api, source, recursive=cfg.recursive, files=files)
+    report["scope"] = chosen
+    out = export_report(report, "txt", cfg.report_dir)
+    cfg.last_report = str(out)
+    cfg.save()
+    cfg._last_audit = report  # type: ignore[attr-defined]
+    print(f"\nAudit complete. TXT report saved:\n{out}")
+    print(f"Files: {report['files_scanned']} | Call sites: {report['calls_found']} | Symbols: {report['unique_symbols']}")
+    print("Reminder: conservative filename/path filtering is used; this is not semantic dependency analysis.")
+    pause()
+
+
 def action_inspect_file(cfg: Config, api: ApiIndex) -> None:
     print_header("INSPECT SINGLE C# FILE")
     path = select_cs_file(cfg.source_dir)
@@ -1278,6 +1397,7 @@ def interactive_main() -> None:
         print("[6] View Previous Reports")
         print("[7] Export Audit Report")
         print("[8] Settings")
+        print("[9] Core Components Audit (Magic Storage)")
         print("[0] Exit")
         print()
         print(f"API : {cfg.api_dir}")
@@ -1306,6 +1426,8 @@ def interactive_main() -> None:
             action_export(cfg)
         elif choice == "8":
             action_settings(cfg)
+        elif choice == "9":
+            action_core_audit(cfg, api)
         else:
             print("Invalid selection. Enter a number from the menu.")
             pause()
@@ -1336,6 +1458,19 @@ def cli_main(argv: Optional[List[str]] = None) -> None:
     p_audit = sub.add_parser("audit", help="Audit C# source against API docs")
     p_audit.add_argument("source", type=Path, help="Folder containing .cs files")
     p_audit.add_argument("--limit", type=int, default=250)
+    p_audit.add_argument(
+        "--component", action="append",
+        choices=[*CORE_COMPONENTS.keys(), "all"],
+        help="Limit scan to core component filename patterns; repeat to select multiple",
+    )
+    p_audit.add_argument(
+        "--report-format", choices=["txt", "md", "json"], default="txt",
+        help="Automatically export the full report (default: txt)",
+    )
+    p_audit.add_argument(
+        "--report-dir", type=Path, default=None,
+        help="Report output folder (default: configured report directory)",
+    )
 
     args = parser.parse_args(argv)
 
@@ -1370,8 +1505,24 @@ def cli_main(argv: Optional[List[str]] = None) -> None:
             print(f"ERROR: source directory not found: {args.source}",
                   file=sys.stderr)
             sys.exit(2)
-        report = audit_source(api, args.source, recursive=True)
-        print(f"\nAPI files indexed : {report.get('files_scanned', '?')} source files")
+        selected_files = None
+        if args.component:
+            chosen = list(CORE_COMPONENTS) if "all" in args.component else args.component
+            selected_files = select_component_files(args.source, chosen, recursive=True)
+            print("Component scope:", ", ".join(chosen))
+            print(f"Matched candidate files: {len(selected_files)}")
+            for path in selected_files:
+                try:
+                    print("  -", path.relative_to(args.source))
+                except ValueError:
+                    print("  -", path)
+            if not selected_files:
+                print("ERROR: no source files matched the selected component patterns.", file=sys.stderr)
+                sys.exit(2)
+        report = audit_source(api, args.source, recursive=True, files=selected_files)
+        if args.component:
+            report["scope"] = chosen
+        print(f"\nAPI files indexed : {api.file_count} documentation files")
         print(f"Source calls found: {report['calls_found']}")
         print(f"Unique call names : {report['unique_symbols']}\n")
 
@@ -1388,6 +1539,9 @@ def cli_main(argv: Optional[List[str]] = None) -> None:
         for k, v in sorted(report["counts"].items()):
             print(f"  {k}: {v}")
         print("\nIMPORTANT:", report["limitation"])
+        report_dir = args.report_dir or cfg.report_dir
+        report_path = export_report(report, args.report_format, report_dir)
+        print(f"\nFull report saved: {report_path}")
 
 
 if __name__ == "__main__":
