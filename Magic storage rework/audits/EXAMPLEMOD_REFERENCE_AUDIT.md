@@ -79,3 +79,28 @@ The ExampleMod source includes conventional tModLoader-style APIs and is useful 
 - BunnyLoader source/API cross-check for every ExampleMod symbol: incomplete.
 - MSR compile: not run.
 - In-game placement, texture loading, UI touch, save/load, and item-loss/duplication tests: not run.
+
+
+## BunnyLoader asset-loader verification (2026-12-16)
+
+The BunnyLoader documentation was checked against the current mod skeleton and staged assets.
+
+### Verified conventions
+
+- Mod content classes are autoloaded from the compiled assembly; ModItem and ModTile classes do not need manual registration when they meet the loader's autoload conditions.
+- A content texture defaults to the class namespace plus class name. The inherited texture path can be overridden to point at another asset.
+- A mod asset can be requested through Mod.Assets.Request<Texture2D>("path/without-extension") or ModContent.Request<Texture2D>("ModName/path/without-extension").
+- A missing requested PNG throws at request time. Asset paths must remain inside the mod package.
+- The BunnyLoader content-loading guide describes the order in which content classes are discovered and installed; textures are resolved from the mod's packaged file space.
+
+### MSR consequences
+
+- The staged assets under mod-skeleton/Assets/original/ are addressable by explicit asset requests and by explicit content texture overrides. Their current location is not the default namespace-derived location for the existing tile classes.
+- The internal mod/assembly name is magicstoragerework; explicit full asset paths must use that exact name.
+- The item icon assets can be mapped individually to Assets/original/Items/<name> through each item's Texture override.
+- Tile sheet integration is NOT YET APPROVED: StorageUnit.png and other component sheets must be inspected for exact dimensions, frame layout, and correspondence with TileObjectData before assigning them. Glow/highlight sheets also require explicit draw behavior and must not be assumed to autoload.
+- UI assets can be requested explicitly from Assets/original/Assets/; this only verifies asset retrieval, not mobile layout, input routing, or touch behavior.
+
+### Verification boundary
+
+This is a documentation-backed static verification, not a build or runtime test. The public BunnyLoader documentation describes the current asset API, but MSR still needs a device-side package build and launch test to prove the exact installed BunnyLoader version behaves as documented. No asset overrides, item classes, recipes, or UI code were added in this audit update.
