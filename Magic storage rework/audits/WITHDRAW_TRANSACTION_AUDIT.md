@@ -5,7 +5,7 @@ Branch: `feature/msr-storage-foundation`
 
 ## Scope
 
-This slice implements network-level extraction of one requested Item stack from active connected Storage Units. It does not yet insert directly into the player's inventory or implement Storage Access UI.
+This slice implements network-level extraction of one requested Item stack from active connected Storage Units, including an inventory-safe path into the player's first 50 main inventory slots. Storage Access UI is not implemented yet.
 
 ## Source comparison
 
@@ -20,7 +20,7 @@ This slice implements network-level extraction of one requested Item stack from 
 
 - `Magic storage source code/admin-reference/Common/Storage/Transfer.cs` demonstrates a network extraction followed by inventory insertion and reinsertion of any amount that could not be placed.
 - The admin model uses reduced type/prefix/stack entries. MSR does not adopt that representation because its save requirement includes complete ItemIO data and modded item state.
-- Direct player-inventory insertion is deliberately deferred until the exact BunnyLoader inventory slot conventions and safe rollback path are verified.
+- Direct player-inventory insertion was initially deferred; the follow-up below records the source verification and staged implementation.
 
 ## Current implementation
 
@@ -36,8 +36,8 @@ This slice implements network-level extraction of one requested Item stack from 
 
 ## Transaction boundary and limitations
 
-- This method returns an Item; it does not write to `Player.inventory`. Therefore it cannot silently consume storage when an inventory is full, but callers must not discard the returned Item.
-- The player-inventory insertion transaction is a separate required slice. It must stage destination slots or establish a complete rollback before any storage commit.
+- `Withdraw` returns an Item to its caller. `TryWithdrawToInventory` is the direct inventory path and only commits when the entire extracted stack fits.
+- The inventory path targets the first 50 main inventory slots; coin/ammo slots and the mouse cursor are not included.
 - As with deposit, arbitrary third-party hook side effects outside the staged Item objects cannot be rolled back.
 - The current API returns at most one stack per call. Requests above `maxStack` are capped; multi-stack bulk withdrawal is not implemented.
 - This is source-level implementation only. No compile, in-game, save/load, exception-injection, or device test has been run.
@@ -54,7 +54,7 @@ This slice implements network-level extraction of one requested Item stack from 
 - [ ] Full unit inventory and removal of last item.
 - [ ] Stack hook accepts partial quantity, declines, or throws.
 - [ ] Clone/serialization exception before commit leaves every live unit unchanged.
-- [ ] Player inventory full: delivery integration must not commit extraction until destination capacity is secured.
+- [ ] Player inventory full: `TryWithdrawToInventory` must return false with both storage and inventory unchanged.
 - [ ] Save/load after extraction has no loss or duplication.
 
 

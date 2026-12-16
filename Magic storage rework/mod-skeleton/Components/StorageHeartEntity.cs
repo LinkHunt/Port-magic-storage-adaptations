@@ -120,6 +120,7 @@ public sealed class StorageHeartEntity : ModTileEntity
 
         Item[] stagedInventory = new Item[slotCount];
         bool[] changedSlots = new bool[slotCount];
+        int remaining;
 
         try
         {
@@ -142,7 +143,7 @@ public sealed class StorageHeartEntity : ModTileEntity
             if (source.IsNull || source.IsAir || source.stack <= 0)
                 throw new InvalidOperationException("Failed to clone the staged withdrawal.");
 
-            int remaining = source.stack;
+            remaining = source.stack;
 
             // First fill compatible existing stacks, preserving their own metadata.
             for (int i = 0; i < slotCount && remaining > 0; i++)
@@ -192,29 +193,30 @@ public sealed class StorageHeartEntity : ModTileEntity
                 changedSlots[i] = true;
                 remaining -= transfer;
             }
-
-            // Full inventory: discard the detached plan, leaving storage untouched.
-            if (remaining > 0)
-                return false;
-
-            // These are plain GameArray slot assignments, with all indices checked
-            // above. Commit inventory first; StorageUnit commits are reference swaps
-            // with guarded cosmetic framing and do not run item hooks.
-            for (int i = 0; i < slotCount; i++)
-            {
-                if (changedSlots[i])
-                    inventory[i] = stagedInventory[i];
-            }
-
-            CommitWithdrawPlan(plan);
-            return true;
         }
         catch
         {
-            // All item mutations before the commit loop are on detached clones.
-            // No storage unit has been changed at this point.
+            // All item mutations so far are on detached clones. Storage and the
+            // player's live inventory are still unchanged.
             return false;
         }
+
+        // Full inventory: discard the detached plan, leaving storage untouched.
+        if (remaining > 0)
+            return false;
+
+        // Direct GameArray slot writes do not invoke item hooks. The storage commit
+        // below is a sequence of inventory-list reference swaps with guarded framing.
+        // Keep commit operations outside the staging catch so an unexpected commit
+        // failure is never misreported as a clean rollback.
+        for (int i = 0; i < slotCount; i++)
+        {
+            if (changedSlots[i])
+                inventory[i] = stagedInventory[i];
+        }
+
+        CommitWithdrawPlan(plan);
+        return true;
     }
 
     private bool TryCreateWithdrawPlan(Item lookFor, int amount, bool keepOneIfFavorite, out WithdrawPlan plan)
