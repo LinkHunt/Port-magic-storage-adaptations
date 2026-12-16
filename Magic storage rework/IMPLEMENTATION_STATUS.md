@@ -229,3 +229,15 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Source-only. No compile, in-game, save/load, or transaction exception test has been run.
 
 - Follow-up parity detail: the MSR Crafting Unit tile itself is included in supplemental recipe adjacency, matching the admin reference's unconditional CraftingAccess tile flag.
+
+## Batch: Recipe execution transaction foundation (2026-12-17)
+
+- Added `Storage/RecipeExecution.cs` with a batch crafting entry point for registered BunnyLoader recipes.
+- Crafting re-evaluates recipe validity, disabled state, connected Crafting Unit, station requirements, environment conditions, and `RecipeAvailable` immediately before staging.
+- Each craft evaluates `Recipe.GetIngredientCraftingDiscount(player, requirement)` while the Heart/network station and environment context is temporarily applied. This invokes BunnyLoader `AddConsumeIngredientCallback` behavior, including Alchemy Table discounts, per craft.
+- Ingredient matching uses `RequiredItemEntry.Matches`, so Recipe Groups are supported. Consumption order matches admin `Transfer.Pools`: all connected Storage Units first, then the player's main inventory.
+- Storage Unit inventories and the player's main inventory are cloned and staged. No live ingredient stack is changed unless all requested crafts have sufficient ingredients and output items can be staged. Storage revisions and player slot type/stack/prefix/favorite values are checked before commit.
+- After storage/player ingredient commits, each staged result is passed to verified BunnyLoader `Main.CraftItem_GrantItem`, which runs Recipe `OnCraft` callbacks, `ModItem.OnCraft`, `ItemLoader.OnCreated`, and normal game result delivery.
+- Known BunnyLoader limitation from inspected `RecipeLoader.CraftItem_GrantItem`: its `consumedItems` callback list is created empty and is not populated before `OnCraft` callbacks. Custom callbacks that depend on the consumed-items list cannot receive accurate consumed-item details through this public entry point. No private API or hook was invented to bypass that limitation.
+- A failure during output delivery after ingredient commit is reported as partial delivery; no unsafe rollback is attempted after mod callbacks have run.
+- Source-only. No compile, in-game, multi-craft, callback, save/load, or failure-injection tests have been run.
