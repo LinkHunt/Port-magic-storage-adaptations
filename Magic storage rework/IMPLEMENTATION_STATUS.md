@@ -33,7 +33,8 @@ Last updated: 2026-12-16
 - [ ] Heart destruction/drop behavior.
 - [ ] Connector and multi-tile adjacency behavior in-game.
 - [ ] Item recovery/quarantine for malformed save entries.
-- [ ] UI, deposit/withdraw interface, crafting, and mobile touch tests.
+- [x] First-pass Storage Access UI: opens from the access tile, lists stored identities, supports Deposit All, and withdraws one/full stacks into the main inventory.
+- [ ] Original UI asset skin/item icons, search, filtering, sorting, cursor withdrawal, inventory tab, crafting UI, and mobile touch tests.
 
 ## Evidence labels
 - SOURCE VERIFIED: API/pattern found in BunnyLoader source or selected reference.
