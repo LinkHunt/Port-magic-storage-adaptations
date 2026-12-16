@@ -122,7 +122,7 @@ public sealed class BasicStorageUnitItem : CorePlaceableItem
     }
 }
 
-/// <summary>Tier 1 variants share 80 slots but use distinct original sprite rows.</summary>
+/// <summary>Tier variants are the drops/placeable forms of upgraded units; progression is applied in place.</summary>
 public sealed class DemoniteStorageUnitItem : CorePlaceableItem
 {
     protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
@@ -131,8 +131,6 @@ public sealed class DemoniteStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(silver: 32);
     public override string Texture => "Assets/original/Items/StorageUnitDemonite";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<BasicStorageUnitItem>().AddIngredient<DemoniteStorageUpgradeItem>().Register();
 }
 
 public sealed class CrimtaneStorageUnitItem : CorePlaceableItem
@@ -143,8 +141,6 @@ public sealed class CrimtaneStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(silver: 32);
     public override string Texture => "Assets/original/Items/StorageUnitCrimtane";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<BasicStorageUnitItem>().AddIngredient<CrimtaneStorageUpgradeItem>().Register();
 }
 
 public sealed class HellstoneStorageUnitItem : CorePlaceableItem
@@ -155,11 +151,6 @@ public sealed class HellstoneStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(silver: 50);
     public override string Texture => "Assets/original/Items/StorageUnitHellstone";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-    public override void AddRecipes()
-    {
-        CreateRecipe().AddIngredient<DemoniteStorageUnitItem>().AddIngredient<HellstoneStorageUpgradeItem>().Register();
-        CreateRecipe().AddIngredient<CrimtaneStorageUnitItem>().AddIngredient<HellstoneStorageUpgradeItem>().Register();
-    }
 }
 
 public sealed class HallowedStorageUnitItem : CorePlaceableItem
@@ -170,8 +161,6 @@ public sealed class HallowedStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(gold: 1);
     public override string Texture => "Assets/original/Items/StorageUnitHallowed";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<HellstoneStorageUnitItem>().AddIngredient<HallowedStorageUpgradeItem>().Register();
 }
 
 public sealed class BlueChlorophyteStorageUnitItem : CorePlaceableItem
@@ -182,8 +171,6 @@ public sealed class BlueChlorophyteStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(gold: 1, silver: 60);
     public override string Texture => "Assets/original/Items/StorageUnitBlueChlorophyte";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<HallowedStorageUnitItem>().AddIngredient<BlueChlorophyteStorageUpgradeItem>().Register();
 }
 
 public sealed class LuminiteStorageUnitItem : CorePlaceableItem
@@ -194,8 +181,6 @@ public sealed class LuminiteStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(gold: 2, silver: 50);
     public override string Texture => "Assets/original/Items/StorageUnitLuminite";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 5;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<BlueChlorophyteStorageUnitItem>().AddIngredient<LuminiteStorageUpgradeItem>().Register();
 }
 
 public sealed class TerraStorageUnitItem : CorePlaceableItem
@@ -206,6 +191,4 @@ public sealed class TerraStorageUnitItem : CorePlaceableItem
     protected override int Value => Item.sellPrice(silver: 12);
     public override string Texture => "Assets/original/Items/StorageUnitTerra";
     public override void SetStaticDefaults() => Item.ResearchUnlockCount = 1;
-    public override void AddRecipes() => CreateRecipe()
-        .AddIngredient<LuminiteStorageUnitItem>().AddIngredient<TerraStorageUpgradeItem>().Register();
 }
