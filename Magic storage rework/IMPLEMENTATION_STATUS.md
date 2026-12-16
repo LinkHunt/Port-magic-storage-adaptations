@@ -215,5 +215,5 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Environment evaluation uses BunnyLoader's recipe environment check and `RecipeLoader.RecipeAvailable`; a complete seven-gravestone set installed in the Heart temporarily satisfies the player's graveyard flag during evaluation, then restores it.
 - Consumption callbacks are intentionally not run during list evaluation: they may be random (e.g. Alchemy) and must be evaluated once at actual craft time. Craft-time callback execution/output delivery remains a later batch.
 - Added per-Storage-Unit inventory revisions. Insert, withdraw, load, and snapshot commits advance the revision.
-- Crafting reservations now capture expected revisions and validate every participating unit before committing any snapshot. A stale reservation fails without replacing newer inventory state.
+- Crafting reservations and normal withdrawal plans now capture expected revisions and validate every participating unit before committing any snapshot. A stale plan fails without replacing newer inventory state; inventory-to-player withdrawal commits storage before applying the already-staged player inventory slots.
 - This batch is source-only. No compile, in-game, save/load, duplication, or loss tests have been run.
