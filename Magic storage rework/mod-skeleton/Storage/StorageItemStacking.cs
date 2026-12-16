@@ -8,9 +8,9 @@ using Terraria.ModLoader.IO;
 namespace magicstoragerework.Storage;
 
 /// <summary>
-/// Conservative stack compatibility for persistent storage. Vanilla Item.CanStack
-/// dispatches BunnyLoader ModItem/GlobalItem CanStack hooks when installed; ItemIO
-/// data must also match so custom state is never silently merged with different state.
+/// Conservative stack compatibility matching Magic Storage's default rule:
+/// BunnyLoader ItemLoader.CanStack hooks must allow the merge and normalized
+/// full ItemIO data must match, including ModItem/GlobalItem custom state.
 /// </summary>
 internal static class StorageItemStacking
 {
@@ -23,9 +23,8 @@ internal static class StorageItemStacking
             || destination.prefix != source.prefix)
             return false;
 
-        // Item.CanStack is the vanilla entry point; BunnyLoader's ItemStackHooks
-        // dispatch ModItem/GlobalItem CanStack hooks from that call when installed.
-        if (!Item.CanStack(destination, source))
+        // Matches original Magic Storage's StorageAggregator default path.
+        if (!ItemLoader.CanStack(destination, source))
             return false;
 
         try
@@ -39,7 +38,7 @@ internal static class StorageItemStacking
         }
     }
 
-    public static byte[] GetIdentity(Item item)
+    private static byte[] GetIdentity(Item item)
     {
         Item snapshot = item.Clone();
         snapshot.stack = 1;
