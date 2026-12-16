@@ -27,8 +27,27 @@ public sealed class StorageHeartEntity : ModTileEntity
             && tile.TileFrameY == 0;
     }
 
+    /// <summary>Resolves the live connected network from this Heart's tile position.</summary>
+    public StorageNetworkResult GetNetwork()
+        => StorageNetwork.Resolve(Position.X, Position.Y);
+
     public IReadOnlyList<StorageUnitEntity> GetStorageUnits()
-        => StorageNetwork.Resolve(Position.X, Position.Y).Units;
+    {
+        StorageNetworkResult network = GetNetwork();
+        return network.Valid ? network.Units : new List<StorageUnitEntity>();
+    }
+
+    public int GetTotalCapacity()
+    {
+        StorageNetworkResult network = GetNetwork();
+        return network.Valid ? network.Capacity : 0;
+    }
+
+    public int GetUsedSlots()
+    {
+        StorageNetworkResult network = GetNetwork();
+        return network.Valid ? network.UsedSlots : 0;
+    }
 
     public IEnumerable<Item> GetStoredItems()
         => GetStorageUnits().SelectMany(unit => unit.Items).Where(item => item != null && !item.IsAir);
