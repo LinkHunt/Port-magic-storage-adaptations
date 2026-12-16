@@ -74,7 +74,7 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 ## Phase 1 - Network discovery integration (2026-12-16)
 
 - Network discovery recognizes the admin reference's five node kinds: Heart, Storage Unit, Connector, Storage Access, and Crafting Unit.
-- Generic `StorageComponentTile` is deliberately not a network node in this admin-parity implementation; this differs from the broader original component hierarchy and should not be silently treated as connected.
+- Generic `StorageComponentTile` has been removed; Storage Component is a non-placeable crafting material matching the admin reference.
 - Access and Crafting Unit top-left positions are captured for UI/crafting integration.
 - Active Storage Units are resolved in stable Y-then-X world-coordinate order so deposit distribution does not depend on incidental dictionary enumeration.
 - Connector remains a passive 1x1 bridge; Heart, Storage Unit, Storage Access, and Crafting Unit owners are collapsed through `TileObjectData.TopLeft`.
@@ -154,7 +154,7 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 ## Phase 1 - Network integrity and placement parity (2026-12-16)
 
 - Compared original `StorageComponent.CanPlace` and `TEStorageComponent.AdjacentComponents` with the MSR scanner and the admin BunnyLoader reference. Original source is authoritative for the single-Heart restriction; the admin implementation does not include that restriction.
-- Added a shared placement hook to Heart, Storage Unit, Connector, Storage Access, Crafting Unit, and generic Storage Component tiles. A placement that would bridge two existing Hearts is rejected.
+- Historical placement note: the generic Storage Component tile hook described here was removed in the admin-parity correction below; Storage Component is now a crafting material only.
 - Added generic `StorageComponentTile` to network traversal. It is a 2x2 component node without a TileEntity or storage capacity, but it must not split an otherwise connected network.
 - Preserved connector-specific 1x1 adjacency offsets and original 2x2 owner normalization in the placement guard.
 - Static source changes only. Compile and in-game bridge/placement tests remain pending.
@@ -180,4 +180,4 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Upgrade Items still represent progression materials. Demonite and Crimtane Upgrade Items both target the shared 80-slot tier; subsequent upgrades advance one tier at a time.
 - Existing MSR saves retain their persisted tier; the old style field is ignored during load. Legacy tier-specific item classes are removed from the mod source.
 - This is an intentional admin-reference behavior choice. Original tModLoader Magic Storage has separate tier-specific item classes and recipe progression; MSR follows the BunnyLoader admin's one-item/in-place-upgrade model.
-- Source edits only. No build, runtime placement/drop/upgrade, or save/load round-trip has been run.
+- Source edits only. No build, runtime placement/drop/upgrade, or save/load round-trip has been run.\n## Admin-parity correction - Storage Component is material-only (2026-12-16)\n\n- Admin Content/Items/StorageBlocks.cs defines StorageComponent as a non-placeable ModItem with 24x24 dimensions, 9999 max stack, and value 4000; it has no tile or network behavior.\n- MSR StorageComponentItem now follows that behavior and is no longer derived from CorePlaceableItem.\n- Removed StorageComponentTile and removed it from the placement graph. The network and placement graphs now contain only Heart, Storage Unit, Connector, Storage Access, and Crafting Unit.\n- This intentionally follows the BunnyLoader admin reference rather than the original tModLoader component tile implementation.\n- Source edits only; build and in-game recipe/inventory validation remain pending.
