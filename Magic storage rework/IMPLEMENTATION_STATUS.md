@@ -23,7 +23,7 @@ Last updated: 2026-12-16
 - [ ] Build/compile against the exact BunnyLoader version.
 - [ ] Runtime placement and TileEntity lifecycle (including validation that advanced item placement initializes the correct tier).
 - [ ] Save/load round-trip on device.
-- [x] Conservative stack merge: explicit type/prefix checks, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree; `ItemLoader.OnStack` runs before the destination stack count changes. Merging is disabled when identity serialization throws.
+- [x] Conservative stack merge: explicit type/prefix checks, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree. The transfer uses BunnyLoader `ItemLoader.StackItems` with `infiniteSource: true`, so native stack hooks run while source quantity remains under Heart-level accounting. Merging is disabled when identity serialization throws.
 - [x] Storage Unit insertion fills compatible existing stacks before allocating new slots and returns an accepted count.
 - [x] Storage Heart distributes a source Item across active connected units and preserves unaccepted remainder.
 - [ ] Deposit exception atomicity and no-loss/no-duplication behavior under throwing hooks.
@@ -78,3 +78,12 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Confirmed in source that existing stacks are considered before new slots, active units are traversed in deterministic order, and unaccepted remainder stays on the source Item.
 - Added `audits/DEPOSIT_TRANSACTION_AUDIT.md` with edge cases and explicit exception-atomicity requirements.
 - Deposit is source-implemented but not yet proven loss/duplication-safe. No compile, runtime, save/load, or device tests have been run.
+
+
+## Phase 1 - Native item stack transfer (2026-12-16)
+
+- Replaced the manual `ItemLoader.OnStack` + destination stack increment with BunnyLoader's `ItemLoader.StackItems` API.
+- Uses `infiniteSource: true` and an explicit transfer limit. This lets the native stack operation run the destination's stack hooks and update the destination while MSR retains ownership of source remainder accounting at the Heart level.
+- Uses the API's returned `numTransferred` value instead of assuming the planned amount was accepted.
+- Verified the method signature and documented behavior against BunnyLoader's generated API reference. This is API-reference verification, not compile verification.
+- Runtime tests for custom ModItem/GlobalItem hooks, exceptions, and multi-unit deposits remain pending.

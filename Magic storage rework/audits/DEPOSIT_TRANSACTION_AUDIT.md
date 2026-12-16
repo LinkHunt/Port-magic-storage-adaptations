@@ -51,6 +51,7 @@ Scope: single-player transfer from one source Item into all active Storage Units
 - Stack merging is conservative: if full ItemIO identity cannot be serialized, the items are not merged.
 - The implementation deliberately does not remove an item from player inventory before storage has accepted it. This avoids the admin transfer's take-then-refund intermediate state.
 - The Heart trusts the accepted count returned by each unit. Runtime tests must verify the returned count against actual inventory deltas.
+- BunnyLoader's generated API reference documents `ItemLoader.StackItems(Item destination, Item source, out int numTransferred, bool infiniteSource, int numToTransfer)`; it must only be called after `CanStack` succeeds. MSR's compatibility predicate already performs that check.
 - Exception atomicity is not yet proven. In particular, a throwing `OnStack` hook or clone/serialization failure during a multi-unit deposit may occur after earlier mutations. This must be tested and addressed before calling the transfer loss/duplication-safe.
 - Custom `StorageAggregator` compatibility extensions, blocked-item policy, deposit-all/quick-stack UI behavior, and favorite-slot rules are not implemented here.
 - Withdrawal and crafting ingredient transactions are separate future slices.
