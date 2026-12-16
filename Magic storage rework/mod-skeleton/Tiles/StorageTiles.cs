@@ -17,7 +17,12 @@ public sealed class StorageHeartTile : ModTile
         Main.tileFrameImportant[Type] = true;
         Main.tileSolid[Type] = false;
         TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
+        TileObjectData.newTile.Origin = new Point16(1, 1);
         TileObjectData.newTile.CoordinateHeights = new int[] { 16, 18 };
+        TileObjectData.newTile.LavaDeath = false;
+        TileObjectData.newAlternate.CopyFrom(TileObjectData.newTile);
+        TileObjectData.newAlternate.AnchorBottom = AnchorData.Empty;
+        TileObjectData.addAlternate(0);
         TileObjectData.newTile.HookPostPlaceMyPlayer =
             ModContent.GetInstance<StorageHeartEntity>().Generic_HookPostPlaceMyPlayer;
         TileObjectData.addTile(Type);
@@ -37,7 +42,12 @@ public sealed class StorageUnitTile : ModTile
         Main.tileFrameImportant[Type] = true;
         Main.tileSolid[Type] = false;
         TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
+        TileObjectData.newTile.Origin = new Point16(1, 1);
         TileObjectData.newTile.CoordinateHeights = new int[] { 16, 18 };
+        TileObjectData.newTile.LavaDeath = false;
+        TileObjectData.newAlternate.CopyFrom(TileObjectData.newTile);
+        TileObjectData.newAlternate.AnchorBottom = AnchorData.Empty;
+        TileObjectData.addAlternate(0);
         // Six horizontal frames encode empty/partial/full × active/inactive.
         // Item placeStyle selects the tier row (0 Basic .. 7 Terra).
         TileObjectData.newTile.StyleHorizontal = true;
