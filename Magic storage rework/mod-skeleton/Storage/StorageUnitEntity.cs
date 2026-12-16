@@ -234,6 +234,32 @@ public sealed class StorageUnitEntity : ModTileEntity
         return true;
     }
 
+    /// <summary>
+    /// Changes the tier/style of this existing placed unit without touching its
+    /// stored Item instances. The target must be exactly the next valid tier.
+    /// </summary>
+    public bool TryUpgradeTo(int targetTier, int targetStyle)
+    {
+        if (!SynchronizeTierFromTile()
+            || !StorageTier.CanUpgradeTo(Tier, targetTier)
+            || !StorageTier.IsStyleForTier(targetTier, targetStyle))
+            return false;
+
+        int previousTier = Tier;
+        int previousStyle = Style;
+        Tier = targetTier;
+        Style = targetStyle;
+
+        // All valid upgrades increase capacity; the existing item list stays intact.
+        if (StorageUnitFraming.Apply(this))
+            return true;
+
+        Tier = previousTier;
+        Style = previousStyle;
+        StorageUnitFraming.Apply(this);
+        return false;
+    }
+
     public override void Update() => SynchronizeTierFromTile();
 
     public void RefreshTileFrame() => StorageUnitFraming.Apply(this);
