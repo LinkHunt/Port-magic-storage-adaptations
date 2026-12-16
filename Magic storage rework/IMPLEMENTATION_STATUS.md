@@ -1,30 +1,38 @@
-# IMPLEMENTATION_STATUS.md
+# Implementation Status
 
-## Status saat ini
-**Belum ada implementasi gameplay MSR.** Tahap ini hanya persiapan repo, seleksi source/audit, dan dokumentasi.
+Last updated: 2026-12-16
 
-## Checklist
+## Branch
+- Working branch: `feature/msr-storage-foundation`
+- Base: current `main` at the start of Phase 1.
+- `main` is not modified by implementation work.
 
-| Area | Status | Catatan |
-|---|---|---|
-| Repo workspace MSR | Done (docs) | Struktur docs dibuat |
-| Salinan source original terpilih | Done (selektif) | Lihat `Magic storage source code/SOURCE_SELECTION.md` |
-| Salinan admin reference terpilih | Done (selektif) | Lihat `Magic storage source code/admin-reference/` |
-| Source audit | Done (statis) | `audits/SOURCE_AUDIT.md` |
-| Phase 0 capability audit | Done (statis) | `audits/PHASE0_CAPABILITY_REPORT.md` |
-| Admin reference audit | Done (statis) | `audits/ADMIN_REFERENCE_AUDIT.md` |
-| Mapping source -> MSR | Draft | `SOURCE_MAP.md` (ada item NEEDS INVESTIGATION) |
-| Kerangka mod ModSources | NOT DONE (by design) | Harus dibuat manual lewat BL Editor oleh pemilik |
-| Implementasi Storage Heart/Unit | NOT STARTED | - |
-| Implementasi Save/Load | NOT STARTED | Blocker: runtime test Phase 0 belum |
-| Implementasi Network | NOT STARTED | - |
-| Implementasi Storage Access UI | NOT STARTED | - |
-| Implementasi Crafting | NOT STARTED | - |
-| Implementasi Upgrade | NOT STARTED | - |
-| Test in-game/save-load | NOT STARTED | - |
+## Phase 1 - Storage Foundation
 
-## Gap kritis sebelum coding
-1. Verifikasi runtime `ItemIO.Save/Load` + `ModTileEntity.SaveData/LoadData` di BunnyLoader target (world save/load nyata).
-2. Verifikasi touch input region memblokir joystick/tombol game di device.
-3. Keputusan format safe-load untuk item rusak/mod missing.
-4. Konfirmasi dependency file original yang masih NEEDS INVESTIGATION (StoragePlayer/MagicStorageConfig/entanglement out-of-scope).
+### Implemented in source (not yet build-verified)
+- [x] Storage tier capacity table: 40, 80, 120, 160, 240, 320, 640 slots.
+- [x] Storage Unit TileEntity with tier, inactive state, slot inventory, and ItemIO-based save/load.
+- [x] Per-entry exception isolation during item load.
+- [x] Storage Heart TileEntity coordinator.
+- [x] Four-neighbour network scan across Heart, Unit, and Connector tiles.
+- [x] Network validation requires exactly one Heart.
+- [x] Empty Storage Units cannot be broken through the tile's CanKillTile guard.
+
+### Known incomplete work
+- [ ] Build/compile against the exact BunnyLoader version.
+- [ ] Runtime placement and TileEntity lifecycle.
+- [ ] Save/load round-trip on device.
+- [ ] Stack compatibility and merging hooks. Current first pass stores each incoming stack in a free slot and intentionally does not merge.
+- [ ] Upgrade item implementation and tier transition interaction.
+- [ ] Heart destruction/drop behavior.
+- [ ] Connector and multi-tile adjacency behavior in-game.
+- [ ] Item recovery/quarantine for malformed save entries.
+- [ ] UI, deposit/withdraw interface, crafting, and mobile touch tests.
+
+## Evidence labels
+- SOURCE VERIFIED: API/pattern found in BunnyLoader source or selected reference.
+- COMPILE VERIFIED: built against the exact target toolchain.
+- RUNTIME TESTED: exercised in BunnyLoader in-game.
+- SAVE/LOAD VERIFIED: world restart round-trip confirmed without loss or duplication.
+
+No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME TESTED.

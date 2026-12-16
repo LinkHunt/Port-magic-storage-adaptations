@@ -1,0 +1,128 @@
+using System.Collections.Generic;
+using System.Linq;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ModLoader;
+using Terraria.ObjectData;
+using magicstoragerework.Components;
+using magicstoragerework.Tiles;
+
+namespace magicstoragerework.Storage;
+
+public sealed class StorageNetworkResult
+{
+    public bool Valid { get; internal set; }
+    public bool Truncated { get; internal set; }
+    public string Error { get; internal set; }
+    public StorageHeartEntity Heart { get; internal set; }
+    public List<StorageUnitEntity> Units { get; } = new();
+}
+
+/// <summary>
+/// Single-player adjacency scan. Connectors are 1x1; Heart and Unit are 2x2.
+/// All cells are visited, then multi-tile cells are collapsed to their top-left
+/// entity coordinate. A network is usable only when it contains exactly one Heart.
+/// </summary>
+public static class StorageNetwork
+{
+    private const int MaxNetworkCells = 6000;
+    private static readonly Point16[] Neighbors =
+    {
+        new Point16(1, 0), new Point16(-1, 0),
+        new Point16(0, 1), new Point16(0, -1)
+    };
+
+    private enum CellKind { Heart, Unit, Connector }
+
+    private static CellKind? KindAt(int x, int y)
+    {
+        if (!WorldGen.InWorld(x, y))
+            return null;
+
+        Tile tile = Main.tile[x, y];
+        if (!tile.HasTile)
+            return null;
+
+        if (tile.TileType == ModContent.TileType<StorageHeartTile>())
+            return CellKind.Heart;
+        if (tile.TileType == ModContent.TileType<StorageUnitTile>())
+            return CellKind.Unit;
+        if (tile.TileType == ModContent.TileType<StorageConnectorTile>())
+            return CellKind.Connector;
+
+        return null;
+    }
+
+    public static StorageNetworkResult Resolve(int startX, int startY)
+    {
+        var result = new StorageNetworkResult();
+        CellKind? first = KindAt(startX, startY);
+        if (first == null)
+        {
+            result.Error = "NotStorageTile";
+            return result;
+        }
+
+        var queue = new Queue<Point16>();
+        var visited = new HashSet<(int X, int Y)>();
+        var owners = new Dictionary<(int X, int Y), CellKind>();
+        queue.Enqueue(new Point16((short)startX, (short)startY));
+        visited.Add((startX, startY));
+
+        while (queue.Count > 0)
+        {
+            Point16 current = queue.Dequeue();
+            CellKind? kind = KindAt(current.X, current.Y);
+            if (kind == null)
+                continue;
+
+            Point16 owner = TileObjectData.TopLeft(current.X, current.Y);
+            owners[(owner.X, owner.Y)] = kind.Value;
+
+            foreach (Point16 offset in Neighbors)
+            {
+                int nx = current.X + offset.X;
+                int ny = current.Y + offset.Y;
+                if (!WorldGen.InWorld(nx, ny) || visited.Contains((nx, ny)))
+                    continue;
+
+                CellKind? next = KindAt(nx, ny);
+                if (next == null)
+                    continue;
+
+                if (visited.Count >= MaxNetworkCells)
+                {
+                    result.Truncated = true;
+                    result.Error = "NetworkLimitExceeded";
+                    return result;
+                }
+
+                visited.Add((nx, ny));
+                queue.Enqueue(new Point16((short)nx, (short)ny));
+            }
+        }
+
+        var hearts = owners.Where(pair => pair.Value == CellKind.Heart).ToList();
+        if (hearts.Count != 1)
+        {
+            result.Error = hearts.Count == 0 ? "NoHeart" : "MultipleHearts";
+            return result;
+        }
+
+        if (!TileEntity.TryGet(hearts[0].Key.X, hearts[0].Key.Y, out StorageHeartEntity heart))
+        {
+            result.Error = "HeartEntityMissing";
+            return result;
+        }
+
+        result.Heart = heart;
+        foreach (var owner in owners.Where(pair => pair.Value == CellKind.Unit))
+        {
+            if (TileEntity.TryGet(owner.Key.X, owner.Key.Y, out StorageUnitEntity unit) && !unit.Inactive)
+                result.Units.Add(unit);
+        }
+
+        result.Valid = true;
+        return result;
+    }
+}

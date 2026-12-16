@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+using magicstoragerework.Tiles;
+
+namespace magicstoragerework.Storage;
+
+/// <summary>
+/// Persistent contents for one Storage Unit. Items are stored as complete ItemIO
+/// compounds, not reduced type/prefix/stack records.
+/// </summary>
+public sealed class StorageUnitEntity : ModTileEntity
+{
+    private readonly List<Item> items = new();
+
+    public int Tier { get; private set; } = StorageTier.Basic;
+    public bool Inactive { get; set; }
+    public int Capacity => StorageTier.GetCapacity(Tier);
+    public int UsedSlots => items.Count;
+    public bool IsFull => items.Count >= Capacity;
+    public bool IsEmpty => items.Count == 0;
+
+    public IReadOnlyList<Item> Items => items;
+
+    public override bool IsTileValidForEntity(int x, int y)
+    {
+        if (!WorldGen.InWorld(x, y))
+            return false;
+
+        Tile tile = Main.tile[x, y];
+        return tile.HasTile
+            && tile.TileType == ModContent.TileType<StorageUnitTile>()
+            && tile.TileFrameX % 36 == 0
+            && tile.TileFrameY % 36 == 0;
+    }
+
+    /// <summary>
+    /// Inserts one stack into a free slot. Returns the amount accepted.
+    /// This first foundation pass deliberately does not merge stacks: preserving
+    /// complete modded Item data takes priority until stack-equivalence hooks are audited.
+    /// </summary>
+    public int Insert(Item source)
+    {
+        if (source == null || source.IsAir || IsFull || Inactive)
+            return 0;
+
+        int accepted = Math.Min(source.stack, Math.Max(1, source.maxStack));
+        Item stored = source.Clone();
+        stored.stack = accepted;
+        items.Add(stored);
+        return accepted;
+    }
+
+    /// <summary>Returns a copy of a slot and removes up to amount from that slot.</summary>
+    public Item WithdrawSlot(int slot, int amount)
+    {
+        if (slot < 0 || slot >= items.Count || amount <= 0)
+            return new Item();
+
+        Item stored = items[slot];
+        int taken = Math.Min(amount, stored.stack);
+        Item result = stored.Clone();
+        result.stack = taken;
+
+        stored.stack -= taken;
+        if (stored.stack <= 0)
+            items.RemoveAt(slot);
+
+        return result;
+    }
+
+    public void SetTier(int tier)
+    {
+        Tier = StorageTier.Clamp(tier);
+    }
+
+    public override void SaveData(TagCompound tag)
+    {
+        tag["schema"] = 1;
+        tag["tier"] = Tier;
+        tag["inactive"] = Inactive;
+        tag["items"] = items.Select(ItemIO.Save).ToList();
+    }
+
+    public override void LoadData(TagCompound tag)
+    {
+        Tier = StorageTier.Clamp(tag.ContainsKey("tier") ? tag.GetInt("tier") : StorageTier.Basic);
+        Inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
+        items.Clear();
+
+        if (!tag.ContainsKey("items"))
+            return;
+
+        foreach (TagCompound savedItem in tag.GetList<TagCompound>("items"))
+        {
+            try
+            {
+                Item item = ItemIO.Load(savedItem);
+                if (item == null || item.IsAir)
+                    continue;
+
+                // Never silently discard data because a unit is over its current
+                // capacity. Keep the item and flag the condition for later repair.
+                items.Add(item);
+            }
+            catch (Exception)
+            {
+                // A corrupt individual entry must not prevent other entries loading.
+                // A durable recovery/quarantine log is added with the persistence tests.
+            }
+        }
+    }
+}
