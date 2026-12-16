@@ -88,6 +88,9 @@ public sealed class StorageUnitEntity : ModTileEntity
             accepted += transfer;
         }
 
+        if (accepted > 0)
+            RefreshTileFrame();
+
         return accepted;
     }
 
@@ -106,6 +109,7 @@ public sealed class StorageUnitEntity : ModTileEntity
         if (stored.stack <= 0)
             items.RemoveAt(slot);
 
+        RefreshTileFrame();
         return result;
     }
 
@@ -124,8 +128,11 @@ public sealed class StorageUnitEntity : ModTileEntity
             return false;
 
         Tier = StorageTier.Clamp(targetTier);
+        RefreshTileFrame();
         return true;
     }
+
+    public void RefreshTileFrame() => StorageUnitFraming.Apply(this);
 
     public override void SaveData(TagCompound tag)
     {
