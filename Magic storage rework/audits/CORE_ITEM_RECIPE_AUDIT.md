@@ -19,7 +19,7 @@ The user-facing scope calls the crafting block Crafting Unit; the original class
 
 ## Storage Unit tier chain
 
-Original source uses seven upgrade tiers after Basic: Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte, Luminite, and Terra. Each tier item inherits the common storage-unit placeable behavior. The base class creates recipes that transform a unit into each tier listed by that tier's NextTiers; this is a tier graph, not necessarily one single linear chain. Original tier definitions must be consulted before implementing upgrade transitions.
+Original source uses seven upgrade variants after Basic. Demonite and Crimtane are alternate first upgrades sharing the same 80-slot tier; subsequent capacities are 120, 160, 240, 320, and 640. The base unit recipe graph and tile framing are separate from the upgrade-item crafting recipes.
 
 Confirmed upgrade-item recipes:
 
@@ -33,14 +33,14 @@ Confirmed upgrade-item recipes:
 | Luminite | 10 Lunar Bars + 5 each of Solar, Vortex, Nebula, Stardust Fragments + 1 Ruby | Ancient Manipulator |
 | Terra | 1 Radiant Jewel + Any Diamond | Ancient Manipulator |
 
-## Important implementation notes
+## First upgrade implementation slice (2026-12-16)\n\n- Added six upgrade item classes and recipes matching the original source: Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte, and Luminite.\n- Added the Terra upgrade item and original texture path, but its recipe remains intentionally unregistered until Radiant Jewel is ported. The original ingredient is not replaced with a guessed vanilla item.\n- Added a guarded in-memory tier transition method to StorageUnitEntity. It advances one tier only and does not rewrite or move stored items.\n- Upgrade item interaction/consumption, tier-specific multi-style tile framing, and the recipe that converts one Storage Unit item into another are not implemented yet.\n\n## Important implementation notes
 
 - The original Any Diamond and Any Chest recipe groups need MSR-side registration. Do not silently replace them with a single vanilla item; that would change original recipe behavior.
 - The original Any Silver Bar group includes Silver/Tungsten equivalence and must be preserved.
 - Basic Storage Unit capacity and upgrade transitions must come from the original tier definitions, not be guessed from item class names.
 - Storage Component is a crafting material and tile in the original mod. It is not one of the five requested functional components, but is required for original recipes.
 - Original recipes use vanilla stations and recipe groups. BunnyLoader availability of every recipe-group registration hook still needs a source/API check before code is written.
-- No item classes or recipes were added by this audit. This document is a source mapping for the implementation phase.
+- The six implemented upgrade recipes are source-matched. Terra's recipe is pending the Radiant Jewel item; unit-conversion recipes and in-world upgrade application remain pending.
 
 ## Verification status
 
@@ -71,7 +71,7 @@ MSR registers the same AnyChest predicate and AnySilverBar alternatives. AnyDiam
 
 - Storage Access and Crafting Access are placement shells only. Their network tile entities, right-click opening, inventory UI, station storage and touch handling are not implemented yet.
 - Storage Component's original special placement rules and tile-entity behavior are not implemented yet.
-- Only the Basic Storage Unit item is wired. Advanced tier item styles and upgrade application are deferred until the original multi-style tile framing is ported; mapping all tiers to the current basic style would silently create incorrect capacity.
+- Only the Basic Storage Unit placeable item is wired. Advanced tier placeable variants and their original style mapping are deferred until the multi-style tile framing is ported; mapping all tiers to the current basic style would silently create incorrect capacity.
 - The original ShadowDiamond alternate ingredient is not included, as described above.
 - Asset paths are explicit and documented by BunnyLoader, but actual package loading still needs device verification.
 
