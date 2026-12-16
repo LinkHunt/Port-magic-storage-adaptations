@@ -38,6 +38,11 @@ public sealed class StorageUnitTile : ModTile
         Main.tileSolid[Type] = false;
         TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
         TileObjectData.newTile.CoordinateHeights = new int[] { 16, 18 };
+        // Six horizontal frames encode empty/partial/full × active/inactive.
+        // Item placeStyle selects the tier row (0 Basic .. 7 Terra).
+        TileObjectData.newTile.StyleHorizontal = true;
+        TileObjectData.newTile.StyleMultiplier = 6;
+        TileObjectData.newTile.StyleWrapLimit = 6;
         TileObjectData.newTile.HookPostPlaceMyPlayer =
             ModContent.GetInstance<StorageUnitEntity>().Generic_HookPostPlaceMyPlayer;
         TileObjectData.addTile(Type);
