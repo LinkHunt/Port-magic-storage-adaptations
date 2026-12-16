@@ -27,8 +27,10 @@ public static class StorageTier
     /// </summary>
     public static bool CanUpgradeTo(int currentTier, int targetTier)
     {
+        if (targetTier < 0 || targetTier >= Capacities.Length)
+            return false;
+
         int current = Clamp(currentTier);
-        int target = Clamp(targetTier);
-        return target == current + 1;
+        return targetTier == current + 1;
     }
 }
