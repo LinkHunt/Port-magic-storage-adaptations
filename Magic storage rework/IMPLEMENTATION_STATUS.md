@@ -51,10 +51,11 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 ## Phase 1 - Storage Unit tier styles (2026-12-16)
 
 - Added tier-specific placeable item variants for Basic, Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte, Luminite and Terra.
-- Added original tier placement rows 0 through 7 and the original six-column state layout: empty/partial/full, followed by inactive empty/partial/full.
+- Added original sprite rows 0 through 7 and the six-column state layout: empty/partial/full, followed by inactive empty/partial/full. Capacity tier IDs are separate from sprite rows because Demonite and Crimtane share 80 slots but use rows 1 and 2.
 - Storage Unit inventory mutations and successful tier upgrades now refresh the four tile frames.
 - Added right-click upgrade application in single-player and consumes one held upgrade only after a valid transition.
-- Storage Unit drops are registered by tier style so an empty upgraded unit returns its matching tier item.
+- Storage Unit drops are registered by original tile style so an empty upgraded unit returns its matching tier item.
+- Entity initialization reads the placed tile style row, so directly placing an advanced tier item sets the correct capacity and sprite identity. Both are persisted; tile style is reconciled during entity updates.
 - Added original conversion recipes: Basic branches to Demonite or Crimtane; both branches converge at Hellstone; subsequent tiers continue Hallowed -> Blue Chlorophyte -> Luminite -> Terra.
 - Terra remains craft-gated because its original Radiant Jewel ingredient is not yet implemented.
 - No multiplayer behavior is claimed. No build, package, in-game placement, break/drop, upgrade, or save/load test has been run.
