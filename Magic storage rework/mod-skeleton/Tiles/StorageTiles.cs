@@ -53,7 +53,7 @@ public sealed class StorageUnitTile : ModTile
         TileObjectData.newAlternate.AnchorBottom = AnchorData.Empty;
         TileObjectData.addAlternate(0);
         // Six horizontal frames encode empty/partial/full × active/inactive.
-        // Item placeStyle selects the tier row (0 Basic .. 7 Terra).
+        // Tier rows are selected from StorageUnitEntity; the item has no tier style.
         TileObjectData.newTile.StyleHorizontal = true;
         TileObjectData.newTile.StyleMultiplier = 6;
         TileObjectData.newTile.StyleWrapLimit = 6;
