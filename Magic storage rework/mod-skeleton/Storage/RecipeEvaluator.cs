@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 using magicstoragerework.Components;
@@ -131,7 +130,20 @@ public static class RecipeEvaluator
         }
 
         HashSet<int> stationTiles = BuildSupplementalStationTiles(heart, network);
-        return Evaluate(recipe, recipe.RecipeIndex, heart, player, network, stationTiles);
+        return Evaluate(recipe, FindRecipeIndex(recipe), heart, player, network, stationTiles);
+    }
+
+    private static int FindRecipeIndex(Recipe recipe)
+    {
+        if (recipe.RecipeIndex >= 0)
+            return recipe.RecipeIndex;
+
+        int count = Math.Min(Recipe.numRecipes, Main.recipe.Length);
+        for (int i = 0; i < count; i++)
+            if (Main.recipe[i] == recipe)
+                return i;
+
+        return -1;
     }
 
     private static RecipeEvaluation Evaluate(
@@ -244,11 +256,10 @@ public static class RecipeEvaluator
 
     private static void AddStationItemTiles(int itemType, HashSet<int> tiles)
     {
-        Item[] samples = ContentSamples.ItemsByType;
-        if ((uint)itemType >= (uint)samples.Length)
+        if (itemType <= 0)
             return;
 
-        Item sample = samples[itemType];
+        Item sample = new Item(itemType);
         if (sample.IsNull || sample.IsAir)
             return;
 
