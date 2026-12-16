@@ -38,7 +38,7 @@ public static class StorageNetwork
         new Point16(0, 1), new Point16(0, -1)
     };
 
-    private enum CellKind { Heart, Unit, Connector, Access, Crafting }
+    private enum CellKind { Heart, Unit, Connector, Access, Crafting, Component }
 
     private static CellKind? KindAt(int x, int y)
     {
@@ -59,6 +59,8 @@ public static class StorageNetwork
             return CellKind.Access;
         if (tile.TileType == ModContent.TileType<CraftingAccessTile>())
             return CellKind.Crafting;
+        if (tile.TileType == ModContent.TileType<StorageComponentTile>())
+            return CellKind.Component;
 
         return null;
     }
