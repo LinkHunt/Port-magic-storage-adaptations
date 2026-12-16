@@ -17,6 +17,7 @@ public abstract class CorePlaceableItem : ModItem
     protected virtual int UseStyle => ItemUseStyleID.Swing;
     protected virtual int UseTime => 10;
     protected virtual int UseAnimation => 15;
+    protected virtual int PlaceStyle => 0;
 
     public override void SetDefaults()
     {
@@ -32,5 +33,6 @@ public abstract class CorePlaceableItem : ModItem
         Item.rare = Rarity;
         Item.value = Value;
         Item.createTile = PlacedTile;
+        Item.placeStyle = PlaceStyle;
     }
 }
