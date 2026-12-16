@@ -107,6 +107,27 @@ public static class RecipeExecution
             return result;
         }
 
+        // Commit and grant one craft at a time. A failure in the output
+        // pipeline can then affect at most the ingredients for that one
+        // result, never the ingredients reserved for the rest of the batch.
+        if (crafts > 1)
+        {
+            for (int craftIndex = 0; craftIndex < crafts; craftIndex++)
+            {
+                RecipeCraftExecutionResult single = Craft(heart, player, recipe, 1);
+                result.Crafted += single.Crafted;
+                if (!single.Success)
+                {
+                    result.Error = $"Batch stopped after {result.Crafted} completed craft(s): "
+                        + (single.Error ?? "Craft failed.");
+                    return result;
+                }
+            }
+
+            result.Success = true;
+            return result;
+        }
+
         // Re-evaluate stations, environment, and recipe availability immediately
         // before staging. Ingredient counts are recalculated below with callbacks.
         RecipeEvaluation evaluation = RecipeEvaluator.Evaluate(recipe, heart, player);
