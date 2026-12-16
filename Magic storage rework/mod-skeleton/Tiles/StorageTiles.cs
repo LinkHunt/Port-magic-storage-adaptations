@@ -46,6 +46,7 @@ public sealed class StorageUnitTile : ModTile
         TileObjectData.newTile.Origin = new Point16(1, 1);
         TileObjectData.newTile.CoordinateHeights = new int[] { 16, 18 };
         TileObjectData.newTile.LavaDeath = false;
+        TileObjectData.newTile.HookCheckIfCanPlace = new PlacementHook(StoragePlacement.CanPlace, -1, 0, true);
         TileObjectData.newAlternate.CopyFrom(TileObjectData.newTile);
         TileObjectData.newAlternate.AnchorBottom = AnchorData.Empty;
         TileObjectData.addAlternate(0);
