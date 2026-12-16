@@ -114,6 +114,19 @@ public sealed class StorageUnitEntity : ModTileEntity
         Tier = StorageTier.Clamp(tier);
     }
 
+    /// <summary>
+    /// Applies a valid next-tier upgrade while preserving all stored Item instances.
+    /// Returns false for downgrades, skipped tiers, and already-max-tier units.
+    /// </summary>
+    public bool TryUpgradeTo(int targetTier)
+    {
+        if (Inactive || !StorageTier.CanUpgradeTo(Tier, targetTier))
+            return false;
+
+        Tier = StorageTier.Clamp(targetTier);
+        return true;
+    }
+
     public override void SaveData(TagCompound tag)
     {
         tag["schema"] = 1;
