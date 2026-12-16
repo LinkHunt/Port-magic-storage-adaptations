@@ -293,3 +293,14 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - If a later craft cannot stage/commit, earlier successful crafts remain completed and the batch stops with a completed-craft count. If output delivery throws, no ingredients for later crafts have been committed. The one craft currently passing through the opaque grant method remains uncertain because BunnyLoader exposes no delivery-success result or safe rollback contract.
 - This deliberately trades all-or-nothing batch reservation for bounded per-craft failure impact, matching the fact that each output is delivered separately by the game. No speculative rollback is attempted after callbacks or game delivery have run.
 - Static source checks: 11/11 passed for one-at-a-time recursion guard, per-craft re-evaluation, per-craft commit-before-grant order, stop-on-failure, partial count propagation, and retained single-craft path. Source-only; no compile, runtime failure-injection, inventory-full, or in-game test has been run.
+
+
+## Batch: Storage Unit failure-path recovery (2026-12-17)
+
+- Audited direct Storage Unit mutation paths and the Heart-level multi-unit snapshot commit.
+- Found a loss window in `StorageUnitEntity.WithdrawSlot`: it cloned the requested item, mutated the live inventory and incremented its revision, then called tile framing without a guard. If cosmetic framing threw, the caller could fail to receive an item that had already been removed from storage.
+- Changed slot withdrawal so inventory removal remains committed and the detached result is returned even if tile framing fails. Framing is explicitly treated as cosmetic and recoverable.
+- Hardened `TryUpgradeTo`: frame-application exceptions now trigger tier rollback; a second frame-repair exception cannot override the authoritative restored tier or escape as a half-completed upgrade.
+- Rechecked the Heart multi-unit commit path: it preflights all unit references, duplicate entries, snapshots, and expected revisions before any swap. Each unit commit rechecks its revision, swaps the inventory list, increments revision, and catches frame errors. Under the documented synchronous single-player main-thread assumption, no callback runs between preflight and list swaps; this path does not expose a normal partial-commit window.
+- Remaining boundary: the Heart commit helper is not a cross-thread lock. Any future asynchronous or multiplayer mutation path must add a real transaction lock/version protocol before reusing it.
+- Source-only static checks; no compile, runtime failure-injection, save/load, or in-game test has been run.
