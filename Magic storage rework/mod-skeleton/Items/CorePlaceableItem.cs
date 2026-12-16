@@ -14,7 +14,7 @@ public abstract class CorePlaceableItem : ModItem
     protected virtual int ItemHeight => 26;
     protected virtual int Rarity => ItemRarityID.White;
     protected virtual int Value => 0;
-    protected virtual int UseStyle => ItemUseStyleID.Swing;
+    protected virtual byte UseStyle => (byte)ItemUseStyleID.Swing;
     protected virtual int UseTime => 10;
     protected virtual int UseAnimation => 15;
     protected virtual int PlaceStyle => 0;
