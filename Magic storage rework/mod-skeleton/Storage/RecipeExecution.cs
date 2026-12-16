@@ -1,0 +1,323 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Terraria;
+using magicstoragerework.Components;
+
+namespace magicstoragerework.Storage;
+
+/// <summary>Result of one atomic storage-backed crafting request.</summary>
+public sealed class RecipeCraftExecutionResult
+{
+    public bool Success { get; internal set; }
+    public int Crafted { get; internal set; }
+    public string Error { get; internal set; }
+}
+
+/// <summary>
+/// Executes registered recipes against detached snapshots of all connected
+/// Storage Units and the player's main inventory. Ingredients are committed
+/// before BunnyLoader's normal craft-grant pipeline runs.
+/// </summary>
+public static class RecipeExecution
+{
+    private const int MainInventorySlotCount = 50;
+    private const int MaximumBatchSize = 999;
+
+    private sealed class UnitSnapshot
+    {
+        public StorageUnitEntity Unit;
+        public long Revision;
+        public List<Item> Items = new();
+        public bool Changed;
+    }
+
+    public static RecipeCraftExecutionResult Craft(
+        StorageHeartEntity heart,
+        Player player,
+        Recipe recipe,
+        int crafts = 1)
+    {
+        var result = new RecipeCraftExecutionResult();
+
+        if (heart == null || player.IsNull || recipe.IsNull)
+        {
+            result.Error = "Missing Heart, player, or recipe.";
+            return result;
+        }
+
+        if (crafts < 1 || crafts > MaximumBatchSize)
+        {
+            result.Error = $"Craft count must be between 1 and {MaximumBatchSize}.";
+            return result;
+        }
+
+        // Re-evaluate stations, environment, and recipe availability immediately
+        // before staging. Ingredient counts are recalculated below with callbacks.
+        RecipeEvaluation evaluation = RecipeEvaluator.Evaluate(recipe, heart, player);
+        if (!evaluation.IsValid || !evaluation.IsEnabled)
+        {
+            result.Error = evaluation.Error ?? "Recipe is disabled or invalid.";
+            return result;
+        }
+        if (!evaluation.HasCraftingUnit)
+        {
+            result.Error = "No connected Crafting Unit.";
+            return result;
+        }
+        if (!evaluation.MeetsStationRequirement)
+        {
+            result.Error = "Required crafting station is missing.";
+            return result;
+        }
+        if (!evaluation.MeetsEnvironmentRequirements)
+        {
+            result.Error = "Recipe environment or condition is not satisfied.";
+            return result;
+        }
+
+        StorageNetworkResult network = heart.GetNetwork();
+        if (!network.Valid || network.CraftingUnits.Count == 0)
+        {
+            result.Error = network.Error ?? "Crafting network is unavailable.";
+            return result;
+        }
+
+        int playerSlotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
+        var playerOriginal = new Item[playerSlotCount];
+        var stagedPlayer = new List<Item>(playerSlotCount);
+        try
+        {
+            for (int slot = 0; slot < playerSlotCount; slot++)
+            {
+                Item current = player.inventory[slot];
+                playerOriginal[slot] = current;
+
+                if (current.IsNull || current.IsAir)
+                {
+                    stagedPlayer.Add(Item.New());
+                    continue;
+                }
+
+                Item clone = current.Clone();
+                if (clone.IsNull || clone.IsAir)
+                    throw new InvalidOperationException("Could not snapshot player inventory.");
+                stagedPlayer.Add(clone);
+            }
+        }
+        catch (Exception e)
+        {
+            result.Error = $"Player inventory snapshot failed: {e.Message}";
+            return result;
+        }
+
+        var unitSnapshots = new Dictionary<StorageUnitEntity, UnitSnapshot>();
+        var stagedResults = new List<Item>(crafts);
+
+        try
+        {
+            for (int craftIndex = 0; craftIndex < crafts; craftIndex++)
+            {
+                Recipe.RequiredItemEntry[] requirements = recipe.requiredItemQuickLookup;
+                for (int requirementIndex = 0; requirementIndex < requirements.Length; requirementIndex++)
+                {
+                    Recipe.RequiredItemEntry requirement = requirements[requirementIndex];
+                    if (requirement.itemIdOrRecipeGroup == 0)
+                        break;
+
+                    int baseAmount = Math.Max(0, requirement.stack);
+                    if (baseAmount == 0)
+                        continue;
+
+                    int discount = RecipeEvaluator.GetIngredientCraftingDiscount(
+                        recipe, requirement, heart, network, player);
+                    int amount = Math.Max(0, baseAmount - Math.Clamp(discount, 0, baseAmount));
+                    if (amount == 0)
+                        continue;
+
+                    if (!TryConsumeRequirement(
+                        requirement,
+                        amount,
+                        network,
+                        unitSnapshots,
+                        stagedPlayer))
+                    {
+                        result.Error = $"Insufficient ingredients for requirement {requirement.itemIdOrRecipeGroup}.";
+                        return result;
+                    }
+                }
+
+                Item output = recipe.createItem.Clone();
+                if (output.IsNull || output.IsAir || output.stack <= 0)
+                    throw new InvalidOperationException("Recipe output could not be cloned.");
+                stagedResults.Add(output);
+            }
+        }
+        catch (Exception e)
+        {
+            result.Error = $"Craft staging failed: {e.Message}";
+            return result;
+        }
+
+        // A custom consume callback may have changed inventory while it ran.
+        // Reject the plan rather than applying a snapshot based on stale player data.
+        for (int slot = 0; slot < playerSlotCount; slot++)
+        {
+            Item current = player.inventory[slot];
+            Item original = playerOriginal[slot];
+            if (current.type != original.type
+                || current.stack != original.stack
+                || current.prefix != original.prefix
+                || current.favorited != original.favorited)
+            {
+                result.Error = "Player inventory changed while crafting was being staged.";
+                return result;
+            }
+        }
+
+        foreach (UnitSnapshot snapshot in unitSnapshots.Values)
+        {
+            if (snapshot.Changed && !snapshot.Unit.CanCommitInventorySnapshot(snapshot.Revision))
+            {
+                result.Error = "Storage changed while crafting was being staged.";
+                return result;
+            }
+        }
+
+        // Commit all storage snapshots only after every ingredient and output
+        // has been staged successfully. The game runs this synchronously on its
+        // main thread, so no other inventory operation can interleave this block.
+        foreach (UnitSnapshot snapshot in unitSnapshots.Values)
+        {
+            if (!snapshot.Changed)
+                continue;
+
+            if (!snapshot.Unit.CommitInventorySnapshot(snapshot.Revision, snapshot.Items))
+            {
+                result.Error = "Storage transaction rejected a stale inventory snapshot.";
+                return result;
+            }
+        }
+
+        for (int slot = 0; slot < playerSlotCount; slot++)
+            player.inventory[slot] = stagedPlayer[slot];
+
+        // This is BunnyLoader's verified craft-grant entry point. It runs
+        // Recipe.OnCraft callbacks, ModItem.OnCraft, and ItemLoader.OnCreated,
+        // then uses the game's normal inventory/cursor/drop delivery behavior.
+        foreach (Item output in stagedResults)
+        {
+            try
+            {
+                Main.CraftItem_GrantItem(recipe, output, false);
+                result.Crafted++;
+            }
+            catch (Exception e)
+            {
+                // Ingredients are already committed. Report partial delivery
+                // instead of attempting a dangerous rollback after callbacks.
+                result.Error = $"Craft output delivery failed after {result.Crafted} result(s): {e.Message}";
+                return result;
+            }
+        }
+
+        result.Success = true;
+        return result;
+    }
+
+    private static bool TryConsumeRequirement(
+        Recipe.RequiredItemEntry requirement,
+        int amount,
+        StorageNetworkResult network,
+        Dictionary<StorageUnitEntity, UnitSnapshot> unitSnapshots,
+        List<Item> playerInventory)
+    {
+        int remaining = amount;
+
+        // The admin reference consumes the connected storage pool first.
+        foreach (StorageUnitEntity unit in network.Units)
+        {
+            if (remaining <= 0)
+                break;
+
+            if (!unitSnapshots.TryGetValue(unit, out UnitSnapshot snapshot))
+            {
+                snapshot = CreateSnapshot(unit);
+                if (snapshot == null)
+                    return false;
+                unitSnapshots.Add(unit, snapshot);
+            }
+
+            for (int slot = 0; slot < snapshot.Items.Count && remaining > 0; slot++)
+            {
+                Item stored = snapshot.Items[slot];
+                if (stored.IsNull || stored.IsAir || stored.stack <= 0
+                    || !requirement.Matches(stored.type))
+                    continue;
+
+                int take = Math.Min(remaining, stored.stack);
+                stored.stack -= take;
+                remaining -= take;
+                snapshot.Changed = true;
+
+                if (stored.stack <= 0)
+                {
+                    snapshot.Items.RemoveAt(slot);
+                    slot--;
+                }
+            }
+        }
+
+        // Remaining ingredients are taken from the player's main inventory.
+        for (int slot = 0; slot < playerInventory.Count && remaining > 0; slot++)
+        {
+            Item item = playerInventory[slot];
+            if (item.IsNull || item.IsAir || item.stack <= 0
+                || !requirement.Matches(item.type))
+                continue;
+
+            int take = Math.Min(remaining, item.stack);
+            item.stack -= take;
+            remaining -= take;
+
+            if (item.stack <= 0)
+                playerInventory[slot] = Item.New();
+        }
+
+        return remaining == 0;
+    }
+
+    private static UnitSnapshot CreateSnapshot(StorageUnitEntity unit)
+    {
+        long revision = unit.InventoryRevision;
+        var snapshot = new UnitSnapshot
+        {
+            Unit = unit,
+            Revision = revision
+        };
+
+        try
+        {
+            foreach (Item stored in unit.Items)
+            {
+                if (stored.IsNull || stored.IsAir || stored.stack <= 0)
+                    return null;
+
+                Item clone = stored.Clone();
+                if (clone.IsNull || clone.IsAir)
+                    return null;
+
+                snapshot.Items.Add(clone);
+            }
+
+            if (unit.InventoryRevision != revision)
+                return null;
+
+            return snapshot;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}
