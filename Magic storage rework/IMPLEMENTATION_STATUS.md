@@ -227,3 +227,5 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - BunnyLoader's inspected TileID.Sets does not expose the original tModLoader water/shimmer source sets. Those behaviors are not guessed; stored water buckets are supported, while water-source tile and shimmer-source emulation remain explicit limitations.
 - Completed StorageUnitEntity.CommitInventorySnapshot: rejects null/stale snapshots, increments the inventory revision, and returns true after a successful commit. Heart withdrawal commits validate every participating unit before applying snapshots, and storage is committed before staged player inventory writes.
 - Source-only. No compile, in-game, save/load, or transaction exception test has been run.
+
+- Follow-up parity detail: the MSR Crafting Unit tile itself is included in supplemental recipe adjacency, matching the admin reference's unconditional CraftingAccess tile flag.
