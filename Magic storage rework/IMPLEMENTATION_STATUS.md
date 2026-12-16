@@ -202,3 +202,18 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - This is the storage-side reservation foundation only. Recipe enumeration/evaluation, BunnyLoader recipe hooks, player-inventory fallback, output delivery, and UI integration are not yet implemented.
 - Admin reference audit warns that its custom recipe pipeline is not full original Magic Storage parity. The BunnyLoader API/source must be checked before wiring the recipe engine; no unsupported recipe API has been assumed.
 - Source changes only. No compile or in-game test has been run.
+
+
+## Batch: Recipe Evaluator foundation (2026-12-17)
+
+- Added `Storage/RecipeEvaluator.cs`.
+- Enumerates the live `Main.recipe` table up to `Recipe.numRecipes`, skips invalid results, and records recipe index/enabled state.
+- Uses BunnyLoader `Recipe.RequiredItemEntry.Matches(itemType)` over `requiredItemQuickLookup`, so Recipe Groups match their valid item members rather than only the placeholder ID.
+- Plans ingredient availability from every active connected Storage Unit first, then the player's first 50 inventory slots, matching the admin reference's `Transfer.Pools.Take` ordering.
+- Prevents double-counting when multiple recipe ingredients or overlapping groups compete for the same stack by decrementing detached per-slot availability during planning.
+- Station evaluation adds station tile IDs from Heart-installed station items and station items stored anywhere in the connected network, while retaining the player's current world adjacency. It restores the original `player.adjTile` values after the check.
+- Environment evaluation uses BunnyLoader's recipe environment check and `RecipeLoader.RecipeAvailable`; a complete seven-gravestone set installed in the Heart temporarily satisfies the player's graveyard flag during evaluation, then restores it.
+- Consumption callbacks are intentionally not run during list evaluation: they may be random (e.g. Alchemy) and must be evaluated once at actual craft time. Craft-time callback execution/output delivery remains a later batch.
+- Added per-Storage-Unit inventory revisions. Insert, withdraw, load, and snapshot commits advance the revision.
+- Crafting reservations now capture expected revisions and validate every participating unit before committing any snapshot. A stale reservation fails without replacing newer inventory state.
+- This batch is source-only. No compile, in-game, save/load, duplication, or loss tests have been run.
