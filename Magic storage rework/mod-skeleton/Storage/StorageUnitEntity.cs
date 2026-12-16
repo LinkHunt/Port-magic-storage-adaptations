@@ -59,7 +59,7 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// </summary>
     public int Insert(Item source)
     {
-        if (source == null || source.IsAir || IsFull || Inactive)
+        if (source == null || source.IsAir || Inactive)
             return 0;
 
         // Work against detached Item clones. A custom CanStack/OnStack/Clone hook
