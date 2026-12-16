@@ -10,14 +10,14 @@ namespace magicstoragerework.Items;
 /// </summary>
 public abstract class StorageUpgradeItem : ModItem
 {
-    protected virtual int UpgradeRarity => ItemRarityID.Blue;
-    protected virtual int UpgradeValue => 0;
+    protected virtual int UpgradeRarity => ItemRarityID.LightRed;
+    protected virtual int UpgradeValue => 50000;
     public override string Texture => "Assets/original/Items/UpgradeDemonite";
 
     public override void SetDefaults()
     {
-        Item.width = 12;
-        Item.height = 12;
+        Item.width = 26;
+        Item.height = 26;
         Item.maxStack = 99;
         Item.rare = UpgradeRarity;
         Item.value = UpgradeValue;
@@ -46,7 +46,6 @@ public sealed class CrimtaneStorageUpgradeItem : StorageUpgradeItem
 
 public sealed class HellstoneStorageUpgradeItem : StorageUpgradeItem
 {
-    protected override int UpgradeRarity => ItemRarityID.Green;
     protected override int UpgradeValue => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/UpgradeHellstone";
     public override void AddRecipes() => CreateRecipe()
@@ -56,19 +55,17 @@ public sealed class HellstoneStorageUpgradeItem : StorageUpgradeItem
 
 public sealed class HallowedStorageUpgradeItem : StorageUpgradeItem
 {
-    protected override int UpgradeRarity => ItemRarityID.LightRed;
     protected override int UpgradeValue => Item.sellPrice(silver: 40);
     public override string Texture => "Assets/original/Items/UpgradeHallowed";
     public override void AddRecipes() => CreateRecipe()
         .AddIngredient(ItemID.HallowedBar, 10)
         .AddIngredient(ItemID.SoulofFright).AddIngredient(ItemID.SoulofMight)
         .AddIngredient(ItemID.SoulofSight).AddIngredient(ItemID.Sapphire)
-        .AddTile(TileID.MythrilAnvil).Register();
+        .AddTile(TileID.Anvils).Register();
 }
 
 public sealed class BlueChlorophyteStorageUpgradeItem : StorageUpgradeItem
 {
-    protected override int UpgradeRarity => ItemRarityID.Lime;
     protected override int UpgradeValue => Item.sellPrice(gold: 1);
     public override string Texture => "Assets/original/Items/UpgradeBlueChlorophyte";
     public override void AddRecipes() => CreateRecipe()
@@ -79,7 +76,6 @@ public sealed class BlueChlorophyteStorageUpgradeItem : StorageUpgradeItem
 
 public sealed class LuminiteStorageUpgradeItem : StorageUpgradeItem
 {
-    protected override int UpgradeRarity => ItemRarityID.Red;
     protected override int UpgradeValue => Item.sellPrice(gold: 1, silver: 50);
     public override string Texture => "Assets/original/Items/UpgradeLuminite";
     public override void AddRecipes() => CreateRecipe()
@@ -92,7 +88,6 @@ public sealed class LuminiteStorageUpgradeItem : StorageUpgradeItem
 
 public sealed class TerraStorageUpgradeItem : StorageUpgradeItem
 {
-    protected override int UpgradeRarity => ItemRarityID.Purple;
     protected override int UpgradeValue => Item.sellPrice(gold: 10);
     public override string Texture => "Assets/original/Items/UpgradeTerra";
 
