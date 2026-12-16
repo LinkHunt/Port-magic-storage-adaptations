@@ -118,5 +118,89 @@ public sealed class BasicStorageUnitItem : CorePlaceableItem
             .AddRecipeGroup("MagicStorage:AnySilverBar", 10)
             .AddTile(TileID.WorkBenches)
             .Register();
+
+        CreateRecipe().AddIngredient<DemoniteStorageUpgradeItem>().Register();
+        CreateRecipe().AddIngredient<CrimtaneStorageUpgradeItem>().Register();
     }
+}
+
+/// <summary>Tier 1 variants share 80 slots but use distinct original sprite rows.</summary>
+public sealed class DemoniteStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 1;
+    protected override int Rarity => ItemRarityID.Blue;
+    protected override int Value => Item.sellPrice(silver: 32);
+    public override string Texture => "Assets/original/Items/StorageUnitDemonite";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<BasicStorageUnitItem>().AddIngredient<DemoniteStorageUpgradeItem>().Register();
+}
+
+public sealed class CrimtaneStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 2;
+    protected override int Rarity => ItemRarityID.Blue;
+    protected override int Value => Item.sellPrice(silver: 32);
+    public override string Texture => "Assets/original/Items/StorageUnitCrimtane";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<BasicStorageUnitItem>().AddIngredient<CrimtaneStorageUpgradeItem>().Register();
+}
+
+public sealed class HellstoneStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 3;
+    protected override int Rarity => ItemRarityID.Green;
+    protected override int Value => Item.sellPrice(silver: 40);
+    public override string Texture => "Assets/original/Items/StorageUnitHellstone";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<DemoniteStorageUnitItem>().AddIngredient<HellstoneStorageUpgradeItem>().Register();
+}
+
+public sealed class HallowedStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 4;
+    protected override int Rarity => ItemRarityID.LightRed;
+    public override string Texture => "Assets/original/Items/StorageUnitHallowed";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<HellstoneStorageUnitItem>().AddIngredient<HallowedStorageUpgradeItem>().Register();
+}
+
+public sealed class BlueChlorophyteStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 5;
+    protected override int Rarity => ItemRarityID.Lime;
+    public override string Texture => "Assets/original/Items/StorageUnitBlueChlorophyte";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<HallowedStorageUnitItem>().AddIngredient<BlueChlorophyteStorageUpgradeItem>().Register();
+}
+
+public sealed class LuminiteStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 6;
+    protected override int Rarity => ItemRarityID.Red;
+    public override string Texture => "Assets/original/Items/StorageUnitLuminite";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<BlueChlorophyteStorageUnitItem>().AddIngredient<LuminiteStorageUpgradeItem>().Register();
+}
+
+public sealed class TerraStorageUnitItem : CorePlaceableItem
+{
+    protected override int PlacedTile => ModContent.TileType<StorageUnitTile>();
+    protected override int PlaceStyle => 7;
+    protected override int Rarity => ItemRarityID.Purple;
+    public override string Texture => "Assets/original/Items/StorageUnitTerra";
+    public override void SetStaticDefaults() => Item.ResearchUnlockCount = 10;
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient<LuminiteStorageUnitItem>().AddIngredient<TerraStorageUpgradeItem>().Register();
 }
