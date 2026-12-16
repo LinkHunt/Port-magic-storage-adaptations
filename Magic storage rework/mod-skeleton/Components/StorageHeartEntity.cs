@@ -49,15 +49,8 @@ public sealed class StorageHeartEntity : ModTileEntity
             if (committed)
                 return false;
 
-            // Validate every unit before committing any snapshot. A stale plan
-            // is rejected without overwriting newer deposits or withdrawals.
-            foreach (var staged in stagedUnits)
-                if (!staged.Unit.CanCommitInventorySnapshot(staged.ExpectedRevision))
-                    return false;
-
-            foreach (var staged in stagedUnits)
-                if (!staged.Unit.CommitInventorySnapshot(staged.ExpectedRevision, staged.Items))
-                    throw new InvalidOperationException("Storage changed during crafting reservation commit.");
+            if (!TryCommitInventorySnapshots(stagedUnits))
+                return false;
 
             committed = true;
             return true;
@@ -502,15 +495,35 @@ public sealed class StorageHeartEntity : ModTileEntity
     }
 
     private static bool CommitWithdrawPlan(WithdrawPlan plan)
-    {
-        // Reject stale snapshots before changing any Storage Unit.
-        foreach (var staged in plan.StagedUnits)
-            if (!staged.Unit.CanCommitInventorySnapshot(staged.ExpectedRevision))
-                return false;
+        => TryCommitInventorySnapshots(plan.StagedUnits);
 
-        foreach (var staged in plan.StagedUnits)
+    /// <summary>
+    /// Validates a complete set of detached unit snapshots, then applies them
+    /// as one main-thread transaction. Duplicate unit entries are rejected so
+    /// a unit cannot invalidate its own expected revision mid-commit.
+    /// </summary>
+    internal static bool TryCommitInventorySnapshots(
+        IReadOnlyList<(StorageUnitEntity Unit, long ExpectedRevision, List<Item> Items)> stagedUnits)
+    {
+        if (stagedUnits == null || stagedUnits.Count == 0)
+            return false;
+
+        var seen = new HashSet<StorageUnitEntity>();
+        foreach (var staged in stagedUnits)
+        {
+            if (staged.Unit == null || staged.Items == null || !seen.Add(staged.Unit)
+                || !staged.Unit.CanCommitInventorySnapshot(staged.ExpectedRevision))
+                return false;
+        }
+
+        // CommitInventorySnapshot is deliberately non-throwing after validation:
+        // it swaps the list reference, increments revision, and contains frame errors.
+        foreach (var staged in stagedUnits)
+        {
             if (!staged.Unit.CommitInventorySnapshot(staged.ExpectedRevision, staged.Items))
-                throw new InvalidOperationException("Storage changed during withdrawal commit.");
+                throw new InvalidOperationException(
+                    "A Storage Unit changed during a synchronous inventory transaction.");
+        }
 
         return true;
     }
