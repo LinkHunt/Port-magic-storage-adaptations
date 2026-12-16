@@ -46,3 +46,15 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added `StorageUnitEntity.TryUpgradeTo`: advances exactly one capacity tier and preserves the stored item collection.
 - Demonite and Crimtane both target tier 1 (80 slots), matching the original branching progression.
 - This slice is source-only. Upgrade items are not yet consumed by tile interaction, and tier-specific multi-style tile framing is not wired. No build or runtime verification.
+
+
+## Phase 1 - Storage Unit tier styles (2026-12-16)
+
+- Added tier-specific placeable item variants for Basic, Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte, Luminite and Terra.
+- Added original tier placement rows 0 through 7 and the original six-column state layout: empty/partial/full, followed by inactive empty/partial/full.
+- Storage Unit inventory mutations and successful tier upgrades now refresh the four tile frames.
+- Added right-click upgrade application in single-player and consumes one held upgrade only after a valid transition.
+- Storage Unit drops are registered by tier style so an empty upgraded unit returns its matching tier item.
+- Added original conversion recipes: Basic branches to Demonite or Crimtane; both branches converge at Hellstone; subsequent tiers continue Hallowed -> Blue Chlorophyte -> Luminite -> Terra.
+- Terra remains craft-gated because its original Radiant Jewel ingredient is not yet implemented.
+- No multiplayer behavior is claimed. No build, package, in-game placement, break/drop, upgrade, or save/load test has been run.
