@@ -217,3 +217,13 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added per-Storage-Unit inventory revisions. Insert, withdraw, load, and snapshot commits advance the revision.
 - Crafting reservations and normal withdrawal plans now capture expected revisions and validate every participating unit before committing any snapshot. A stale plan fails without replacing newer inventory state; inventory-to-player withdrawal commits storage before applying the already-staged player inventory slots.
 - This batch is source-only. No compile, in-game, save/load, duplication, or loss tests have been run.
+
+## Batch: Recipe evaluator environment parity and transaction guard (2026-12-17)
+
+- Added original Magic Storage station equivalences for Glass Kiln/Hellforge, Adamantite Forge, Mythril Anvil, Bewitching Table/Tables2, and Alchemy Table.
+- Station evaluation now applies the verified ModTile.AdjTiles lists directly. The unavailable TileLoader.AdjTiles helper was deliberately not used.
+- Stored and Heart-installed environment items are considered during environment checks. Water/Lava/Honey Buckets provide their corresponding adjacency flags; BunnyLoader's exposed CountsAsLavaForCrafting and CountsAsHoneyForCrafting tile sets are honored.
+- A complete seven-gravestone Heart set satisfies Graveyard and Tombstones adjacency. Player environment flags are restored after evaluation.
+- BunnyLoader's inspected TileID.Sets does not expose the original tModLoader water/shimmer source sets. Those behaviors are not guessed; stored water buckets are supported, while water-source tile and shimmer-source emulation remain explicit limitations.
+- Completed StorageUnitEntity.CommitInventorySnapshot: rejects null/stale snapshots, increments the inventory revision, and returns true after a successful commit. Heart withdrawal commits validate every participating unit before applying snapshots, and storage is committed before staged player inventory writes.
+- Source-only. No compile, in-game, save/load, or transaction exception test has been run.
