@@ -284,3 +284,12 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - `TagCompound.ToString()` is backed by `TagJson.Write`, so the fingerprint uses serialized tag content rather than the default object type name.
 - This still fingerprints only state exposed by SaveData callbacks. Transient fields omitted by a mod's SaveData implementation remain outside the available persistence contract.
 - Static source checks: 10/10 passed for explicit global enumeration, SaveData invocation, stable global key, ItemIO retention, constructor/validation use, namespace import, and documentation accuracy. Source-only correction; no compile or in-game tests have been run.
+
+
+## Batch: Per-craft commit and output isolation (2026-12-17)
+
+- Re-audited BunnyLoader `RecipeLoader.CraftItem_GrantItem`. Its wrapper catches exceptions from recipe `OnCraft`, `ModItem.OnCraft`, and `ItemLoader.OnCreated`, reports them, then calls the original game grant method. The original grant method itself has no public success result; an exception there leaves delivery state uncertain.
+- Changed multi-craft execution to call the existing validated single-craft transaction repeatedly. Each craft independently re-evaluates recipe availability, snapshots ingredients, validates player/storage state, commits only that craft's ingredients, then calls the normal BunnyLoader output pipeline.
+- If a later craft cannot stage/commit, earlier successful crafts remain completed and the batch stops with a completed-craft count. If output delivery throws, no ingredients for later crafts have been committed. The one craft currently passing through the opaque grant method remains uncertain because BunnyLoader exposes no delivery-success result or safe rollback contract.
+- This deliberately trades all-or-nothing batch reservation for bounded per-craft failure impact, matching the fact that each output is delivered separately by the game. No speculative rollback is attempted after callbacks or game delivery have run.
+- Static source checks: 10/10 passed for one-at-a-time recursion guard, per-craft re-evaluation, per-craft commit-before-grant order, stop-on-failure, partial count propagation, and retained single-craft path. Source-only; no compile, runtime failure-injection, inventory-full, or in-game test has been run.
