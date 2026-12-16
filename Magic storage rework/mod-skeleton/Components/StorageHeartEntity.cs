@@ -43,6 +43,119 @@ public sealed class StorageHeartEntity : ModTileEntity
             && tile.TileFrameY == 0;
     }
 
+    /// <summary>
+    /// Installs one station item on this Heart. The caller is responsible for
+    /// deciding whether the item is a supported crafting station.
+    /// </summary>
+    public bool TryInstallStation(Item source)
+    {
+        if (source.IsNull || source.IsAir || source.stack <= 0
+            || Stations.Count >= MaxInstalledStations
+            || Stations.Any(item => !item.IsNull && !item.IsAir && item.type == source.type))
+            return false;
+
+        try
+        {
+            Item installed = source.Clone();
+            if (installed.IsNull || installed.IsAir)
+                return false;
+
+            installed.stack = 1;
+            installed.favorited = false;
+            Stations.Add(installed);
+
+            source.stack--;
+            if (source.stack <= 0)
+                source.TurnToAir();
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Installs up to the remaining seven gravestone slots from a stack.</summary>
+    public int TryInstallGraves(Item source)
+    {
+        if (source.IsNull || source.IsAir || source.stack <= 0)
+            return 0;
+
+        int count = Math.Min(RequiredGravestones - Graves.Count, source.stack);
+        if (count <= 0)
+            return 0;
+
+        var staged = new List<Item>(count);
+        try
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Item grave = source.Clone();
+                if (grave.IsNull || grave.IsAir)
+                    return 0;
+
+                grave.stack = 1;
+                grave.favorited = false;
+                staged.Add(grave);
+            }
+        }
+        catch
+        {
+            return 0;
+        }
+
+        Graves.AddRange(staged);
+        source.stack -= count;
+        if (source.stack <= 0)
+            source.TurnToAir();
+
+        return count;
+    }
+
+    /// <summary>Removes one installed station and returns its complete Item data.</summary>
+    public Item TryRemoveStation(int index)
+    {
+        if (index < 0 || index >= Stations.Count)
+            return Item.New();
+
+        try
+        {
+            Item result = Stations[index].Clone();
+            if (result.IsNull || result.IsAir)
+                return Item.New();
+
+            Stations.RemoveAt(index);
+            return result;
+        }
+        catch
+        {
+            return Item.New();
+        }
+    }
+
+    /// <summary>Removes one matching gravestone and returns its complete Item data.</summary>
+    public Item TryRemoveGrave(int itemType)
+    {
+        int index = Graves.FindIndex(item => !item.IsNull && !item.IsAir && item.type == itemType);
+        if (index < 0)
+            return Item.New();
+
+        try
+        {
+            Item result = Graves[index].Clone();
+            if (result.IsNull || result.IsAir)
+                return Item.New();
+
+            Graves.RemoveAt(index);
+            return result;
+        }
+        catch
+        {
+            return Item.New();
+        }
+    }
+
     /// <summary>Resolves the live connected network from this Heart's tile position.</summary>
     public StorageNetworkResult GetNetwork()
         => StorageNetwork.Resolve(Position.X, Position.Y);
