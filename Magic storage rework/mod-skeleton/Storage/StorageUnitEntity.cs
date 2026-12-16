@@ -59,7 +59,7 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// </summary>
     public int Insert(Item source)
     {
-        if (source == null || source.IsAir || Inactive)
+        if (source.IsNull || source.IsAir || Inactive)
             return 0;
 
         // Work against detached Item clones. A custom CanStack/OnStack/Clone hook
@@ -68,17 +68,17 @@ public sealed class StorageUnitEntity : ModTileEntity
         try
         {
             Item sourceSnapshot = source.Clone();
-            if (sourceSnapshot == null || sourceSnapshot.IsAir || sourceSnapshot.stack <= 0)
+            if (sourceSnapshot.IsNull || sourceSnapshot.IsAir || sourceSnapshot.stack <= 0)
                 return 0;
 
             List<Item> stagedItems = new(items.Count);
             foreach (Item stored in items)
             {
-                if (stored == null || stored.IsAir)
+                if (stored.IsNull || stored.IsAir)
                     return 0;
 
                 Item staged = stored.Clone();
-                if (staged == null || staged.IsAir)
+                if (staged.IsNull || staged.IsAir)
                     return 0;
 
                 stagedItems.Add(staged);
@@ -166,8 +166,8 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// <summary>Returns a copy of a slot and removes up to amount from that slot.</summary>
     public Item WithdrawSlot(int slot, int amount)
     {
-        if (Inactive || slot < 0 || slot >= items.Count || amount <= 0)
-            return new Item();
+        if (Inactive || slot < 0 || slot >= items.Count || amount <= 0 || items[slot].IsNull || items[slot].IsAir)
+            return Item.New();
 
         Item stored = items[slot];
         int taken = Math.Min(amount, stored.stack);
@@ -290,7 +290,7 @@ public sealed class StorageUnitEntity : ModTileEntity
             try
             {
                 Item item = ItemIO.Load(savedItem);
-                if (item == null || item.IsAir)
+                if (item.IsNull || item.IsAir)
                     continue;
 
                 // Never silently discard data because a unit is over its current

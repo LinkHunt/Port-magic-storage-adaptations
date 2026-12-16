@@ -16,7 +16,7 @@ internal static class StorageItemStacking
 {
     public static bool CanCombine(Item destination, Item source)
     {
-        if (destination == null || source == null
+        if (destination.IsNull || source.IsNull
             || destination.IsAir || source.IsAir
             || destination.stack >= destination.maxStack
             || destination.type != source.type
@@ -32,7 +32,7 @@ internal static class StorageItemStacking
     /// </summary>
     public static bool SameIdentity(Item first, Item second)
     {
-        if (first == null || second == null
+        if (first.IsNull || second.IsNull
             || first.IsAir || second.IsAir
             || first.type != second.type
             || first.prefix != second.prefix)

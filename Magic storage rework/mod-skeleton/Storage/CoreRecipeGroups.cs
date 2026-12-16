@@ -21,7 +21,7 @@ public sealed class CoreRecipeGroups : ModSystem
 
         int[] chests = Enumerable.Range(1, ItemID.Count - 1)
             .Select(id => ContentSamples.ItemsByType[id])
-            .Where(item => item != null && !item.IsAir
+            .Where(item => !item.IsNull && !item.IsAir
                 && item.createTile >= 0
                 && TileID.Sets.BasicChest[item.createTile])
             .Select(item => item.type)

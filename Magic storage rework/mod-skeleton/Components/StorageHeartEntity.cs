@@ -16,6 +16,14 @@ namespace magicstoragerework.Components;
 /// </summary>
 public sealed class StorageHeartEntity : ModTileEntity
 {
+    private const int MainInventorySlotCount = 50;
+
+    private sealed class WithdrawPlan
+    {
+        public Item Result;
+        public List<(StorageUnitEntity Unit, List<Item> Items)> StagedUnits { get; } = new();
+    }
+
     public override bool IsTileValidForEntity(int x, int y)
     {
         if (!WorldGen.InWorld(x, y))
@@ -51,12 +59,12 @@ public sealed class StorageHeartEntity : ModTileEntity
     }
 
     public IEnumerable<Item> GetStoredItems()
-        => GetStorageUnits().SelectMany(unit => unit.Items).Where(item => item != null && !item.IsAir);
+        => GetStorageUnits().SelectMany(unit => unit.Items).Where(item => !item.IsNull && !item.IsAir);
 
     /// <summary>Deposits across active connected units and returns the amount accepted.</summary>
     public int Deposit(Item source)
     {
-        if (source == null || source.IsAir)
+        if (source.IsNull || source.IsAir)
             return 0;
 
         // Deposit consumes the accepted quantity from the caller's Item, matching
@@ -82,26 +90,146 @@ public sealed class StorageHeartEntity : ModTileEntity
     }
 
     /// <summary>
-    /// Extracts up to one Item stack from the active network. Every affected unit
-    /// is cloned and edited first; no live unit is committed until all staging and
-    /// stack hooks have completed. The caller receives ownership of the returned
-    /// Item and is responsible for delivering it to an inventory or cursor.
+    /// Extracts up to one Item stack from the active network and returns it to the
+    /// caller. The caller becomes responsible for delivering the returned Item.
     /// </summary>
     public Item Withdraw(Item lookFor, int amount, bool keepOneIfFavorite = false)
     {
-        if (lookFor == null || lookFor.IsAir || amount <= 0)
-            return new Item();
+        if (!TryCreateWithdrawPlan(lookFor, amount, keepOneIfFavorite, out WithdrawPlan plan))
+            return Item.New();
+
+        CommitWithdrawPlan(plan);
+        return plan.Result;
+    }
+
+    /// <summary>
+    /// Withdraws directly into the player's 50 main inventory slots. Existing
+    /// compatible stacks are topped up before empty slots are used. If the whole
+    /// extracted stack cannot fit, neither the inventory nor storage is changed.
+    /// Coins/ammo slots and the mouse cursor are intentionally not included.
+    /// </summary>
+    public bool TryWithdrawToInventory(Player player, Item lookFor, int amount, bool keepOneIfFavorite = false)
+    {
+        if (player.IsNull || !TryCreateWithdrawPlan(lookFor, amount, keepOneIfFavorite, out WithdrawPlan plan))
+            return false;
+
+        var inventory = player.inventory;
+        int slotCount = Math.Min(MainInventorySlotCount, inventory.Length);
+        if (slotCount <= 0)
+            return false;
+
+        Item[] stagedInventory = new Item[slotCount];
+        bool[] changedSlots = new bool[slotCount];
+
+        try
+        {
+            // Clone occupied slots. No live player inventory entry is touched
+            // while stack hooks and all capacity checks are still running.
+            for (int i = 0; i < slotCount; i++)
+            {
+                Item current = inventory[i];
+                if (current.IsNull || current.IsAir)
+                    continue;
+
+                Item clone = current.Clone();
+                if (clone.IsNull || clone.IsAir)
+                    throw new InvalidOperationException("Failed to clone a player inventory item.");
+
+                stagedInventory[i] = clone;
+            }
+
+            Item source = plan.Result.Clone();
+            if (source.IsNull || source.IsAir || source.stack <= 0)
+                throw new InvalidOperationException("Failed to clone the staged withdrawal.");
+
+            int remaining = source.stack;
+
+            // First fill compatible existing stacks, preserving their own metadata.
+            for (int i = 0; i < slotCount && remaining > 0; i++)
+            {
+                Item destination = stagedInventory[i];
+                if (destination.IsNull || destination.IsAir
+                    || destination.stack >= destination.maxStack
+                    || !StorageItemStacking.SameIdentity(destination, source))
+                    continue;
+
+                int planned = Math.Min(remaining, destination.maxStack - destination.stack);
+                if (planned <= 0)
+                    continue;
+
+                ItemLoader.StackItems(
+                    destination,
+                    source,
+                    out int transferred,
+                    infiniteSource: true,
+                    numToTransfer: planned);
+
+                if (transferred < 0 || transferred > planned)
+                    throw new InvalidOperationException("Native inventory stack hook returned an invalid transfer count.");
+
+                if (transferred <= 0)
+                    continue;
+
+                source.stack -= transferred;
+                remaining -= transferred;
+                changedSlots[i] = true;
+            }
+
+            // Then allocate new stacks in empty main-inventory slots.
+            for (int i = 0; i < slotCount && remaining > 0; i++)
+            {
+                Item current = inventory[i];
+                if (!current.IsNull && !current.IsAir)
+                    continue;
+
+                Item destination = source.Clone();
+                if (destination.IsNull || destination.IsAir)
+                    throw new InvalidOperationException("Failed to clone a new inventory stack.");
+
+                int transfer = Math.Min(remaining, Math.Max(1, destination.maxStack));
+                destination.stack = transfer;
+                stagedInventory[i] = destination;
+                changedSlots[i] = true;
+                remaining -= transfer;
+            }
+
+            // Full inventory: discard the detached plan, leaving storage untouched.
+            if (remaining > 0)
+                return false;
+
+            // These are plain GameArray slot assignments, with all indices checked
+            // above. Commit inventory first; StorageUnit commits are reference swaps
+            // with guarded cosmetic framing and do not run item hooks.
+            for (int i = 0; i < slotCount; i++)
+            {
+                if (changedSlots[i])
+                    inventory[i] = stagedInventory[i];
+            }
+
+            CommitWithdrawPlan(plan);
+            return true;
+        }
+        catch
+        {
+            // All item mutations before the commit loop are on detached clones.
+            // No storage unit has been changed at this point.
+            return false;
+        }
+    }
+
+    private bool TryCreateWithdrawPlan(Item lookFor, int amount, bool keepOneIfFavorite, out WithdrawPlan plan)
+    {
+        plan = null;
+        if (lookFor.IsNull || lookFor.IsAir || amount <= 0)
+            return false;
 
         StorageNetworkResult network = GetNetwork();
         if (!network.Valid)
-            return new Item();
+            return false;
 
         amount = Math.Min(amount, Math.Max(1, lookFor.maxStack));
-
-        // Each entry is a detached replacement inventory. These are committed
-        // only after every unit has finished extraction and every hook succeeded.
-        var stagedUnits = new List<(StorageUnitEntity Unit, List<Item> Items)>();
-        Item result = null;
+        var stagedPlan = new WithdrawPlan();
+        Item result = default;
         int remaining = amount;
 
         try
@@ -114,12 +242,12 @@ public sealed class StorageHeartEntity : ModTileEntity
                 List<Item> stagedItems = new(unit.Items.Count);
                 foreach (Item stored in unit.Items)
                 {
-                    if (stored == null || stored.IsAir)
-                        return new Item();
+                    if (stored.IsNull || stored.IsAir)
+                        return false;
 
                     Item clone = stored.Clone();
-                    if (clone == null || clone.IsAir)
-                        return new Item();
+                    if (clone.IsNull || clone.IsAir)
+                        return false;
 
                     stagedItems.Add(clone);
                 }
@@ -139,10 +267,10 @@ public sealed class StorageHeartEntity : ModTileEntity
                         continue;
 
                     int allowedFromThisItem = available;
-                    if (result == null)
+                    if (result.IsNull)
                     {
                         result = stored.Clone();
-                        if (result == null || result.IsAir)
+                        if (result.IsNull || result.IsAir)
                             throw new InvalidOperationException("Failed to clone withdrawn item.");
 
                         // Seed the result with one item. Subsequent quantities use
@@ -187,24 +315,27 @@ public sealed class StorageHeartEntity : ModTileEntity
                 }
 
                 if (changed)
-                    stagedUnits.Add((unit, stagedItems));
+                    stagedPlan.StagedUnits.Add((unit, stagedItems));
             }
 
-            if (result == null || result.IsAir || result.stack <= 0)
-                return new Item();
+            if (result.IsNull || result.IsAir || result.stack <= 0)
+                return false;
 
-            // All potentially throwing clone/identity/stack-hook work is complete.
-            // Each commit is a non-allocating reference swap; frame refresh is guarded.
-            foreach (var staged in stagedUnits)
-                staged.Unit.CommitInventorySnapshot(staged.Items);
-
-            return result;
+            stagedPlan.Result = result;
+            plan = stagedPlan;
+            return true;
         }
         catch
         {
             // Before commit, all mutations exist only in detached snapshots.
-            return new Item();
+            return false;
         }
+    }
+
+    private static void CommitWithdrawPlan(WithdrawPlan plan)
+    {
+        foreach (var staged in plan.StagedUnits)
+            staged.Unit.CommitInventorySnapshot(staged.Items);
     }
 
     public override void SaveData(TagCompound tag)

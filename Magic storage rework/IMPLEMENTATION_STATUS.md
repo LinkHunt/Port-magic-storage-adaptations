@@ -109,3 +109,14 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added network-level staged extraction returning one detached full Item stack. All affected unit snapshots are committed only after clone, identity, and native stack-hook work completes.
 - Player inventory insertion remains a separate pending transaction. The current method returns the extracted Item to its caller and does not mutate player inventory.
 - No compile, runtime, exception-injection, save/load, or device test has been run.
+
+
+## Phase 1 - Inventory-safe withdrawal integration (2026-12-16)
+
+- Added `StorageHeartEntity.TryWithdrawToInventory` for the first 50 main inventory slots.
+- The method stages detached storage-unit snapshots and detached player inventory item clones before committing either side.
+- Compatible inventory stacks are topped up first through BunnyLoader `ItemLoader.StackItems`; new stacks are cloned into empty slots afterward.
+- If the full requested extraction cannot fit, the method returns false and does not commit storage or inventory changes. Coin/ammo slots and the mouse cursor are outside this method.
+- Corrected item-handle checks to use BunnyLoader's `Item.IsNull` semantics instead of nullable-reference checks; blank return values use `Item.New()`.
+- Source verified against BunnyLoader repository commit `fa05333f0496e670cf02bc36c73318019d061112`. This is not compile verification.
+- Build, inventory-full runtime test, stack-hook test, exception injection, and save/load tests remain pending.

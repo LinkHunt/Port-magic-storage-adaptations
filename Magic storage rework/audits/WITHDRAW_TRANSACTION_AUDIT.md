@@ -56,3 +56,22 @@ This slice implements network-level extraction of one requested Item stack from 
 - [ ] Clone/serialization exception before commit leaves every live unit unchanged.
 - [ ] Player inventory full: delivery integration must not commit extraction until destination capacity is secured.
 - [ ] Save/load after extraction has no loss or duplication.
+
+
+## BunnyLoader item-handle and inventory insertion follow-up
+
+- Verified against BunnyLoader source commit `fa05333f0496e670cf02bc36c73318019d061112`:
+  - `Terraria.Item` is a readonly handle struct, not a nullable reference.
+  - Item validity is tested with `IsNull`; an empty/default handle is not a usable air Item.
+  - `Item.New()` creates a game-owned Item handle. `ItemIO.Load` itself uses this factory.
+  - `Item.Clone()` copies the item and its ModItem/GlobalItem instances through BunnyLoader's ItemLoader clone hooks.
+  - `ItemLoader.StackItems` is the native stack operation and accepts `infiniteSource` and `numToTransfer`.
+  - `Player.inventory` is exposed as an indexable game array. The main inventory occupies the first 50 slots; this slice does not use coin/ammo slots or the mouse cursor.
+- Corrected invalid null-reference assumptions in the Storage Heart, Storage Unit, stack identity helper, and recipe-group item scan.
+- Added `TryWithdrawToInventory`: it stages the requested storage extraction and cloned inventory slots together, merges into compatible stacks first, then allocates empty slots. If the full extracted stack cannot fit, it returns false without committing either side.
+- The inventory slot writes happen only after all clone, identity, stack-hook, and capacity work has completed; the staged Storage Unit snapshots are committed immediately afterward.
+- This is still static source work. No compile or device runtime test has been run.
+- Source references:
+  - https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/csharp/BunnyLoader/Terraria/Item.cs
+  - https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/csharp/BunnyLoader/Terraria/ModLoader/ItemLoader.cs
+  - https://github.com/JonataOliveiraa/Bunny-Loader/blob/fa05333f0496e670cf02bc36c73318019d061112/csharp/BunnyLoader/Terraria/ModLoader/IO/ItemIO.cs
