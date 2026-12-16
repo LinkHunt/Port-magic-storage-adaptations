@@ -15,7 +15,7 @@ namespace magicstoragerework.Storage;
 /// </summary>
 public sealed class StorageUnitEntity : ModTileEntity
 {
-    private readonly List<Item> items = new();
+    private List<Item> items = new();
 
     private bool inactive;
 
@@ -62,62 +62,105 @@ public sealed class StorageUnitEntity : ModTileEntity
         if (source == null || source.IsAir || IsFull || Inactive)
             return 0;
 
-        int remaining = source.stack;
-        int accepted = 0;
-        int maxStack = Math.Max(1, source.maxStack);
-
-        // Match original Magic Storage: fill existing stacks before consuming slots.
-        foreach (Item stored in items)
+        // Work against detached Item clones. A custom CanStack/OnStack/Clone hook
+        // can throw; no live storage entry is changed until the full operation
+        // has completed successfully.
+        try
         {
-            if (remaining <= 0)
-                break;
-            if (stored == null || stored.IsAir || stored.stack >= stored.maxStack)
-                continue;
-            if (!StorageItemStacking.CanCombine(stored, source))
-                continue;
+            Item sourceSnapshot = source.Clone();
+            if (sourceSnapshot == null || sourceSnapshot.IsAir || sourceSnapshot.stack <= 0)
+                return 0;
 
-            int transfer = Math.Min(remaining, stored.maxStack - stored.stack);
-            if (transfer <= 0)
-                continue;
+            List<Item> stagedItems = new(items.Count);
+            foreach (Item stored in items)
+            {
+                if (stored == null || stored.IsAir)
+                    return 0;
 
-            // Use BunnyLoader's native stack operation so item hooks and stack
-            // transfer semantics stay aligned with the game's own inventory code.
-            // infiniteSource keeps source.stack unchanged; this method accounts for
-            // the accepted quantity and the Heart updates the caller's remainder.
-            ItemLoader.StackItems(
-                stored,
-                source,
-                out int transferred,
-                infiniteSource: true,
-                numToTransfer: transfer);
+                Item staged = stored.Clone();
+                if (staged == null || staged.IsAir)
+                    return 0;
 
-            if (transferred <= 0)
-                continue;
+                stagedItems.Add(staged);
+            }
 
-            if (source.favorited)
-                stored.favorited = true;
-            if (source.newAndShiny)
-                stored.newAndShiny = true;
+            int remaining = sourceSnapshot.stack;
+            int accepted = 0;
+            int maxStack = Math.Max(1, sourceSnapshot.maxStack);
 
-            remaining -= transferred;
-            accepted += transferred;
+            // Match original Magic Storage: fill compatible existing stacks first.
+            foreach (Item stored in stagedItems)
+            {
+                if (remaining <= 0)
+                    break;
+                if (stored.stack >= stored.maxStack)
+                    continue;
+                if (!StorageItemStacking.CanCombine(stored, sourceSnapshot))
+                    continue;
+
+                int transfer = Math.Min(remaining, stored.maxStack - stored.stack);
+                if (transfer <= 0)
+                    continue;
+
+                // The source snapshot is detached from the caller. infiniteSource
+                // leaves its stack unchanged while native BunnyLoader stack hooks run.
+                ItemLoader.StackItems(
+                    stored,
+                    sourceSnapshot,
+                    out int transferred,
+                    infiniteSource: true,
+                    numToTransfer: transfer);
+
+                if (transferred <= 0)
+                    continue;
+
+                if (sourceSnapshot.favorited)
+                    stored.favorited = true;
+                if (sourceSnapshot.newAndShiny)
+                    stored.newAndShiny = true;
+
+                remaining -= transferred;
+                accepted += transferred;
+            }
+
+            while (remaining > 0 && stagedItems.Count < Capacity)
+            {
+                int transfer = Math.Min(remaining, maxStack);
+                Item stored = sourceSnapshot.Clone();
+                if (stored == null || stored.IsAir)
+                    throw new InvalidOperationException("Failed to clone source item for storage.");
+
+                stored.stack = transfer;
+                stagedItems.Add(stored);
+
+                remaining -= transfer;
+                accepted += transfer;
+            }
+
+            if (accepted <= 0)
+                return 0;
+
+            // Single reference swap: the live inventory is untouched until now.
+            items = stagedItems;
+
+            // Framing is cosmetic. A frame failure must not make the caller believe
+            // that a committed inventory transfer failed and retry the same items.
+            try
+            {
+                RefreshTileFrame();
+            }
+            catch
+            {
+                // Inventory commit remains authoritative; next entity update can reframe.
+            }
+
+            return accepted;
         }
-
-        while (remaining > 0 && items.Count < Capacity)
+        catch
         {
-            int transfer = Math.Min(remaining, maxStack);
-            Item stored = source.Clone();
-            stored.stack = transfer;
-            items.Add(stored);
-
-            remaining -= transfer;
-            accepted += transfer;
+            // Staging failed. Since no live entry was mutated, report zero accepted.
+            return 0;
         }
-
-        if (accepted > 0)
-            RefreshTileFrame();
-
-        return accepted;
     }
 
     /// <summary>Returns a copy of a slot and removes up to amount from that slot.</summary>
