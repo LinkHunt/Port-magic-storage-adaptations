@@ -5,10 +5,21 @@ using magicstoragerework.Tiles;
 
 namespace magicstoragerework.Items;
 
-public sealed class StorageComponentItem : CorePlaceableItem
+/// <summary>
+/// Crafting material only, matching the BunnyLoader admin reference.
+/// It is not a placeable tile or a network node.
+/// </summary>
+public sealed class StorageComponentItem : ModItem
 {
-    protected override int PlacedTile => ModContent.TileType<StorageComponentTile>();
     public override string Texture => "Assets/original/Items/StorageComponent";
+
+    public override void SetDefaults()
+    {
+        Item.width = 24;
+        Item.height = 24;
+        Item.maxStack = 9999;
+        Item.value = 4000;
+    }
 
     public override void AddRecipes()
     {
