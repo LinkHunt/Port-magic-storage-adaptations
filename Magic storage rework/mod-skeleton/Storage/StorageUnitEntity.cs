@@ -149,25 +149,34 @@ public sealed class StorageUnitEntity : ModTileEntity
     /// the TileEntity is active so placing Demonite/Crimtane variants initializes
     /// both their shared capacity tier and their distinct sprite identity.
     /// </summary>
-    public override void Update()
+    /// <summary>
+    /// Reconciles persisted tier/style metadata with the actual placed tile row.
+    /// Called by Update and by network resolution so a newly placed or reloaded
+    /// unit is interpreted correctly even before its next entity update tick.
+    /// </summary>
+    public bool SynchronizeTierFromTile()
     {
         if (!WorldGen.InWorld(Position.X, Position.Y))
-            return;
+            return false;
 
         Tile tile = Main.tile[Position.X, Position.Y];
         if (!tile.HasTile || tile.TileType != ModContent.TileType<StorageUnitTile>())
-            return;
+            return false;
 
         int style = tile.TileFrameY / 36;
         if (!StorageTier.TryGetTierFromStyle(style, out int tier))
-            return;
+            return false;
 
-        if (Style == style && Tier == tier)
-            return;
+        if (Style != style || Tier != tier)
+        {
+            Style = style;
+            Tier = tier;
+        }
 
-        Style = style;
-        Tier = tier;
+        return true;
     }
+
+    public override void Update() => SynchronizeTierFromTile();
 
     public void RefreshTileFrame() => StorageUnitFraming.Apply(this);
 
