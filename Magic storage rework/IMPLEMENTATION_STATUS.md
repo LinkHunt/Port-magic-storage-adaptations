@@ -120,3 +120,14 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Corrected item-handle checks to use BunnyLoader's `Item.IsNull` semantics instead of nullable-reference checks; blank return values use `Item.New()`.
 - Source verified against BunnyLoader repository commit `fa05333f0496e670cf02bc36c73318019d061112`. This is not compile verification.
 - Build, inventory-full runtime test, stack-hook test, exception injection, and save/load tests remain pending.
+
+
+## Phase 1 - First Storage Access UI slice (2026-12-16)
+
+- Added a client-only `StorageAccessUISystem` using BunnyLoader's ExampleMod `UserInterface` / `UIState` lifecycle and interface layer pattern.
+- Right-clicking a connected Storage Access tile now resolves the network and opens the screen.
+- Added a paged, touch-interactive text list of stored item identities; matching uses the full MSR stack identity helper.
+- Left-click withdraws up to one max stack into the first 50 main inventory slots; right-click withdraws one. Both use the staged Heart transaction, so a full inventory leaves storage unchanged.
+- Added Deposit All for non-favorited items in the first 50 main inventory slots; unaccepted remainder stays in the player's original slot.
+- This is deliberately a first-pass functional UI. Item icons/original UI skin, search, filtering, sorting, cursor withdrawal, inventory tab, and crafting UI remain pending.
+- No compile, in-game, mobile touch, save/load, or performance test has been run.

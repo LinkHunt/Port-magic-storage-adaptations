@@ -3,6 +3,8 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
 using magicstoragerework.Items;
+using magicstoragerework.Storage;
+using magicstoragerework.UI;
 using Terraria.ObjectData;
 
 namespace magicstoragerework.Tiles;
@@ -40,6 +42,21 @@ public sealed class StorageAccessTile : BasicComponentTile
     {
         base.SetStaticDefaults();
         RegisterItemDrop(ModContent.ItemType<StorageAccessItem>());
+    }
+
+    public override bool RightClick(int i, int j)
+    {
+        StorageNetworkResult network = StorageNetwork.Resolve(i, j);
+        if (!network.Valid || network.Heart == null)
+        {
+            Main.NewText($"Storage network unavailable: {network.Error}");
+            return false;
+        }
+
+        ModContent.GetInstance<StorageAccessUISystem>()
+            .Show(network.Heart.Position.X, network.Heart.Position.Y);
+        Main.LocalPlayer.tileInteractionHappened = true;
+        return true;
     }
 
     public override string Texture => "Assets/original/Components/StorageAccess";
