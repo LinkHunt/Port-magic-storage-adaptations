@@ -66,9 +66,8 @@ public sealed class StorageUnitTile : ModTile
     }
 
     /// <summary>
-    /// Admin-reference interaction: hold a matching Upgrade Item and right-click/tap
-    /// a connected Storage Unit. The entity and its complete ItemIO inventory remain
-    /// in place; only tier/style metadata and capacity change.
+    /// Admin-reference interaction: hold a matching Upgrade Item and tap the unit.
+    /// Upgrade eligibility depends on the unit tier, not whether a Heart is connected.
     /// </summary>
     public override bool RightClick(int i, int j)
     {
@@ -77,28 +76,21 @@ public sealed class StorageUnitTile : ModTile
             return true;
 
         Item held = Main.LocalPlayer.HeldItem;
-        if (!TryGetUpgradeTarget(held.type, out int targetTier))
+        if (!StorageUpgradeRegistry.TryGet(held.type, out StorageUpgradeDefinition upgrade))
         {
-            Main.NewText($"Storage Unit: {unit.UsedSlots}/{unit.Capacity} slots. Hold a matching Storage Upgrade and tap to upgrade.");
+            string state = unit.Inactive ? " It is switched off." : " Hold a matching upgrade and tap to apply it.";
+            Main.NewText($"Storage Unit ({StorageTier.GetName(unit.Tier)}): {unit.UsedSlots}/{unit.Capacity} slots used.{state}");
             return true;
         }
 
-        // Require a valid Heart network. Inactive units are still discoverable by the scan.
-        StorageNetworkResult network = StorageNetwork.Resolve(i, j);
-        if (!network.Valid || network.Heart == null)
+        if (unit.Tier != upgrade.RequiredTier)
         {
-            Main.NewText("Connect this Storage Unit to a Storage Heart before upgrading.");
+            Main.NewText($"That upgrade needs a {StorageTier.GetName(upgrade.RequiredTier)} Storage Unit; this one is {StorageTier.GetName(unit.Tier)}.");
             return true;
         }
 
-        if (!StorageTier.CanUpgradeTo(unit.Tier, targetTier))
-        {
-            Main.NewText("That Storage Upgrade does not match this Storage Unit's current tier.");
-            return true;
-        }
-
-        // Change the existing TileEntity in place. Its stored Item list is untouched.
-        if (!unit.TryUpgradeTo(targetTier))
+        // Mutate the existing TileEntity. Its ItemIO inventory remains untouched.
+        if (!unit.TryUpgradeTo(upgrade.TargetTier))
         {
             Main.NewText("Storage Unit upgrade failed. No item was consumed.");
             return true;
@@ -112,29 +104,8 @@ public sealed class StorageUnitTile : ModTile
         }
 
         SoundEngine.PlaySound(SoundID.Item37);
-        Main.NewText($"Storage Unit upgraded: {unit.UsedSlots}/{unit.Capacity} slots. Stored items preserved.");
+        Main.NewText($"Storage Unit upgraded to {StorageTier.GetName(unit.Tier)}: {unit.Capacity} slots. Items kept.");
         return true;
-    }
-
-    private static bool TryGetUpgradeTarget(int itemType, out int targetTier)
-    {
-        // Demonite and Crimtane are alternate Upgrade Items for the same 80-slot tier.
-        if (itemType == ModContent.ItemType<DemoniteStorageUpgradeItem>()
-            || itemType == ModContent.ItemType<CrimtaneStorageUpgradeItem>())
-        { targetTier = StorageTier.DemoniteCrimtane; return true; }
-        if (itemType == ModContent.ItemType<HellstoneStorageUpgradeItem>())
-        { targetTier = StorageTier.Hellstone; return true; }
-        if (itemType == ModContent.ItemType<HallowedStorageUpgradeItem>())
-        { targetTier = StorageTier.Hallowed; return true; }
-        if (itemType == ModContent.ItemType<BlueChlorophyteStorageUpgradeItem>())
-        { targetTier = StorageTier.BlueChlorophyte; return true; }
-        if (itemType == ModContent.ItemType<LuminiteStorageUpgradeItem>())
-        { targetTier = StorageTier.Luminite; return true; }
-        if (itemType == ModContent.ItemType<TerraStorageUpgradeItem>())
-        { targetTier = StorageTier.Terra; return true; }
-
-        targetTier = -1;
-        return false;
     }
 
     public override bool CanKillTile(int i, int j, ref bool blockDamaged)
