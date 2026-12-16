@@ -1,4 +1,3 @@
-using System;
 using Terraria;
 using Terraria.DataStructures;
 using magicstoragerework.Tiles;
@@ -19,7 +18,8 @@ public static class StorageUnitFraming
         int fullness = usedSlots <= 0 ? 0 : usedSlots >= capacity ? 2 : 1;
         int column = fullness + (inactive ? 3 : 0);
         frameX = (short)(column * 36);
-        frameY = (short)(Math.Clamp(style, StorageTier.StyleBasic, StorageTier.StyleTerra) * 36);
+        int row = style < StorageTier.StyleBasic ? StorageTier.StyleBasic : style > StorageTier.StyleTerra ? StorageTier.StyleTerra : style;
+        frameY = (short)(row * 36);
     }
 
     public static bool Apply(StorageUnitEntity entity)
