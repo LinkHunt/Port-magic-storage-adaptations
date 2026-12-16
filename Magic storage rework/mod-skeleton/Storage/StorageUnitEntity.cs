@@ -153,11 +153,14 @@ public sealed class StorageUnitEntity : ModTileEntity
     public override void LoadData(TagCompound tag)
     {
         Tier = StorageTier.Clamp(tag.ContainsKey("tier") ? tag.GetInt("tier") : StorageTier.Basic);
-        Inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
+        inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
         items.Clear();
 
         if (!tag.ContainsKey("items"))
+        {
+            RefreshTileFrame();
             return;
+        }
 
         foreach (TagCompound savedItem in tag.GetList<TagCompound>("items"))
         {
@@ -177,5 +180,7 @@ public sealed class StorageUnitEntity : ModTileEntity
                 // A durable recovery/quarantine log is added with the persistence tests.
             }
         }
+
+        RefreshTileFrame();
     }
 }
