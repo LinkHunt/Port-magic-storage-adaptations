@@ -52,7 +52,10 @@ Scope: single-player transfer from one source Item into all active Storage Units
 - The implementation deliberately does not remove an item from player inventory before storage has accepted it. This avoids the admin transfer's take-then-refund intermediate state.
 - The Heart trusts the accepted count returned by each unit. Runtime tests must verify the returned count against actual inventory deltas.
 - BunnyLoader's generated API reference documents `ItemLoader.StackItems(Item destination, Item source, out int numTransferred, bool infiniteSource, int numToTransfer)`; it must only be called after `CanStack` succeeds. MSR's compatibility predicate already performs that check.
-- Exception atomicity is not yet proven. In particular, a throwing `OnStack` hook or clone/serialization failure during a multi-unit deposit may occur after earlier mutations. This must be tested and addressed before calling the transfer loss/duplication-safe.
+- Per-unit exception atomicity is now implemented through staged inventory clones: existing entries are cloned, all compatibility/stack hooks/new-slot clones run against detached objects, and the live inventory list is replaced only after the full unit insertion succeeds. Any staging exception returns zero and leaves that unit's live inventory unchanged.
+- The source passed to native `StackItems` is also a detached clone with `infiniteSource: true`; Heart-level source decrement happens only after a unit returns its committed accepted count.
+- The frame refresh is isolated after commit because it is cosmetic; a framing exception cannot turn a committed deposit into an apparent failed transfer that the caller might retry.
+- This protects MSR's inventory state from exceptions during a single unit insertion. It cannot roll back arbitrary external side effects performed by a third-party hook outside the Item instances, and multi-unit runtime behavior still needs exception-injection tests.
 - Custom `StorageAggregator` compatibility extensions, blocked-item policy, deposit-all/quick-stack UI behavior, and favorite-slot rules are not implemented here.
 - Withdrawal and crafting ingredient transactions are separate future slices.
 
@@ -68,10 +71,11 @@ Scope: single-player transfer from one source Item into all active Storage Units
 - [ ] Incompatible custom data never merges.
 - [ ] ItemLoader.CanStack denial prevents merging.
 - [ ] ItemLoader.OnStack is called with the exact accepted amount.
-- [ ] Hook exceptions do not cause loss or duplication.
+- [x] Source-level per-unit staging ensures hook/clone exceptions before commit leave the live unit inventory unchanged.
+- [ ] Runtime exception-injection test confirms no loss or duplication across a multi-unit deposit.
 - [ ] Repeated deposit attempts cannot duplicate an already accepted quantity.
 - [ ] Large networks and many partially filled stacks remain performant.
 
 ## Verification status
 
-This is a source-level audit only. No compile, package, in-game, save/load, exception-injection, or device test has been run. Deposit is implemented in source but is not yet verified as transaction-safe.
+This is a source-level audit only. No compile, package, in-game, save/load, exception-injection, or device test has been run. Per-unit exception atomicity is implemented in source, but end-to-end loss/duplication safety remains unverified until runtime tests.

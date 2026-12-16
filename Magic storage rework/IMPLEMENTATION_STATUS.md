@@ -26,7 +26,8 @@ Last updated: 2026-12-16
 - [x] Conservative stack merge: explicit type/prefix checks, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree. The transfer uses BunnyLoader `ItemLoader.StackItems` with `infiniteSource: true`, so native stack hooks run while source quantity remains under Heart-level accounting. Merging is disabled when identity serialization throws.
 - [x] Storage Unit insertion fills compatible existing stacks before allocating new slots and returns an accepted count.
 - [x] Storage Heart distributes a source Item across active connected units and preserves unaccepted remainder.
-- [ ] Deposit exception atomicity and no-loss/no-duplication behavior under throwing hooks.
+- [x] Per-unit deposit staging: clone the complete unit inventory, apply merge hooks and new-slot cloning to detached Items, then commit by swapping the inventory-list reference only after the whole insertion succeeds. A staging exception returns zero and leaves the live unit inventory unchanged.
+- [ ] Runtime exception-injection and multi-unit tests to confirm no loss/duplication, including third-party hooks with external side effects.
 - [x] Storage upgrade item definitions and guarded in-memory tier transition method.
 - [x] Connect upgrade items to Storage Unit right-click interaction and update tile framing/style for each variant.
 - [ ] Heart destruction/drop behavior.
@@ -87,3 +88,13 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Uses the API's returned `numTransferred` value instead of assuming the planned amount was accepted.
 - Verified the method signature and documented behavior against BunnyLoader's generated API reference. This is API-reference verification, not compile verification.
 - Runtime tests for custom ModItem/GlobalItem hooks, exceptions, and multi-unit deposits remain pending.
+
+
+## Phase 1 - Exception-atomic deposit staging (2026-12-16)
+
+- Reworked `StorageUnitEntity.Insert` to stage the entire unit inventory in detached Item clones.
+- Existing-stack compatibility checks, native `ItemLoader.StackItems` hooks, and new-slot cloning now operate only on staged objects.
+- The live inventory is committed by replacing the list reference only after all staging work completes. Any exception before commit returns zero and leaves the unit's original inventory intact.
+- The source Item passed into native stack hooks is a detached clone. Heart-level source reduction remains after each unit reports a committed accepted count.
+- Tile framing is treated as cosmetic after commit; a framing exception is contained so a successful inventory commit is not reported as a failed deposit.
+- This is source-level exception containment, not proof of runtime safety. External side effects performed by arbitrary third-party hooks cannot be rolled back by MSR. Runtime exception injection, multi-unit tests, build, and save/load tests remain pending.
