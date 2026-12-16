@@ -175,28 +175,21 @@ public static class RecipeExecution
             }
         }
 
-        foreach (UnitSnapshot snapshot in unitSnapshots.Values)
-        {
-            if (snapshot.Changed && !snapshot.Unit.CanCommitInventorySnapshot(snapshot.Revision))
-            {
-                result.Error = "Storage changed while crafting was being staged.";
-                return result;
-            }
-        }
+        var stagedUnitCommits = unitSnapshots.Values
+            .Where(snapshot => snapshot.Changed)
+            .Select(snapshot => (
+                Unit: snapshot.Unit,
+                ExpectedRevision: snapshot.Revision,
+                Items: snapshot.Items))
+            .ToList();
 
-        // Commit all storage snapshots only after every ingredient and output
-        // has been staged successfully. The game runs this synchronously on its
-        // main thread, so no other inventory operation can interleave this block.
-        foreach (UnitSnapshot snapshot in unitSnapshots.Values)
+        // One shared Heart transaction validates every participating unit and
+        // rejects duplicate/stale entries before swapping any live inventory.
+        if (stagedUnitCommits.Count > 0
+            && !StorageHeartEntity.TryCommitInventorySnapshots(stagedUnitCommits))
         {
-            if (!snapshot.Changed)
-                continue;
-
-            if (!snapshot.Unit.CommitInventorySnapshot(snapshot.Revision, snapshot.Items))
-            {
-                result.Error = "Storage transaction rejected a stale inventory snapshot.";
-                return result;
-            }
+            result.Error = "Storage transaction rejected a stale or invalid inventory snapshot.";
+            return result;
         }
 
         for (int slot = 0; slot < playerSlotCount; slot++)
