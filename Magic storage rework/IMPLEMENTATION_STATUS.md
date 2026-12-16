@@ -14,8 +14,9 @@ Last updated: 2026-12-16
 - [x] Storage Unit TileEntity with tier, inactive state, slot inventory, and ItemIO-based save/load.
 - [x] Per-entry exception isolation during item load.
 - [x] Storage Heart TileEntity coordinator.
-- [x] Four-neighbour network scan across Heart, Unit, and Connector tiles.
+- [x] Four-neighbour network scan across Heart, Unit, Connector, Storage Access, and Crafting Unit tiles.
 - [x] Network validation requires exactly one Heart.
+- [x] Network discovery records Access/Crafting node positions while resolving active Storage Units in stable world-coordinate order.
 - [x] Non-empty Storage Units cannot be broken through any clicked cell of the 2x2 tile (top-left entity coordinate normalization).
 
 ### Known incomplete work
@@ -59,3 +60,13 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added original conversion recipes: Basic branches to Demonite or Crimtane; both branches converge at Hellstone; subsequent tiers continue Hallowed -> Blue Chlorophyte -> Luminite -> Terra.
 - Terra remains craft-gated because its original Radiant Jewel ingredient is not yet implemented.
 - No multiplayer behavior is claimed. No build, package, in-game placement, break/drop, upgrade, or save/load test has been run.
+
+
+## Phase 1 - Network discovery integration (2026-12-16)
+
+- Expanded network tile classification to include Storage Access and Crafting Unit. These tiles now remain traversable network nodes instead of accidentally splitting a connected network.
+- Kept the ingredient-only Storage Component tile outside network classification.
+- Added Access and Crafting Unit top-left positions to the resolved result for later interaction/UI integration; their TileEntity interaction behavior is not implemented by this change.
+- Active Storage Units are resolved in stable Y-then-X world-coordinate order so deposit distribution does not depend on incidental dictionary enumeration.
+- Connector remains a passive 1x1 bridge; Heart, Storage Unit, Storage Access and Crafting Unit are treated as multi-tile nodes and collapsed through `TileObjectData.TopLeft`.
+- This remains source-level implementation only. No build, placement, connector adjacency, save/load reconstruction, or in-game test has been run.
