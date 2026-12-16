@@ -172,6 +172,10 @@ public static class RecipeExecution
                 Item output = recipe.createItem.Clone();
                 if (output.IsNull || output.IsAir || output.stack <= 0)
                     throw new InvalidOperationException("Recipe output could not be cloned.");
+
+                // Original Magic Storage applies the normal random-prefix
+                // roll to each crafted result before invoking OnCraft.
+                output.Prefix(-1);
                 stagedResults.Add(output);
             }
         }
