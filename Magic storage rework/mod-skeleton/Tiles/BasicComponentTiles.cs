@@ -30,17 +30,6 @@ public abstract class BasicComponentTile : ModTile
     }
 }
 
-public sealed class StorageComponentTile : BasicComponentTile
-{
-    public override void SetStaticDefaults()
-    {
-        base.SetStaticDefaults();
-        RegisterItemDrop(ModContent.ItemType<StorageComponentItem>());
-    }
-
-    public override string Texture => "Assets/original/Components/StorageComponent";
-}
-
 public sealed class StorageAccessTile : BasicComponentTile
 {
     public override void SetStaticDefaults()
