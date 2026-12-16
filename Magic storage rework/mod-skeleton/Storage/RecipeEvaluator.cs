@@ -329,7 +329,7 @@ public static class RecipeEvaluator
         {
             // Storage-held environment items contribute just as they do in
             // original Magic Storage. Installed stations are included too.
-            foreach (Item item in heart.Stations.Concat(heart.Graves)
+            foreach (Item item in heart.Stations
                          .Concat(network.Units.SelectMany(unit => unit.Items)))
             {
                 if (item.IsNull || item.IsAir || item.stack <= 0)
