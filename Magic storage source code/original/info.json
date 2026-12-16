@@ -1,0 +1,21 @@
+{
+  "file": "MagicStorage.tmod",
+  "tModLoaderVersion": "2025.7.3.0",
+  "name": "MagicStorage",
+  "version": "0.7.0.11",
+  "files": 540,
+  "legacyFormat": false,
+  "properties": {
+    "modReferences": [
+      "SerousCommonLib@1.0.6.2"
+    ],
+    "sortAfter": [
+      "SerousCommonLib"
+    ],
+    "author": "absoluteAquarian & Contributors",
+    "version": "0.7.0.11",
+    "displayName": "Magic Storage",
+    "homepage": "https://github.com/blushiemagic/MagicStorage/wiki",
+    "description": "Are you tired of having a mess of chests in your base? Never remember where you put your items, and have to run across your entire house to get from chest to chest? This mod will solve all of your problems!\r\n\r\nThis mod offers a solution to storage problems once and for all. It allows you to construct a central network to store all your items, that you can access from one single block. If desired, you can even set up multiple access points to use your storage from anywhere in the world. You can search your storage for items with a certain name, filter by item types, etc. The magic storage can even craft items for you!\r\n\r\nThe magic storage scales as you progress in your playthrough. It is accessible very early in the game, but with limited power. As you defeat bosses and earn more materials, you will be able to upgrade your storage to perform more functions and more easily expand the storage capacity.\r\n\r\nAre you unable to keep track of the dozens of crafting stations in your base? This mod will help you to keep track of all of them with its Combined Crafting Stations! The Combined Crafting Stations combine the functionality of several crafting stations into each tier, with the next tier having all of the previous tiers' crafting stations.\r\n\r\n=== IMPORTANT ===\r\nPlease report bugs/issues to this mod's Discord server: https://discord.gg/FemPG7eev4\r\n\r\nWant to support the mod's development?  Donate to absoluteAquarian's Patreon:  https://www.patreon.com/absoluteAquarian\r\n\r\n=== SPECIAL THANKS ===\r\n[c/ffff00:blushiemagic]\r\n- For creating this mod in the first place and giving me permission to continue its development\r\n[c/ffff00:wvlad]\r\n- For implementing important bug fixes that were integrated into the 1.4 port for this mod\r\n[c/ffff00:Exterminator]\r\n- For developing the [c/cccc00:Magic Storage - Extra] fork of this mod for 1.3 tModLoader\r\n[c/ffff00:AdipemDragon]\r\n- For creating most of the sprites used in the mod\r\n[c/ffff00:Yowave]\r\n- For implementing bug fixes and optimizations for the mod during my hiatus in Fall 2021"
+  }
+}

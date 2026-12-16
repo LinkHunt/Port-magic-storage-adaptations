@@ -1,0 +1,2 @@
+﻿[h1]v0.7.0.11[/h1]
+- Fixed a bug that caused the Crafting Interface to fail to sync to multiplayer clients, which also caused tile corruptions

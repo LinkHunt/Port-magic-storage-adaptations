@@ -1,0 +1,45 @@
+{
+  "authors": [
+    {
+      "name": "Bloa",
+      "role": "Porter/Adapter for mobile devices",
+      "color": "#7FC8FF",
+      "avatar": "bloa.png"
+    },
+    {
+      "name": "Absoluteaquarian",
+      "role": "Textures and concept",
+      "color": "#F2C14E",
+      "avatar": "absoluteaquarian.png"
+    }
+  ],
+  "category": "Utilidade",
+  "summary": "A mobile adaptation of Magic Storage: one storage network behind one screen. Search, filter and sort everything you own, see every recipe in green or red, and craft straight from storage. Works in multiplayer. Seven capacity upgrades, remote access, portable access items, storage cores and installable crafting stations.",
+  "license": "MIT",
+  "featured": false,
+  "updated": "2026-11-30",
+  "gameVersion": [
+    301720,
+    301720
+  ],
+  "dependencies": [],
+  "links": [
+    {
+      "title": "Bunny Loader",
+      "url": "https://github.com/JonataOliveiraa/Bunny-Loader"
+    },
+    {
+      "title": "Original Steam Workshop",
+      "url": "https://steamcommunity.com/workshop/filedetails/?id=2563309347"
+    },
+    {
+      "title": "Absoluteaquarian Hub Server",
+      "url": "https://discord.com/invite/FemPG7eev4"
+    }
+  ],
+  "uid": "f4f088c3-132b-4959-b382-58da003708a4",
+  "id": "magicstorage",
+  "name": "Magic Storage Adaptation",
+  "version": "3.0.0",
+  "blVersion": 3
+}
