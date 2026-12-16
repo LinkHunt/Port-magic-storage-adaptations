@@ -179,23 +179,7 @@ public static class RecipeEvaluator
             if (!result.MeetsStationRequirement && recipe.requiredTile >= 0)
                 result.MissingStationTile = recipe.requiredTile;
 
-            bool installedGraveyard = heart.Graves.Count >= StorageHeartEntity.RequiredGravestones;
-            bool originalGraveyard = player.ZoneGraveyard;
-            try
-            {
-                // The admin reference treats a complete set of Heart-installed
-                // gravestones as satisfying the graveyard environment.
-                if (installedGraveyard)
-                    player.ZoneGraveyard = true;
-
-                result.MeetsEnvironmentRequirements =
-                    Recipe.PlayerMeetsEnvironmentConditions(player, recipe)
-                    && RecipeLoader.RecipeAvailable(recipe);
-            }
-            finally
-            {
-                player.ZoneGraveyard = originalGraveyard;
-            }
+            result.MeetsEnvironmentRequirements = MeetsEnvironment(player, recipe, heart, network);
 
             PlanIngredients(recipe, network, player, result);
             result.HasIngredients = result.MissingIngredients.Count == 0;
@@ -222,8 +206,13 @@ public static class RecipeEvaluator
         try
         {
             foreach (int tile in supplementalTiles)
-                if ((uint)tile < (uint)player.adjTile.Length)
-                    player.adjTile[tile] = true;
+            {
+                if ((uint)tile >= (uint)player.adjTile.Length)
+                    continue;
+
+                player.adjTile[tile] = true;
+                TileLoader.AdjTiles(player, tile);
+            }
 
             return Recipe.PlayerMeetsTileRequirements(player, recipe);
         }
@@ -250,6 +239,11 @@ public static class RecipeEvaluator
             foreach (Item stored in unit.Items)
                 if (!stored.IsNull && !stored.IsAir && stored.stack > 0)
                     AddStationItemTiles(stored.type, tiles);
+
+        // A complete installed graveyard is both an environment and a
+        // tombstone adjacency source for recipes that explicitly require it.
+        if (heart.Graves.Count >= StorageHeartEntity.RequiredGravestones)
+            tiles.Add(TileID.Tombstones);
 
         return tiles;
     }
@@ -287,10 +281,115 @@ public static class RecipeEvaluator
             return;
 
         tiles.Add(placedTile);
+
+        // Preserve vanilla crafting-station equivalences used by the original
+        // Magic Storage station analysis.
+        switch (placedTile)
+        {
+            case TileID.GlassKiln:
+            case TileID.Hellforge:
+                tiles.Add(TileID.Furnaces);
+                break;
+            case TileID.AdamantiteForge:
+                tiles.Add(TileID.Furnaces);
+                tiles.Add(TileID.Hellforge);
+                break;
+            case TileID.MythrilAnvil:
+                tiles.Add(TileID.Anvils);
+                break;
+            case TileID.BewitchingTable:
+            case TileID.Tables2:
+                tiles.Add(TileID.Tables);
+                break;
+            case TileID.AlchemyTable:
+                tiles.Add(TileID.Bottles);
+                tiles.Add(TileID.Tables);
+                break;
+        }
+
         if (modTile != null)
             foreach (int adjacentTile in modTile.AdjTiles)
                 if (adjacentTile >= 0)
                     tiles.Add(adjacentTile);
+    }
+
+    private static bool MeetsEnvironment(
+        Player player,
+        Recipe recipe,
+        StorageHeartEntity heart,
+        StorageNetworkResult network)
+    {
+        bool oldWater = player.adjWater;
+        bool oldLava = player.adjLava;
+        bool oldHoney = player.adjHoney;
+        bool oldShimmer = player.adjShimmer;
+        bool oldAlchemyTable = player.alchemyTable;
+        bool oldGraveyard = player.ZoneGraveyard;
+
+        try
+        {
+            // Storage-held environment items contribute just as they do in
+            // original Magic Storage. Installed stations are included too.
+            foreach (Item item in heart.Stations.Concat(heart.Graves)
+                         .Concat(network.Units.SelectMany(unit => unit.Items)))
+            {
+                if (item.IsNull || item.IsAir || item.stack <= 0)
+                    continue;
+
+                int tile = item.createTile;
+                if (tile >= 0 && tile < TileLoader.TileCount)
+                {
+                    if (tile < TileID.Sets.CountsAsWaterSource.Length
+                        && TileID.Sets.CountsAsWaterSource[tile])
+                        player.adjWater = true;
+                    if (tile < TileID.Sets.CountsAsLavaSource.Length
+                        && TileID.Sets.CountsAsLavaSource[tile])
+                        player.adjLava = true;
+                    if (tile < TileID.Sets.CountsAsHoneySource.Length
+                        && TileID.Sets.CountsAsHoneySource[tile])
+                        player.adjHoney = true;
+                    if (tile < TileID.Sets.CountsAsShimmerSource.Length
+                        && TileID.Sets.CountsAsShimmerSource[tile])
+                        player.adjShimmer = true;
+
+                    if (tile == TileID.AlchemyTable)
+                        player.alchemyTable = true;
+                    if (tile == TileID.Tombstones)
+                        player.ZoneGraveyard = true;
+                }
+
+                switch (item.type)
+                {
+                    case ItemID.WaterBucket:
+                    case ItemID.BottomlessBucket:
+                        player.adjWater = true;
+                        break;
+                    case ItemID.LavaBucket:
+                    case ItemID.BottomlessLavaBucket:
+                        player.adjLava = true;
+                        break;
+                    case ItemID.HoneyBucket:
+                    case ItemID.BottomlessHoneyBucket:
+                        player.adjHoney = true;
+                        break;
+                }
+            }
+
+            if (heart.Graves.Count >= StorageHeartEntity.RequiredGravestones)
+                player.ZoneGraveyard = true;
+
+            return Recipe.PlayerMeetsEnvironmentConditions(player, recipe)
+                && RecipeLoader.RecipeAvailable(recipe);
+        }
+        finally
+        {
+            player.adjWater = oldWater;
+            player.adjLava = oldLava;
+            player.adjHoney = oldHoney;
+            player.adjShimmer = oldShimmer;
+            player.alchemyTable = oldAlchemyTable;
+            player.ZoneGraveyard = oldGraveyard;
+        }
     }
 
     private static void PlanIngredients(
