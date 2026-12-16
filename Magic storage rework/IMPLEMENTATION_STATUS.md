@@ -29,7 +29,7 @@ Last updated: 2026-12-16
 - [x] Storage Heart distributes a source Item across active connected units and preserves unaccepted remainder.
 - [x] Per-unit deposit staging: clone the complete unit inventory, apply merge hooks and new-slot cloning to detached Items, then commit by swapping the inventory-list reference only after the whole insertion succeeds. A staging exception returns zero and leaves the live unit inventory unchanged.
 - [ ] Runtime exception-injection and multi-unit tests to confirm no loss/duplication, including third-party hooks with external side effects.
-- [x] Storage upgrade item definitions and guarded in-memory tier transition method.
+- [x] Storage upgrade item definitions as recipe ingredients; tier progression is performed by crafting the next Storage Unit item, matching original Magic Storage.
 - [x] Connect upgrade items to Storage Unit right-click interaction and update tile framing/style for each variant.
 - [ ] Heart destruction/drop behavior.
 - [ ] Connector and multi-tile adjacency behavior in-game.
@@ -57,8 +57,8 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 
 - Added tier-specific placeable item variants for Basic, Demonite, Crimtane, Hellstone, Hallowed, Blue Chlorophyte, Luminite and Terra.
 - Added original sprite rows 0 through 7 and the six-column state layout: empty/partial/full, followed by inactive empty/partial/full. Capacity tier IDs are separate from sprite rows because Demonite and Crimtane share 80 slots but use rows 1 and 2.
-- Storage Unit inventory mutations and successful tier upgrades now refresh the four tile frames.
-- Added right-click upgrade application in single-player and consumes one held upgrade only after a valid transition.
+- Storage Unit inventory mutations refresh the four tile frames. Tier changes occur through crafting a new Storage Unit item, then placing it.
+- Removed the in-place right-click upgrade path. Original Magic Storage advances tiers by crafting the next Storage Unit item from the previous tier plus its matching Upgrade item.
 - Storage Unit drops are registered by original tile style so an empty upgraded unit returns its matching tier item.
 - Entity initialization reads the placed tile style row, so directly placing an advanced tier item sets the correct capacity and sprite identity. Both are persisted; tile style is reconciled during entity updates.
 - Added original conversion recipes: Basic branches to Demonite or Crimtane; both branches converge at Hellstone; subsequent tiers continue Hallowed -> Blue Chlorophyte -> Luminite -> Terra.
@@ -142,3 +142,11 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added generic `StorageComponentTile` to network traversal. It is a 2x2 component node without a TileEntity or storage capacity, but it must not split an otherwise connected network.
 - Preserved connector-specific 1x1 adjacency offsets and original 2x2 owner normalization in the placement guard.
 - Static source changes only. Compile and in-game bridge/placement tests remain pending.
+
+
+## Tier progression parity correction (2026-12-16)
+
+- Compared original `BaseStorageUnitItem.AddRecipes` and `BaseStorageUpgradeItem` against the MSR item recipes. Original progression crafts a new next-tier Storage Unit from the current tier item plus its matching Upgrade item; it does not upgrade an already-placed unit by right-click.
+- Removed the MSR right-click in-place upgrade behavior and its now-unused entity transition method/upgrade target properties. Upgrade items remain registered ModItems because they are recipe ingredients, as in the original mod.
+- The Storage Unit tile still registers drops by style so breaking an empty upgraded unit returns the corresponding tier item.
+- No build or runtime test has been run for this correction.
