@@ -51,8 +51,8 @@ public static class RecipeExecution
             Favorited = item.favorited;
             NewAndShiny = item.newAndShiny;
 
-            // ItemIO.Save includes ModItem.SaveData and GlobalItem.SaveData
-            // through BunnyLoader's SavedText pipeline.
+            // Capture ItemIO's vanilla/ModItem data plus attached GlobalItem
+            // SaveData explicitly, including globals on vanilla items.
             SavedItemData = CaptureSavedItemData(item);
         }
 
