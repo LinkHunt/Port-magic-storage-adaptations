@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Terraria;
+using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using magicstoragerework.Components;
 
@@ -52,7 +53,7 @@ public static class RecipeExecution
 
             // ItemIO.Save includes ModItem.SaveData and GlobalItem.SaveData
             // through BunnyLoader's SavedText pipeline.
-            SavedItemData = ItemIO.Save(item).ToString();
+            SavedItemData = CaptureSavedItemData(item);
         }
 
         public bool Matches(Item item)
@@ -62,9 +63,28 @@ public static class RecipeExecution
                 && item.favorited == Favorited
                 && item.newAndShiny == NewAndShiny
                 && string.Equals(
-                    ItemIO.Save(item).ToString(),
+                    CaptureSavedItemData(item),
                     SavedItemData,
                     StringComparison.Ordinal);
+    }
+
+    private static string CaptureSavedItemData(Item item)
+    {
+        // ItemIO.Save includes GlobalItem.SaveData only for items with a
+        // ModItem instance. Capture attached globals explicitly as well so
+        // vanilla items carrying GlobalItem state are covered too.
+        var globalData = new TagCompound();
+        foreach (GlobalItem global in item.EntityGlobals)
+        {
+            var saved = new TagCompound();
+            global.SaveData(item, saved);
+            if (saved.Count > 0)
+                globalData[global.FullName] = saved;
+        }
+
+        return ItemIO.Save(item).ToString()
+            + "|GlobalItems:"
+            + globalData.ToString();
     }
 
     public static RecipeCraftExecutionResult Craft(
