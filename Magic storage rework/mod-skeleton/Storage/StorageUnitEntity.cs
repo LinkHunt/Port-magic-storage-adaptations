@@ -39,19 +39,55 @@ public sealed class StorageUnitEntity : ModTileEntity
     }
 
     /// <summary>
-    /// Inserts one stack into a free slot. Returns the amount accepted.
-    /// This first foundation pass deliberately does not merge stacks: preserving
-    /// complete modded Item data takes priority until stack-equivalence hooks are audited.
+    /// Tops up compatible stacks first, then creates new slots up to capacity.
+    /// Returns the amount accepted without mutating the caller's Item.
+    /// Compatibility includes BunnyLoader stack hooks and full ItemIO data.
     /// </summary>
     public int Insert(Item source)
     {
         if (source == null || source.IsAir || IsFull || Inactive)
             return 0;
 
-        int accepted = Math.Min(source.stack, Math.Max(1, source.maxStack));
-        Item stored = source.Clone();
-        stored.stack = accepted;
-        items.Add(stored);
+        int remaining = source.stack;
+        int accepted = 0;
+        int maxStack = Math.Max(1, source.maxStack);
+
+        // Match original Magic Storage: fill existing stacks before consuming slots.
+        foreach (Item stored in items)
+        {
+            if (remaining <= 0)
+                break;
+            if (stored == null || stored.IsAir || stored.stack >= stored.maxStack)
+                continue;
+            if (!StorageItemStacking.CanCombine(stored, source))
+                continue;
+
+            int transfer = Math.Min(remaining, stored.maxStack - stored.stack);
+            if (transfer <= 0)
+                continue;
+
+            ItemLoader.OnStack(stored, source, transfer);
+            stored.stack += transfer;
+            if (source.favorited)
+                stored.favorited = true;
+            if (source.newAndShiny)
+                stored.newAndShiny = true;
+
+            remaining -= transfer;
+            accepted += transfer;
+        }
+
+        while (remaining > 0 && items.Count < Capacity)
+        {
+            int transfer = Math.Min(remaining, maxStack);
+            Item stored = source.Clone();
+            stored.stack = transfer;
+            items.Add(stored);
+
+            remaining -= transfer;
+            accepted += transfer;
+        }
+
         return accepted;
     }
 

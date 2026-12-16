@@ -3,7 +3,8 @@
 ## Phase 1 implementation
 
 - `Storage/StorageTier.cs`: built-in capacity table.
-- `Storage/StorageUnitEntity.cs`: owns the authoritative list of complete Terraria Item instances and serializes each through ItemIO.
+- `Storage/StorageUnitEntity.cs`: owns the authoritative list of complete Terraria Item instances, merges compatible stacks before allocating slots, and serializes each through ItemIO.
+- `Storage/StorageItemStacking.cs`: conservative compatibility check using vanilla and BunnyLoader stack hooks plus normalized ItemIO identity.
 - `Components/StorageHeartEntity.cs`: coordinator; does not duplicate unit inventory.
 - `Storage/StorageNetwork.cs`: four-neighbour scan and top-left owner normalization for 2x2 Heart/Unit and 1x1 Connector.
 - `Tiles/StorageTiles.cs`: initial Heart, Unit, and Connector tile registrations.
@@ -17,9 +18,9 @@
 5. A network is usable only when exactly one Heart is discovered.
 6. An inactive unit retains its data but is excluded from active network results.
 
-## Deliberate first-pass limitation
+## Stack merge rule
 
-Stack merging is not implemented yet. The first pass places an incoming stack in one free slot, preserving its full Item payload. Stack compatibility must be audited against BunnyLoader's actual Item/ItemLoader hooks before merging; comparing only type/prefix is unsafe for modded items with custom data.
+An existing stack is eligible only when `Item.CanStack`, `ItemLoader.CanStack`, and normalized `ItemIO.Save` identity all agree. The identity snapshot resets stack to 1 and favorite to false, so those mutable fields do not prevent otherwise identical stacks from merging. If serialization throws, merging is rejected. `ItemLoader.OnStack` is invoked before the destination stack count changes so ModItem/GlobalItem custom state can combine. Incoming stacks top up existing slots before new slots are allocated.
 
 ## API evidence
 

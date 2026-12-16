@@ -16,13 +16,13 @@ Last updated: 2026-12-16
 - [x] Storage Heart TileEntity coordinator.
 - [x] Four-neighbour network scan across Heart, Unit, and Connector tiles.
 - [x] Network validation requires exactly one Heart.
-- [x] Empty Storage Units cannot be broken through the tile's CanKillTile guard.
+- [x] Non-empty Storage Units cannot be broken through any clicked cell of the 2x2 tile (top-left entity coordinate normalization).
 
 ### Known incomplete work
 - [ ] Build/compile against the exact BunnyLoader version.
 - [ ] Runtime placement and TileEntity lifecycle.
 - [ ] Save/load round-trip on device.
-- [ ] Stack compatibility and merging hooks. Current first pass stores each incoming stack in a free slot and intentionally does not merge.
+- [x] Conservative stack merge: vanilla `Item.CanStack`, BunnyLoader `ItemLoader.CanStack`, and normalized full `ItemIO` identity must all agree; `ItemLoader.OnStack` runs before the stack count changes. Merging is disabled when identity serialization throws.
 - [ ] Upgrade item implementation and tier transition interaction.
 - [ ] Heart destruction/drop behavior.
 - [ ] Connector and multi-tile adjacency behavior in-game.
