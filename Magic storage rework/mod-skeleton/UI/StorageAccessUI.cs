@@ -96,7 +96,7 @@ internal sealed class StorageAccessUIState : UIState
         button.Height.Set(height, 0f);
         button.Left.Set(left, 0f);
         button.Top.Set(top, 0f);
-        button.OnLeftClick += (_, _) =>
+        button.OnLeftClick += (evt, element) =>
         {
             SoundEngine.PlaySound(SoundID.MenuTick);
             action();
@@ -166,7 +166,7 @@ internal sealed class StorageAccessUIState : UIState
 
         entries = rebuilt;
         int maxPage = Math.Max(0, (entries.Count - 1) / PageSize);
-        page = Math.Clamp(page, 0, maxPage);
+        page = Math.Max(0, Math.Min(page, maxPage));
         pageLabel.SetText($"Page {page + 1}/{maxPage + 1}");
         status.SetText($"{entries.Count} item types in connected storage.");
 
@@ -178,7 +178,7 @@ internal sealed class StorageAccessUIState : UIState
             string label = $"{Lang.GetItemNameValue(entry.Sample.type)}  x{entry.Total}";
             UIPanel row = MakeButton(label, 340f, 32f, 2f, 112f + (index - first) * RowHeight,
                 () => Take(entry, Math.Max(1, entry.Sample.maxStack)));
-            row.OnRightClick += (_, _) => Take(entry, 1);
+            row.OnRightClick += (evt, element) => Take(entry, 1);
             panel.Append(row);
             rows.Add(row);
         }
@@ -187,7 +187,7 @@ internal sealed class StorageAccessUIState : UIState
     private void ChangePage(int delta)
     {
         int maxPage = Math.Max(0, (entries.Count - 1) / PageSize);
-        page = Math.Clamp(page + delta, 0, maxPage);
+        page = Math.Max(0, Math.Min(page + delta, maxPage));
         RefreshEntries();
     }
 
@@ -202,8 +202,8 @@ internal sealed class StorageAccessUIState : UIState
         if (heart.TryWithdrawToInventory(Main.LocalPlayer, entry.Sample, amount))
         {
             SoundEngine.PlaySound(SoundID.Grab);
-            status.SetText($"Took {Lang.GetItemNameValue(entry.Sample.type)}.");
             RefreshEntries();
+            status.SetText($"Took {Lang.GetItemNameValue(entry.Sample.type)}.");
         }
         else
         {
@@ -233,8 +233,8 @@ internal sealed class StorageAccessUIState : UIState
         if (moved > 0)
             SoundEngine.PlaySound(SoundID.Grab);
 
-        status.SetText(moved > 0 ? $"Stored {moved} items." : "Nothing could be stored.");
         RefreshEntries();
+        status.SetText(moved > 0 ? $"Stored {moved} items." : "Nothing could be stored.");
     }
 
     public override void Update(GameTime gameTime)
