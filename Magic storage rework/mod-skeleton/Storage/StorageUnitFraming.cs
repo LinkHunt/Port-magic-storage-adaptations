@@ -24,26 +24,40 @@ public static class StorageUnitFraming
 
     public static bool Apply(StorageUnitEntity entity)
     {
-        if (entity == null || !WorldGen.InWorld(entity.Position.X + 1, entity.Position.Y + 1))
+        if (entity == null)
+            return false;
+
+        int x = entity.Position.X;
+        int y = entity.Position.Y;
+        if (!WorldGen.InWorld(x, y) || !WorldGen.InWorld(x + 1, y + 1))
+            return false;
+
+        int tileType = Terraria.ModLoader.ModContent.TileType<StorageUnitTile>();
+        Tile topLeft = Main.tile[x, y];
+        Tile topRight = Main.tile[x + 1, y];
+        Tile bottomLeft = Main.tile[x, y + 1];
+        Tile bottomRight = Main.tile[x + 1, y + 1];
+
+        // Validate the complete object before changing any frame.
+        if (!IsUnitCell(topLeft, tileType) || !IsUnitCell(topRight, tileType)
+            || !IsUnitCell(bottomLeft, tileType) || !IsUnitCell(bottomRight, tileType))
             return false;
 
         GetFrame(entity.Tier, entity.UsedSlots, entity.Capacity, entity.Inactive,
             out short frameX, out short frameY);
 
-        Set(entity.Position.X, entity.Position.Y, frameX, frameY);
-        Set(entity.Position.X + 1, entity.Position.Y, (short)(frameX + 18), frameY);
-        Set(entity.Position.X, entity.Position.Y + 1, frameX, (short)(frameY + 18));
-        Set(entity.Position.X + 1, entity.Position.Y + 1, (short)(frameX + 18), (short)(frameY + 18));
+        topLeft.TileFrameX = frameX;
+        topLeft.TileFrameY = frameY;
+        topRight.TileFrameX = (short)(frameX + 18);
+        topRight.TileFrameY = frameY;
+        bottomLeft.TileFrameX = frameX;
+        bottomLeft.TileFrameY = (short)(frameY + 18);
+        bottomRight.TileFrameX = (short)(frameX + 18);
+        bottomRight.TileFrameY = (short)(frameY + 18);
         return true;
     }
 
-    private static void Set(int x, int y, short frameX, short frameY)
-    {
-        Tile tile = Main.tile[x, y];
-        if (!tile.HasTile || tile.TileType != Terraria.ModLoader.ModContent.TileType<StorageUnitTile>())
-            return;
+    private static bool IsUnitCell(Tile tile, int tileType)
+        => tile != null && tile.HasTile && tile.TileType == tileType;
 
-        tile.TileFrameX = frameX;
-        tile.TileFrameY = frameY;
-    }
 }
