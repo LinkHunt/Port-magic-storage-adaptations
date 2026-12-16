@@ -199,7 +199,7 @@ public sealed class StorageUnitEntity : ModTileEntity
 
     internal bool CommitInventorySnapshot(long expectedRevision, List<Item> snapshot)
     {
-        if (inventoryRevision != expectedRevision)
+        if (snapshot == null || inventoryRevision != expectedRevision)
             return false;
 
         items = snapshot;
@@ -212,6 +212,8 @@ public sealed class StorageUnitEntity : ModTileEntity
         {
             // Inventory state is authoritative; framing can be repaired on Update.
         }
+
+        return true;
     }
 
     /// <summary>
