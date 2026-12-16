@@ -16,6 +16,7 @@ Last updated: 2026-12-16
 - [x] Storage Heart TileEntity coordinator.
 - [x] Four-neighbour network scan across Heart, Unit, Connector, Storage Access, and Crafting Unit tiles.
 - [x] Network validation requires exactly one Heart.
+- [x] Storage placement rejects a component that would connect two Hearts, matching original `StorageComponent.CanPlace`.
 - [x] Network discovery records Access/Crafting node positions while resolving active Storage Units in stable world-coordinate order.
 - [x] Non-empty Storage Units cannot be broken through any clicked cell of the 2x2 tile (top-left entity coordinate normalization).
 
@@ -67,7 +68,7 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 ## Phase 1 - Network discovery integration (2026-12-16)
 
 - Expanded network tile classification to include Storage Access and Crafting Unit. These tiles now remain traversable network nodes instead of accidentally splitting a connected network.
-- Kept the ingredient-only Storage Component tile outside network classification.
+- Added the generic Storage Component tile as a traversable, non-entity network node after confirming original adjacency includes all StorageComponent-derived tiles.
 - Added Access and Crafting Unit top-left positions to the resolved result for later interaction/UI integration; their TileEntity interaction behavior is not implemented by this change.
 - Active Storage Units are resolved in stable Y-then-X world-coordinate order so deposit distribution does not depend on incidental dictionary enumeration.
 - Connector remains a passive 1x1 bridge; Heart, Storage Unit, Storage Access and Crafting Unit are treated as multi-tile nodes and collapsed through `TileObjectData.TopLeft`.
@@ -132,3 +133,12 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Added Deposit All for non-favorited items in the first 50 main inventory slots; unaccepted remainder stays in the player's original slot.
 - This is deliberately a first-pass functional UI. Item icons/original UI skin, search, filtering, sorting, cursor withdrawal, inventory tab, and crafting UI remain pending.
 - No compile, in-game, mobile touch, save/load, or performance test has been run.
+
+
+## Phase 1 - Network integrity and placement parity (2026-12-16)
+
+- Compared original `StorageComponent.CanPlace` and `TEStorageComponent.AdjacentComponents` with the MSR scanner and the admin BunnyLoader reference. Original source is authoritative for the single-Heart restriction; the admin implementation does not include that restriction.
+- Added a shared placement hook to Heart, Storage Unit, Connector, Storage Access, Crafting Unit, and generic Storage Component tiles. A placement that would bridge two existing Hearts is rejected.
+- Added generic `StorageComponentTile` to network traversal. It is a 2x2 component node without a TileEntity or storage capacity, but it must not split an otherwise connected network.
+- Preserved connector-specific 1x1 adjacency offsets and original 2x2 owner normalization in the placement guard.
+- Static source changes only. Compile and in-game bridge/placement tests remain pending.
