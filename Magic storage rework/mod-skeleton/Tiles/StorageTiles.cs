@@ -47,8 +47,7 @@ public sealed class StorageHeartTile : ModTile
 
     public override void KillMultiTile(int i, int j, int frameX, int frameY)
     {
-        if (Main.netMode != NetmodeID.MultiplayerClient
-            && TileEntity.TryGet(i, j, out StorageHeartEntity heart))
+        if (TileEntity.TryGet(i, j, out StorageHeartEntity heart))
         {
             var source = new EntitySource_TileBreak(i, j);
             // Match the admin reference: installed stations and gravestones are returned

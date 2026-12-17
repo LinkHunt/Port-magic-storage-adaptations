@@ -122,8 +122,8 @@ public sealed class StorageExtractorItem : ModItem
 
 /// <summary>
 /// Implements the admin UnitTools Deactivator/Extract/Pour interactions for
-/// the single-player BunnyLoader target. Network packet handling is outside this
-/// target's supported feature set. </summary>
+/// the single-player BunnyLoader target.
+/// </summary>
 public static class StorageUnitTools
 {
     public static bool TryUse(Item held, StorageUnitEntity unit, int tileX, int tileY)
