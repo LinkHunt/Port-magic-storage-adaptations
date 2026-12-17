@@ -100,7 +100,7 @@ public sealed class StorageDeactivatorItem : ModItem
 /// <summary>Hold this item and tap a Storage Unit to move its contents into a Core.</summary>
 public sealed class StorageExtractorItem : ModItem
 {
-    public override string Texture => "Assets/original/Items/StorageCore"; // Temporary visual fallback: no extractor sprite exists in the imported asset set.
+    public override string Texture => "Assets/original/Items/StorageExtractor";
 
     public override void SetDefaults()
     {
