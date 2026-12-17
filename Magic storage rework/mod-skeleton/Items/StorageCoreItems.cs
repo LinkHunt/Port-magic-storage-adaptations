@@ -146,6 +146,7 @@ public static class StorageUnitTools
 
         long revision = unit.InventoryRevision;
         var data = new List<TagCompound>(unit.Items.Count);
+        var backup = new List<Item>(unit.Items.Count);
         try
         {
             foreach (Item stored in unit.Items)
@@ -153,6 +154,11 @@ public static class StorageUnitTools
                 if (stored == null || stored.IsNull || stored.IsAir || stored.stack <= 0)
                     throw new InvalidOperationException("Storage contains an invalid item.");
 
+                Item backupItem = stored.Clone();
+                if (backupItem == null || backupItem.IsNull || backupItem.IsAir)
+                    throw new InvalidOperationException("Could not stage a rollback copy.");
+
+                backup.Add(backupItem);
                 data.Add(ItemIO.Save(stored));
             }
         }
@@ -169,21 +175,22 @@ public static class StorageUnitTools
 
         core.Fill(data);
 
-        // QuickSpawnItem delivers the fully populated Core before the live
-        // inventory is cleared. The revision guard prevents clearing a changed unit.
+        // Clear only after the complete Core payload has been staged. If delivery
+        // throws, restore the detached backup before returning to the player.
+        if (!unit.CommitInventorySnapshot(revision, new List<Item>()))
+        {
+            Main.NewText("Storage Unit changed during extraction. Nothing was extracted.");
+            return;
+        }
+
         try
         {
             Main.LocalPlayer.QuickSpawnItem(new EntitySource_TileBreak(tileX, tileY), coreItem);
         }
         catch
         {
-            Main.NewText("Could not create the Storage Core. The unit was left untouched.");
-            return;
-        }
-
-        if (!unit.CommitInventorySnapshot(revision, new List<Item>()))
-        {
-            Main.NewText("Storage Unit changed during extraction. Its inventory was not cleared.");
+            unit.CommitInventorySnapshot(unit.InventoryRevision, backup);
+            Main.NewText("Could not create the Storage Core. The original contents were restored.");
             return;
         }
 
