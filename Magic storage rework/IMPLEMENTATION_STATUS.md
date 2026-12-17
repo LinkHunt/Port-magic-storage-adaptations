@@ -337,3 +337,16 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 
 - Follow-up transfer parity: Heart withdrawal now calculates room across the player's main inventory (compatible existing stacks plus empty slots) and caps extraction to that room, matching admin `Transfer.Withdraw` instead of rejecting every partial fit. Identity/stack-hook failures abort before storage is committed. The existing staged inventory + storage revision transaction remains intact.
 - Persistence slot accounting correction: unresolved/quarantined Storage Unit records now count as occupied slots for fullness, used-slot totals, break protection, restored capacity, and future deposit allocation. This adapts admin `StoredSlot { Type = -1, Id }` semantics without discarding MSR's original ItemIO payload.
+
+
+## Admin player-transfer parity batch (2026-12-17)
+
+Ported the next non-UI transfer operations from admin `Common/Storage/Transfer.cs` into `StorageHeartEntity`:
+
+- `DepositAllFromInventory` scans the player's first 50 main inventory slots, skips favorited/empty items, and deposits what fits. Unaccepted remainder stays in its original inventory slot.
+- `QuickStackFromInventory` only considers item types already present in the connected network, matching admin `StorageGroup.Count(type)` eligibility. Actual insertion still uses MSR's stricter complete Item identity and BunnyLoader stack hooks, so incompatible prefixes/custom data are not merged.
+- `WithdrawAllToInventory` snapshots stored stacks and repeatedly uses the existing partial-fit inventory withdrawal transaction. It stops for each stack when no compatible room remains; storage contents that do not fit remain stored.
+- The transfer methods are core APIs only. The current placeholder UI was not expanded; the planned original-style custom UI remains a separate later stage.
+- Similar Stack category mode is not ported in this batch because MSR does not yet have the admin catalog's verified item-category metadata layer. No category mapping was invented.
+
+Validation: source-level checks only. No compile or in-game test was run.

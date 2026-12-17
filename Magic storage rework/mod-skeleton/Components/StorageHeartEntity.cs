@@ -260,6 +260,114 @@ public sealed class StorageHeartEntity : ModTileEntity
     }
 
     /// <summary>
+    /// Admin Transfer.DepositAll parity: deposit every non-favorited item from
+    /// the main inventory range, leaving anything that does not fit untouched.
+    /// </summary>
+    public int DepositAllFromInventory(Player player)
+    {
+        if (player.IsNull || player.inventory == null)
+            return 0;
+
+        int moved = 0;
+        int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
+        for (int slot = 0; slot < slotCount; slot++)
+        {
+            Item source = player.inventory[slot];
+            if (source.IsNull || source.IsAir || source.stack <= 0 || source.favorited)
+                continue;
+
+            moved += Deposit(source);
+        }
+
+        return moved;
+    }
+
+    /// <summary>
+    /// Admin Transfer.QuickStack parity: only deposit inventory items whose
+    /// item type already exists in the connected storage network. Exact stack
+    /// compatibility and prefix handling are still enforced by Deposit.
+    /// </summary>
+    public int QuickStackFromInventory(Player player)
+    {
+        if (player.IsNull || player.inventory == null)
+            return 0;
+
+        HashSet<int> storedTypes = new(GetStoredItems()
+            .Where(item => !item.IsNull && !item.IsAir)
+            .Select(item => item.type));
+
+        int moved = 0;
+        int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
+        for (int slot = 0; slot < slotCount; slot++)
+        {
+            Item source = player.inventory[slot];
+            if (source.IsNull || source.IsAir || source.stack <= 0 || source.favorited
+                || !storedTypes.Contains(source.type))
+                continue;
+
+            int accepted = Deposit(source);
+            moved += accepted;
+            if (accepted > 0)
+                storedTypes.Add(source.type);
+        }
+
+        return moved;
+    }
+
+    /// <summary>
+    /// Admin Transfer.WithdrawAll parity. Each stored stack is delivered using
+    /// the same inventory-first, partial-fit transaction as an ordinary take.
+    /// Remaining contents stay in storage when the player's inventory fills.
+    /// </summary>
+    public int WithdrawAllToInventory(Player player)
+    {
+        if (player.IsNull || player.inventory == null)
+            return 0;
+
+        List<Item> snapshot = new();
+        try
+        {
+            foreach (Item stored in GetStoredItems())
+            {
+                if (stored.IsNull || stored.IsAir || stored.stack <= 0)
+                    continue;
+
+                Item clone = stored.Clone();
+                if (clone.IsNull || clone.IsAir)
+                    return 0;
+
+                snapshot.Add(clone);
+            }
+        }
+        catch
+        {
+            return 0;
+        }
+
+        int moved = 0;
+        int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
+        if (slotCount <= 0)
+            return 0;
+
+        foreach (Item sample in snapshot)
+        {
+            while (!sample.IsNull && !sample.IsAir && sample.stack > 0)
+            {
+                int amount = Math.Min(
+                    Math.Min(sample.stack, Math.Max(1, sample.maxStack)),
+                    GetInventoryRoom(sample, player, slotCount));
+                if (amount <= 0 || !TryWithdrawToInventory(player, sample, amount))
+                    break;
+
+                sample.stack -= amount;
+                moved += amount;
+            }
+        }
+
+        return moved;
+    }
+
+    /// <summary>
     /// Extracts up to one Item stack from the active network and returns it to the
     /// caller. The caller becomes responsible for delivering the returned Item.
     /// </summary>
