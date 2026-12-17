@@ -76,6 +76,27 @@ public sealed class StorageCoreBlueChlorophyte : StorageCoreBase { public overri
 public sealed class StorageCoreLuminite : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreLuminite"; public override int Tier => StorageTier.Luminite; }
 public sealed class StorageCoreTerra : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreTerra"; public override int Tier => StorageTier.Terra; }
 
+/// <summary>Hold this item and tap a Storage Unit to switch it off or back on.</summary>
+public sealed class StorageDeactivatorItem : ModItem
+{
+    public override string Texture => "Assets/original/Items/StorageDeactivator";
+
+    public override void SetDefaults()
+    {
+        Item.width = 48;
+        Item.height = 48;
+        Item.maxStack = 1;
+        Item.rare = ItemRarityID.Blue;
+        Item.value = Item.sellPrice(silver: 40);
+    }
+
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient(ItemID.ActuationRod)
+        .AddIngredient<StorageComponentItem>()
+        .AddTile(TileID.Anvils)
+        .Register();
+}
+
 /// <summary>Hold this item and tap a Storage Unit to move its contents into a Core.</summary>
 public sealed class StorageExtractorItem : ModItem
 {
@@ -100,10 +121,9 @@ public sealed class StorageExtractorItem : ModItem
 }
 
 /// <summary>
-/// Single-player implementation of the admin UnitTools Extract/Pour flow.
-/// Multiplayer packet handling is intentionally not faked: mutations are refused
-/// on remote clients until the corresponding server-authoritative net handlers exist.
-/// </summary>
+/// Implements the admin UnitTools Deactivator/Extract/Pour interactions for
+/// the single-player BunnyLoader target. Network packet handling is outside this
+/// target's supported feature set. </summary>
 public static class StorageUnitTools
 {
     public static bool TryUse(Item held, StorageUnitEntity unit, int tileX, int tileY)
@@ -111,21 +131,27 @@ public static class StorageUnitTools
         if (held == null || held.IsNull || held.IsAir || unit == null)
             return false;
 
-        if (held.ModItem is not StorageExtractorItem && held.ModItem is not StorageCoreBase)
-            return false;
-
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-        {
-            Main.NewText("Storage Core tools currently require single-player; multiplayer sync is not implemented yet.");
-            return true;
-        }
-
-        if (held.ModItem is StorageExtractorItem)
+        if (held.ModItem is StorageDeactivatorItem)
+            Toggle(unit);
+        else if (held.ModItem is StorageExtractorItem)
             Extract(held, unit, tileX, tileY);
         else if (held.ModItem is StorageCoreBase core)
             Pour(held, core, unit);
+        else
+            return false;
 
         return true;
+    }
+
+    private static void Toggle(StorageUnitEntity unit)
+    {
+        // Inactive's setter updates all four tile frames. StorageNetwork.Resolve
+        // is live, so the next Heart operation immediately excludes/includes it.
+        unit.Inactive = !unit.Inactive;
+        SoundEngine.PlaySound(SoundID.Mech);
+        Main.NewText(unit.Inactive
+            ? "Storage Unit switched off. Its items are left out of the network."
+            : "Storage Unit switched on.");
     }
 
     private static void Extract(Item held, StorageUnitEntity unit, int tileX, int tileY)
