@@ -660,8 +660,8 @@ public sealed class StorageHeartEntity : ModTileEntity
 
         LoadRecoveryItems(tag, "recovery_stations", quarantinedStations);
         LoadRecoveryItems(tag, "recovery_graves", quarantinedGraves);
-        LoadItems(tag, "stations", Stations, MaxInstalledStations, quarantinedStations);
-        LoadItems(tag, "graves", Graves, RequiredGravestones, quarantinedGraves);
+        LoadItems(tag, "stations", Stations, quarantinedStations);
+        LoadItems(tag, "graves", Graves, quarantinedGraves);
     }
 
     private static void LoadRecoveryItems(TagCompound tag, string key, List<TagCompound> destination)
@@ -684,7 +684,6 @@ public sealed class StorageHeartEntity : ModTileEntity
         TagCompound tag,
         string key,
         List<Item> destination,
-        int maximum,
         List<TagCompound> quarantine)
     {
         if (!tag.ContainsKey(key))
@@ -694,13 +693,6 @@ public sealed class StorageHeartEntity : ModTileEntity
         {
             foreach (TagCompound savedItem in tag.GetList<TagCompound>(key))
             {
-                // Keep excess records recoverable instead of truncating the save.
-                if (destination.Count >= maximum)
-                {
-                    quarantine.Add(savedItem);
-                    continue;
-                }
-
                 try
                 {
                     Item item = ItemIO.Load(savedItem);
