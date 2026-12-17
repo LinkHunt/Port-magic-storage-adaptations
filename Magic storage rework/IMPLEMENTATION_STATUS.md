@@ -316,3 +316,11 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Recovery is preservation, not automatic repair: quarantined records are not exposed as active items or dropped into the world. A future explicit recovery UI/tool and validation path is still required before safely restoring them.
 - If the recovery list container itself is malformed, the loader cannot safely enumerate its records; the failure is contained and documented rather than guessed.
 - Source-only static checks; no compile, serialization round-trip, corrupted-save injection, or in-game save/load test has been run.
+
+## Batch: Admin persistence and slot-capacity parity (2026-12-17)
+
+- Rechecked admin `ItemStore.LoadSave`: valid saved slots are all restored, and the internal capacity expands to at least the saved slot count. `SetCapacity` also preserves occupied slots when changing tiers.
+- MSR Storage Units now keep an internal slot limit that expands to the restored item count and is raised safely on successful tier upgrades. New deposits can use the expanded slots instead of preserving over-capacity entries while silently refusing to refill them.
+- Rechecked admin `StorageHeartEntity.LoadData`: it restores every resolvable saved station and grave ID; station/grave limits constrain new installation, not loading existing saved contents. MSR now follows that behavior and still retains unresolved ItemIO records separately.
+- Existing MSR ItemIO serialization remains in place because it preserves richer modded Item data than the admin's type/prefix/stack records. BunnyLoader ItemIO.Load returns an air item when a referenced mod item cannot be found, so unresolved raw records must remain preserved until that mod is available again.
+- Static source review only. No compile, save/load round-trip, or in-game test has been run.
