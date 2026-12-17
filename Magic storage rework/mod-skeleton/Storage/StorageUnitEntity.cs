@@ -17,6 +17,10 @@ public sealed class StorageUnitEntity : ModTileEntity
 {
     private List<Item> items = new();
 
+    // Raw ItemIO records that could not be reconstructed are retained across
+    // subsequent saves instead of being silently discarded.
+    private readonly List<TagCompound> quarantinedItems = new();
+
     private bool inactive;
     private long inventoryRevision;
 
@@ -270,10 +274,11 @@ public sealed class StorageUnitEntity : ModTileEntity
 
     public override void SaveData(TagCompound tag)
     {
-        tag["schema"] = 1;
+        tag["schema"] = 2;
         tag["tier"] = Tier;
         tag["inactive"] = Inactive;
         tag["items"] = items.Select(ItemIO.Save).ToList();
+        tag["recovery_items"] = quarantinedItems.ToList();
     }
 
     public override void LoadData(TagCompound tag)
@@ -282,30 +287,55 @@ public sealed class StorageUnitEntity : ModTileEntity
         // Older MSR saves may contain a style field; tier remains authoritative.
         inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
         items.Clear();
+        quarantinedItems.Clear();
         inventoryRevision++;
 
-        if (!tag.ContainsKey("items"))
-        {
-            RefreshTileFrame();
-            return;
-        }
-
-        foreach (TagCompound savedItem in tag.GetList<TagCompound>("items"))
+        // Carry forward previously quarantined raw records before reading the
+        // active inventory. A failed item reconstruction must survive another save.
+        if (tag.ContainsKey("recovery_items"))
         {
             try
             {
-                Item item = ItemIO.Load(savedItem);
-                if (item.IsNull || item.IsAir)
-                    continue;
-
-                // Never silently discard data because a unit is over its current
-                // capacity. Keep the item and flag the condition for later repair.
-                items.Add(item);
+                quarantinedItems.AddRange(tag.GetList<TagCompound>("recovery_items"));
             }
-            catch (Exception)
+            catch
             {
-                // A corrupt individual entry must not prevent other entries loading.
-                // A durable recovery/quarantine log is added with the persistence tests.
+                // The recovery container itself is malformed; active item loading
+                // still proceeds and the malformed container cannot be reconstructed.
+            }
+        }
+
+        if (tag.ContainsKey("items"))
+        {
+            try
+            {
+                foreach (TagCompound savedItem in tag.GetList<TagCompound>("items"))
+                {
+                    try
+                    {
+                        Item item = ItemIO.Load(savedItem);
+                        if (item.IsNull || item.IsAir || item.stack <= 0)
+                        {
+                            quarantinedItems.Add(savedItem);
+                            continue;
+                        }
+
+                        // Over-capacity inventories are retained intact. They are
+                        // not truncated to the current tier's slot limit.
+                        items.Add(item);
+                    }
+                    catch (Exception)
+                    {
+                        // Keep the original ItemIO compound for a later compatible
+                        // loader/mod version instead of silently losing the record.
+                        quarantinedItems.Add(savedItem);
+                    }
+                }
+            }
+            catch
+            {
+                // A malformed list container cannot be safely enumerated. Do not
+                // clear already restored items or invent replacement item data.
             }
         }
 
