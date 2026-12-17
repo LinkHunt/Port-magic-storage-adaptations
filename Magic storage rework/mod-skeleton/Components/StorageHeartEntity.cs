@@ -671,7 +671,8 @@ public sealed class StorageHeartEntity : ModTileEntity
 
         try
         {
-            destination.AddRange(tag.GetList<TagCompound>(key));
+            foreach (TagCompound savedItem in tag.GetList<TagCompound>(key))
+                destination.Add(savedItem);
         }
         catch
         {
