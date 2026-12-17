@@ -44,9 +44,10 @@ public sealed class StorageUnitEntity : ModTileEntity
     }
     public int Capacity => StorageTier.GetCapacity(Tier);
     private int SlotCapacity => Math.Max(Capacity, slotCapacity);
-    public int UsedSlots => items.Count;
-    public bool IsFull => items.Count >= Capacity;
-    public bool IsEmpty => items.Count == 0;
+    public int EffectiveCapacity => SlotCapacity;
+    public int UsedSlots => items.Count + quarantinedItems.Count;
+    public bool IsFull => UsedSlots >= SlotCapacity;
+    public bool IsEmpty => UsedSlots == 0;
 
     public IReadOnlyList<Item> Items => items;
 
@@ -63,64 +64,46 @@ public sealed class StorageUnitEntity : ModTileEntity
     }
 
     /// <summary>
-    /// Tops up compatible stacks first, then creates new slots up to capacity.
-    /// Returns the amount accepted without mutating the caller's Item.
-    /// Compatibility includes BunnyLoader stack hooks and full ItemIO data.
+    /// Fills compatible existing stacks only. The Heart calls this across every
+    /// connected unit before allocating any new slots, matching admin StorageGroup.Insert.
+    /// Returns the accepted amount without mutating the caller's Item.
     /// </summary>
-    public int Insert(Item source)
+    public int TopUp(Item source)
     {
-        if (source.IsNull || source.IsAir || Inactive)
+        if (source.IsNull || source.IsAir || source.stack <= 0 || Inactive)
             return 0;
 
-        // Work against detached Item clones. A custom CanStack/OnStack/Clone hook
-        // can throw; no live storage entry is changed until the full operation
-        // has completed successfully.
         try
         {
             Item sourceSnapshot = source.Clone();
             if (sourceSnapshot.IsNull || sourceSnapshot.IsAir || sourceSnapshot.stack <= 0)
                 return 0;
 
-            List<Item> stagedItems = new(items.Count);
-            foreach (Item stored in items)
-            {
-                if (stored.IsNull || stored.IsAir)
-                    return 0;
-
-                Item staged = stored.Clone();
-                if (staged.IsNull || staged.IsAir)
-                    return 0;
-
-                stagedItems.Add(staged);
-            }
-
+            List<Item> stagedItems = CloneInventory();
             int remaining = sourceSnapshot.stack;
             int accepted = 0;
-            int maxStack = Math.Max(1, sourceSnapshot.maxStack);
 
-            // Match original Magic Storage: fill compatible existing stacks first.
             foreach (Item stored in stagedItems)
             {
                 if (remaining <= 0)
                     break;
-                if (stored.stack >= stored.maxStack)
-                    continue;
-                if (!StorageItemStacking.CanCombine(stored, sourceSnapshot))
-                    continue;
-
-                int transfer = Math.Min(remaining, stored.maxStack - stored.stack);
-                if (transfer <= 0)
+                if (stored.stack >= stored.maxStack
+                    || !StorageItemStacking.CanCombine(stored, sourceSnapshot))
                     continue;
 
-                // The source snapshot is detached from the caller. infiniteSource
-                // leaves its stack unchanged while native BunnyLoader stack hooks run.
+                int planned = Math.Min(remaining, stored.maxStack - stored.stack);
+                if (planned <= 0)
+                    continue;
+
                 ItemLoader.StackItems(
                     stored,
                     sourceSnapshot,
                     out int transferred,
                     infiniteSource: true,
-                    numToTransfer: transfer);
+                    numToTransfer: planned);
 
+                if (transferred < 0 || transferred > planned)
+                    throw new InvalidOperationException("Native stack hook returned an invalid transfer count.");
                 if (transferred <= 0)
                     continue;
 
@@ -133,44 +116,99 @@ public sealed class StorageUnitEntity : ModTileEntity
                 accepted += transferred;
             }
 
-            while (remaining > 0 && stagedItems.Count < SlotCapacity)
-            {
-                int transfer = Math.Min(remaining, maxStack);
-                Item stored = sourceSnapshot.Clone();
-                if (stored.IsNull || stored.IsAir)
-                    throw new InvalidOperationException("Failed to clone source item for storage.");
-
-                stored.stack = transfer;
-                stagedItems.Add(stored);
-
-                remaining -= transfer;
-                accepted += transfer;
-            }
-
-            if (accepted <= 0)
-                return 0;
-
-            // Single reference swap: the live inventory is untouched until now.
-            items = stagedItems;
-            inventoryRevision++;
-
-            // Framing is cosmetic. A frame failure must not make the caller believe
-            // that a committed inventory transfer failed and retry the same items.
-            try
-            {
-                RefreshTileFrame();
-            }
-            catch
-            {
-                // Inventory commit remains authoritative; next entity update can reframe.
-            }
+            if (accepted > 0)
+                CommitStagedItems(stagedItems);
 
             return accepted;
         }
         catch
         {
-            // Staging failed. Since no live entry was mutated, report zero accepted.
             return 0;
+        }
+    }
+
+    /// <summary>
+    /// Allocates new slots only, after the Heart has attempted top-ups in all
+    /// connected units. Returns the accepted amount without mutating the source.
+    /// </summary>
+    public int AddNewSlots(Item source)
+    {
+        if (source.IsNull || source.IsAir || source.stack <= 0 || Inactive)
+            return 0;
+
+        try
+        {
+            List<Item> stagedItems = CloneInventory();
+            int remaining = source.stack;
+            int accepted = 0;
+            while (remaining > 0 && stagedItems.Count + quarantinedItems.Count < SlotCapacity)
+            {
+                Item stored = source.Clone();
+                if (stored.IsNull || stored.IsAir)
+                    throw new InvalidOperationException("Failed to clone source item for storage.");
+
+                int transfer = Math.Min(remaining, Math.Max(1, stored.maxStack));
+                stored.stack = transfer;
+                stagedItems.Add(stored);
+                remaining -= transfer;
+                accepted += transfer;
+            }
+
+            if (accepted > 0)
+                CommitStagedItems(stagedItems);
+
+            return accepted;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>Convenience path for a single unit: top up, then allocate new slots.</summary>
+    public int Insert(Item source)
+    {
+        if (source.IsNull || source.IsAir || source.stack <= 0)
+            return 0;
+
+        Item snapshot = source.Clone();
+        if (snapshot.IsNull || snapshot.IsAir)
+            return 0;
+
+        int accepted = TopUp(snapshot);
+        snapshot.stack -= accepted;
+        if (snapshot.stack > 0)
+            accepted += AddNewSlots(snapshot);
+
+        return accepted;
+    }
+
+    private List<Item> CloneInventory()
+    {
+        List<Item> stagedItems = new(items.Count);
+        foreach (Item stored in items)
+        {
+            if (stored.IsNull || stored.IsAir || stored.stack <= 0)
+                throw new InvalidOperationException("Storage inventory contains an invalid item.");
+            Item clone = stored.Clone();
+            if (clone.IsNull || clone.IsAir)
+                throw new InvalidOperationException("Failed to clone a stored item.");
+            stagedItems.Add(clone);
+        }
+        return stagedItems;
+    }
+
+    private void CommitStagedItems(List<Item> stagedItems)
+    {
+        items = stagedItems;
+        inventoryRevision++;
+        try
+        {
+            RefreshTileFrame();
+        }
+        catch
+        {
+            // Inventory is authoritative; tile framing is cosmetic.
         }
     }
 
@@ -348,6 +386,10 @@ public sealed class StorageUnitEntity : ModTileEntity
         }
 
         slotCapacity = Math.Max(Capacity, items.Count);
+
+        // Unresolved records still occupy real storage slots, matching the
+        // admin ItemStore representation where unloaded mod items use Type = -1.
+        slotCapacity = Math.Max(Capacity, items.Count + quarantinedItems.Count);
 
         try
         {

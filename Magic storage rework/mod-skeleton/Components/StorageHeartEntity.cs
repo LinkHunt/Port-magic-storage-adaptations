@@ -86,7 +86,7 @@ public sealed class StorageHeartEntity : ModTileEntity
     public bool TryInstallStation(Item source)
     {
         if (source.IsNull || source.IsAir || source.stack <= 0
-            || Stations.Count >= MaxInstalledStations
+            || Stations.Count + quarantinedStations.Count >= MaxInstalledStations
             || Stations.Any(item => !item.IsNull && !item.IsAir && item.type == source.type))
             return false;
 
@@ -118,7 +118,7 @@ public sealed class StorageHeartEntity : ModTileEntity
         if (source.IsNull || source.IsAir || source.stack <= 0)
             return 0;
 
-        int count = Math.Min(RequiredGravestones - Graves.Count, source.stack);
+        int count = Math.Min(RequiredGravestones - Graves.Count - quarantinedGraves.Count, source.stack);
         if (count <= 0)
             return 0;
 
@@ -227,12 +227,26 @@ public sealed class StorageHeartEntity : ModTileEntity
         // the original Magic Storage contract. Any unaccepted remainder stays there.
         int initialStack = source.stack;
         int remaining = initialStack;
-        foreach (StorageUnitEntity unit in GetStorageUnits())
+        IReadOnlyList<StorageUnitEntity> units = GetStorageUnits();
+
+        // Admin StorageGroup.Insert performs two network-wide passes:
+        // first top up every compatible stack, then allocate new slots.
+        foreach (StorageUnitEntity unit in units)
         {
             if (remaining <= 0)
                 break;
 
-            int accepted = unit.Insert(source);
+            int accepted = unit.TopUp(source);
+            remaining -= accepted;
+            source.stack = remaining;
+        }
+
+        foreach (StorageUnitEntity unit in units)
+        {
+            if (remaining <= 0)
+                break;
+
+            int accepted = unit.AddNewSlots(source);
             remaining -= accepted;
             source.stack = remaining;
         }
@@ -268,12 +282,23 @@ public sealed class StorageHeartEntity : ModTileEntity
     /// </summary>
     public bool TryWithdrawToInventory(Player player, Item lookFor, int amount, bool keepOneIfFavorite = false)
     {
-        if (player.IsNull || !TryCreateWithdrawPlan(lookFor, amount, keepOneIfFavorite, out WithdrawPlan plan))
+        if (player.IsNull || lookFor.IsNull || lookFor.IsAir || amount <= 0)
             return false;
 
         var inventory = player.inventory;
         int slotCount = Math.Min(MainInventorySlotCount, inventory.Length);
         if (slotCount <= 0)
+            return false;
+
+        // Admin Transfer.Withdraw caps extraction to the actual room in the
+        // player's inventory. Do not reject a partial fit merely because the
+        // requested stack is larger than the remaining inventory space.
+        int inventoryRoom = GetInventoryRoom(lookFor, player, slotCount);
+        if (inventoryRoom <= 0)
+            return false;
+
+        amount = Math.Min(amount, inventoryRoom);
+        if (!TryCreateWithdrawPlan(lookFor, amount, keepOneIfFavorite, out WithdrawPlan plan))
             return false;
 
         Item[] stagedInventory = new Item[slotCount];
@@ -377,6 +402,35 @@ public sealed class StorageHeartEntity : ModTileEntity
         }
 
         return true;
+    }
+
+    private static int GetInventoryRoom(Item lookFor, Player player, int slotCount)
+    {
+        int room = 0;
+        var inventory = player.inventory;
+        try
+        {
+            for (int i = 0; i < slotCount; i++)
+            {
+                Item current = inventory[i];
+                if (current.IsNull || current.IsAir)
+                {
+                    room += Math.Max(1, lookFor.maxStack);
+                    continue;
+                }
+
+                if (current.stack < current.maxStack
+                    && StorageItemStacking.SameIdentity(current, lookFor))
+                    room += Math.Max(0, current.maxStack - current.stack);
+            }
+        }
+        catch
+        {
+            // If item identity or stack hooks fail, fail closed before storage changes.
+            return 0;
+        }
+
+        return room;
     }
 
     private bool TryCreateWithdrawPlan(Item lookFor, int amount, bool keepOneIfFavorite, out WithdrawPlan plan)

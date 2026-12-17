@@ -324,3 +324,16 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Rechecked admin `StorageHeartEntity.LoadData`: it restores every resolvable saved station and grave ID; station/grave limits constrain new installation, not loading existing saved contents. MSR now follows that behavior and still retains unresolved ItemIO records separately.
 - Existing MSR ItemIO serialization remains in place because it preserves richer modded Item data than the admin's type/prefix/stack records. BunnyLoader ItemIO.Load returns an air item when a referenced mod item cannot be found, so unresolved raw records must remain preserved until that mod is available again.
 - Static source review only. No compile, save/load round-trip, or in-game test has been run.
+
+## Batch: Admin StorageGroup insertion and network capacity parity (2026-12-17)
+
+- Ported the admin `StorageGroup.Insert` two-pass ordering into MSR: every active connected Storage Unit receives compatible-stack top-ups first; only after that pass completes does the Heart allocate new slots across the network. This prevents an early unit from consuming empty slots while later units still contain matching partial stacks.
+- Split Storage Unit insertion into `TopUp` and `AddNewSlots`, retaining MSR's detached Item snapshots, BunnyLoader `ItemLoader.StackItems` hooks, custom Item data, revision increments, and guarded cosmetic framing. The compatibility `Insert` wrapper keeps its non-mutating source contract.
+- Added effective slot capacity as the maximum of the tier capacity and restored internal slot capacity. Network totals/fullness now account for expanded saved capacity, and Storage Unit status text reports the effective value.
+- Heart station installation now reserves its 24 slots for unresolved quarantined station records, matching admin `StationSlotsFree` / `LostStations` behavior. Gravestone installation similarly reserves the seven positions for preserved unresolved records to avoid silently exceeding the intended set.
+- Rechecked admin network behavior: MSR retains the same four-neighbour flood fill, owner collapse, exactly-one-Heart validation, inactive-unit exclusion, and 6000-cell cap. MSR intentionally fails closed when a placed Storage Unit entity/tile is missing instead of silently omitting it as admin does.
+- UI remains untouched in this batch; the current placeholder UI is not being treated as the target design. The later UI will be built around original Magic Storage behavior and MSR's item/tile IDs.
+- Static source checks only. No compile, game runtime, save migration, or inventory stress test has been run.
+
+- Follow-up transfer parity: Heart withdrawal now calculates room across the player's main inventory (compatible existing stacks plus empty slots) and caps extraction to that room, matching admin `Transfer.Withdraw` instead of rejecting every partial fit. Identity/stack-hook failures abort before storage is committed. The existing staged inventory + storage revision transaction remains intact.
+- Persistence slot accounting correction: unresolved/quarantined Storage Unit records now count as occupied slots for fullness, used-slot totals, break protection, restored capacity, and future deposit allocation. This adapts admin `StoredSlot { Type = -1, Id }` semantics without discarding MSR's original ItemIO payload.

@@ -129,7 +129,7 @@ public static class StorageNetwork
             {
                 result.Units.Add(unit);
                 result.UsedSlots += unit.UsedSlots;
-                result.Capacity += unit.Capacity;
+                result.Capacity += unit.EffectiveCapacity;
             }
         }
 

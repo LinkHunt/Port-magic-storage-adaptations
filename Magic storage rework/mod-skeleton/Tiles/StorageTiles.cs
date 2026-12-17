@@ -99,7 +99,7 @@ public sealed class StorageUnitTile : ModTile
         if (!StorageUpgradeRegistry.TryGet(held.type, out StorageUpgradeDefinition upgrade))
         {
             string state = unit.Inactive ? " It is switched off." : " Hold a matching upgrade and tap to apply it.";
-            Main.NewText($"Storage Unit ({StorageTier.GetName(unit.Tier)}): {unit.UsedSlots}/{unit.Capacity} slots used.{state}");
+            Main.NewText($"Storage Unit ({StorageTier.GetName(unit.Tier)}): {unit.UsedSlots}/{unit.EffectiveCapacity} slots used.{state}");
             return true;
         }
 
@@ -124,7 +124,7 @@ public sealed class StorageUnitTile : ModTile
         }
 
         SoundEngine.PlaySound(SoundID.Item37);
-        Main.NewText($"Storage Unit upgraded to {StorageTier.GetName(unit.Tier)}: {unit.Capacity} slots. Items kept.");
+        Main.NewText($"Storage Unit upgraded to {StorageTier.GetName(unit.Tier)}: {unit.EffectiveCapacity} slots. Items kept.");
         return true;
     }
 
