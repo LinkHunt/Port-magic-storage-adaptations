@@ -296,7 +296,8 @@ public sealed class StorageUnitEntity : ModTileEntity
         {
             try
             {
-                quarantinedItems.AddRange(tag.GetList<TagCompound>("recovery_items"));
+                foreach (TagCompound savedItem in tag.GetList<TagCompound>("recovery_items"))
+                    quarantinedItems.Add(savedItem);
             }
             catch
             {
