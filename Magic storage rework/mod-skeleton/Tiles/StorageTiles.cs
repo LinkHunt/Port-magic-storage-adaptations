@@ -1,4 +1,5 @@
 using System.Linq;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.Audio;
@@ -34,14 +35,22 @@ public sealed class StorageHeartTile : ModTile
         AddMapEntry(new Color(190, 65, 80));
     }
 
+    public override bool CanKillTile(int i, int j, ref bool blockDamaged)
+    {
+        Point16 topLeft = TileObjectData.TopLeft(i, j);
+        if (TileEntity.TryGet(topLeft.X, topLeft.Y, out StorageHeartEntity heart)
+            && heart.HasQuarantinedRecords)
+            return false;
+
+        return true;
+    }
+
     public override void KillMultiTile(int i, int j, int frameX, int frameY)
     {
         if (Main.netMode != NetmodeID.MultiplayerClient
             && TileEntity.TryGet(i, j, out StorageHeartEntity heart))
         {
             var source = new EntitySource_TileBreak(i, j);
-            var area = new Microsoft.Xna.Framework.Rectangle(i * 16, j * 16, 32, 32);
-
             // Match the admin reference: installed stations and gravestones are returned
             // when their owning Heart is destroyed, rather than silently deleted.
             foreach (Item item in heart.Stations.Concat(heart.Graves))
@@ -49,7 +58,7 @@ public sealed class StorageHeartTile : ModTile
                 if (item.IsNull || item.IsAir || item.stack <= 0)
                     continue;
 
-                Item.NewItem(source, area, item.type, item.stack, item.prefix, NewItemOwnership.None);
+                Item.RequestNewItem(source, new Vector2(i * 16 + 16, j * 16 + 16), item, NewItemOwnership.None);
             }
         }
 

@@ -284,7 +284,7 @@ public sealed class StorageUnitEntity : ModTileEntity
         int previousTier = Tier;
         int previousSlotCapacity = slotCapacity;
         Tier = targetTier;
-        slotCapacity = Math.Max(StorageTier.GetCapacity(Tier), items.Count);
+        slotCapacity = Math.Max(StorageTier.GetCapacity(Tier), UsedSlots);
 
         bool applied = false;
         try

@@ -1,6 +1,29 @@
 # Implementation Status
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
+
+## Batch: Upgrade capacity preserves quarantined slots (2026-12-17)
+
+- Re-audited admin `ItemStore.SetCapacity`: a tier change sets capacity to `Math.Max(newTierCapacity, Slots.Count)`. Admin's slot count includes unresolved item records, not just loadable items.
+- Found an MSR parity bug in `StorageUnitEntity.TryUpgradeTo`: the successful upgrade path recalculated expanded capacity from `items.Count` only, ignoring `quarantinedItems`. A unit with unresolved ItemIO records could therefore shrink its effective capacity below its occupied slot count after upgrading.
+- Corrected the calculation to use `UsedSlots` (active plus quarantined records), matching the admin's occupied-slot preservation while retaining MSR's raw ItemIO recovery records.
+- Also audited the admin catalog references: `Catalog.cs` defines the metadata contract and category set, but the referenced `ItemMetaCache` implementation is absent from the selected repository sources. The admin `StorageBlocked` list only covers portable access/remote/core items that are outside the current MSR scope. No guessed category classifier or out-of-scope item IDs were added.
+- Static source checks only. No compile, upgrade runtime, or save/load round-trip test has been run.
+
+## Batch: Preserve complete installed-item data when the Heart breaks (2026-12-17)
+
+- Audited the Heart destruction path against MSR's ItemIO-backed station/grave storage. The previous drop call rebuilt each world item from only `type`, `stack`, and `prefix`, discarding ModItem and GlobalItem data even though the Heart had preserved it in its save data.
+- Verified BunnyLoader's documented `Item.RequestNewItem(IEntitySource, Vector2, Item, NewItemOwnership)` overload: it accepts an Item instance and preserves modded data. Heart destruction now passes the stored Item directly through that overload at the Heart's center.
+- The drop remains server/single-player only, matching the existing `Main.netMode != MultiplayerClient` guard. The existing admin reference stores station/grave type IDs only; this MSR correction preserves its richer ItemIO contract instead of downgrading it during destruction.
+- Static source checks only. No compile, multiplayer sync, item-drop, or modded-data round-trip test has been run.
+
+## Batch: Prevent Heart destruction from discarding quarantined records (2026-12-17)
+
+- Audited the Heart break path after adding ItemIO quarantine. Active stations and gravestones are dropped as world Items, but unresolved raw records cannot be reconstructed into an Item until their original mod/content is available.
+- Found that breaking the Heart would otherwise destroy its TileEntity and discard `recovery_stations` / `recovery_graves` records. Storage Unit already prevents breaking while any active or quarantined slots remain; Heart now follows the same fail-closed preservation rule for unresolved station/grave records.
+- Added `HasQuarantinedRecords` to the Heart and a `CanKillTile` guard that resolves the 2x2 object's top-left TileEntity. Once the missing content is available and records load as active Items, the normal Item-preserving drop path can run.
+- This is a deliberate safety extension over admin's lossy unresolved-ID behavior. No recovery token or UI was added; the UI remains deferred.
+- Static source checks only. No tile-break, missing-mod reload, or save/load runtime test has been run.
 
 ## Branch
 - Working branch: `feature/msr-storage-foundation`

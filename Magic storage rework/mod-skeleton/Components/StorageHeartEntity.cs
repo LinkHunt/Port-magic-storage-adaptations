@@ -27,6 +27,9 @@ public sealed class StorageHeartEntity : ModTileEntity
     public List<Item> Stations { get; } = new();
     public List<Item> Graves { get; } = new();
 
+    /// <summary>True while unresolved station or gravestone records still need their original mod content to load.</summary>
+    public bool HasQuarantinedRecords => quarantinedStations.Count > 0 || quarantinedGraves.Count > 0;
+
     // Preserve raw records that exceed current limits or fail ItemIO loading.
     private readonly List<TagCompound> quarantinedStations = new();
     private readonly List<TagCompound> quarantinedGraves = new();
