@@ -340,6 +340,14 @@ public sealed class StorageUnitEntity : ModTileEntity
             }
         }
 
-        RefreshTileFrame();
+        try
+        {
+            RefreshTileFrame();
+        }
+        catch
+        {
+            // Loading persistent item data must not fail because a cosmetic
+            // tile-frame repair cannot run at this lifecycle point.
+        }
     }
 }
