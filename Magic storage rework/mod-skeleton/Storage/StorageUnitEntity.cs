@@ -16,6 +16,8 @@ namespace magicstoragerework.Storage;
 public sealed class StorageUnitEntity : ModTileEntity
 {
     private List<Item> items = new();
+    // Mirrors admin ItemStore.SetCapacity: loading more saved slots expands the live slot limit.
+    private int slotCapacity;
 
     // Raw ItemIO records that could not be reconstructed are retained across
     // subsequent saves instead of being silently discarded.
@@ -41,6 +43,7 @@ public sealed class StorageUnitEntity : ModTileEntity
         }
     }
     public int Capacity => StorageTier.GetCapacity(Tier);
+    private int SlotCapacity => Math.Max(Capacity, slotCapacity);
     public int UsedSlots => items.Count;
     public bool IsFull => items.Count >= Capacity;
     public bool IsEmpty => items.Count == 0;
@@ -130,7 +133,7 @@ public sealed class StorageUnitEntity : ModTileEntity
                 accepted += transferred;
             }
 
-            while (remaining > 0 && stagedItems.Count < Capacity)
+            while (remaining > 0 && stagedItems.Count < SlotCapacity)
             {
                 int transfer = Math.Min(remaining, maxStack);
                 Item stored = sourceSnapshot.Clone();
@@ -241,7 +244,9 @@ public sealed class StorageUnitEntity : ModTileEntity
             return false;
 
         int previousTier = Tier;
+        int previousSlotCapacity = slotCapacity;
         Tier = targetTier;
+        slotCapacity = Math.Max(StorageTier.GetCapacity(Tier), items.Count);
 
         bool applied = false;
         try
@@ -258,6 +263,7 @@ public sealed class StorageUnitEntity : ModTileEntity
             return true;
 
         Tier = previousTier;
+        slotCapacity = previousSlotCapacity;
         try
         {
             StorageUnitFraming.Apply(this);
@@ -287,6 +293,7 @@ public sealed class StorageUnitEntity : ModTileEntity
         // Older MSR saves may contain a style field; tier remains authoritative.
         inactive = tag.ContainsKey("inactive") && tag.GetBool("inactive");
         items.Clear();
+        slotCapacity = Capacity;
         quarantinedItems.Clear();
         inventoryRevision++;
 
@@ -339,6 +346,8 @@ public sealed class StorageUnitEntity : ModTileEntity
                 // clear already restored items or invent replacement item data.
             }
         }
+
+        slotCapacity = Math.Max(Capacity, items.Count);
 
         try
         {
