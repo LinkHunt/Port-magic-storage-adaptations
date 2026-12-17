@@ -238,12 +238,6 @@ public static class StorageUnitTools
             return;
         }
 
-        if (core.Tier != unit.Tier)
-        {
-            Main.NewText($"This Core requires a {StorageTier.GetName(core.Tier)} Storage Unit.");
-            return;
-        }
-
         if (core.Slots > unit.Capacity)
         {
             Main.NewText($"This Core needs {core.Slots} slots but this unit has {unit.Capacity}. Upgrade the unit first.");

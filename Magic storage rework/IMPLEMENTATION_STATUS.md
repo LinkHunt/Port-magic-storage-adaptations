@@ -399,3 +399,12 @@ Validation: source-level checks only. No compile or in-game test was run.
 - Withdraw All and ordinary withdrawals continue to use the first 50 main inventory slots, matching the separate withdrawal behavior. Only bulk deposit/stack operations use the admin's 10-49 range.
 
 Validation: source-level checks only. No compile, in-game, or save/load test was run.
+
+
+## Batch: Storage Core Pour parity correction (2026-12-17)
+
+- Rechecked admin StorageUnitTools: Pour requires a non-empty Core, an empty destination Storage Unit, and enough destination capacity. It does not reject a destination solely because its tier differs from the Core's tier.
+- Removed MSR's extra core.Tier == unit.Tier restriction. A Core can now be poured into any empty Storage Unit whose capacity can hold its saved slot count, matching the admin interaction contract.
+- Kept MSR's stronger ItemIO restoration staging, invalid-record rejection, revision-checked inventory commit, and consume-the-Core-only-after-success behavior. These safeguards preserve data without changing admin eligibility rules.
+- Extraction still creates the Core type associated with the source unit's tier.
+- Source-level checks: tier equality guard absent; empty-unit and capacity checks, staged ItemIO load, revision commit, and post-commit Core consumption remain. No compile or in-game test has been run.
