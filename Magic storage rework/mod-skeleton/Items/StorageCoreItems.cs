@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
+using magicstoragerework.Storage;
+
+namespace magicstoragerework.Items;
+
+/// <summary>
+/// A portable snapshot of one Storage Unit. The tier and complete ItemIO records
+/// travel together, so modded item data is not reduced to type/stack pairs.
+/// </summary>
+public abstract class StorageCoreBase : ModItem
+{
+    public abstract int Tier { get; }
+    public List<TagCompound> Data { get; private set; } = new();
+    public int Slots => Data?.Count ?? 0;
+
+    public override void SetDefaults()
+    {
+        Item.width = 16;
+        Item.height = 16;
+        Item.maxStack = 1;
+        Item.rare = Tier >= StorageTier.Terra ? ItemRarityID.Red
+            : Tier >= StorageTier.Hallowed ? ItemRarityID.Lime
+            : Tier >= StorageTier.DemoniteCrimtane ? ItemRarityID.LightRed
+            : ItemRarityID.Blue;
+        Item.value = 0;
+    }
+
+    public void Fill(List<TagCompound> data)
+        => Data = data == null ? new List<TagCompound>() : new List<TagCompound>(data);
+
+    public override void SaveData(TagCompound tag)
+        => tag["items"] = Data ?? new List<TagCompound>();
+
+    public override void LoadData(TagCompound tag)
+    {
+        Data = new List<TagCompound>();
+        if (!tag.ContainsKey("items"))
+            return;
+
+        try
+        {
+            foreach (TagCompound entry in tag.GetList<TagCompound>("items"))
+                Data.Add(entry);
+        }
+        catch
+        {
+            // A malformed core remains empty rather than inventing item records.
+        }
+    }
+
+    public static int TypeForTier(int tier) => tier switch
+    {
+        StorageTier.Basic => ModContent.ItemType<StorageCore>(),
+        StorageTier.DemoniteCrimtane => ModContent.ItemType<StorageCoreDemonite>(),
+        StorageTier.Hellstone => ModContent.ItemType<StorageCoreHellstone>(),
+        StorageTier.Hallowed => ModContent.ItemType<StorageCoreHallowed>(),
+        StorageTier.BlueChlorophyte => ModContent.ItemType<StorageCoreBlueChlorophyte>(),
+        StorageTier.Luminite => ModContent.ItemType<StorageCoreLuminite>(),
+        StorageTier.Terra => ModContent.ItemType<StorageCoreTerra>(),
+        _ => ModContent.ItemType<StorageCore>()
+    };
+}
+
+public sealed class StorageCore : StorageCoreBase { public override int Tier => StorageTier.Basic; }
+public sealed class StorageCoreDemonite : StorageCoreBase { public override int Tier => StorageTier.DemoniteCrimtane; }
+public sealed class StorageCoreHellstone : StorageCoreBase { public override int Tier => StorageTier.Hellstone; }
+public sealed class StorageCoreHallowed : StorageCoreBase { public override int Tier => StorageTier.Hallowed; }
+public sealed class StorageCoreBlueChlorophyte : StorageCoreBase { public override int Tier => StorageTier.BlueChlorophyte; }
+public sealed class StorageCoreLuminite : StorageCoreBase { public override int Tier => StorageTier.Luminite; }
+public sealed class StorageCoreTerra : StorageCoreBase { public override int Tier => StorageTier.Terra; }
+
+/// <summary>Hold this item and tap a Storage Unit to move its contents into a Core.</summary>
+public sealed class StorageExtractorItem : ModItem
+{
+    public override string Texture => "Assets/original/Items/StorageExtractor";
+
+    public override void SetDefaults()
+    {
+        Item.width = 34;
+        Item.height = 34;
+        Item.maxStack = 1;
+        Item.rare = ItemRarityID.Blue;
+        Item.value = Item.sellPrice(silver: 40);
+    }
+
+    public override void AddRecipes() => CreateRecipe()
+        .AddIngredient(ItemID.Wrench)
+        .AddIngredient<StorageComponentItem>()
+        .AddIngredient(ItemID.Wire, 10)
+        .AddRecipeGroup("IronBar", 5)
+        .AddTile(TileID.Anvils)
+        .Register();
+}
+
+/// <summary>
+/// Single-player implementation of the admin UnitTools Extract/Pour flow.
+/// Multiplayer packet handling is intentionally not faked: mutations are refused
+/// on remote clients until the corresponding server-authoritative net handlers exist.
+/// </summary>
+public static class StorageUnitTools
+{
+    public static bool TryUse(Item held, StorageUnitEntity unit, int tileX, int tileY)
+    {
+        if (held == null || held.IsNull || held.IsAir || unit == null)
+            return false;
+
+        if (held.ModItem is not StorageExtractorItem && held.ModItem is not StorageCoreBase)
+            return false;
+
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+        {
+            Main.NewText("Storage Core tools currently require single-player; multiplayer sync is not implemented yet.");
+            return true;
+        }
+
+        if (held.ModItem is StorageExtractorItem)
+            Extract(held, unit, tileX, tileY);
+        else if (held.ModItem is StorageCoreBase core)
+            Pour(held, core, unit);
+
+        return true;
+    }
+
+    private static void Extract(Item held, StorageUnitEntity unit, int tileX, int tileY)
+    {
+        if (unit.IsEmpty)
+        {
+            Main.NewText("This Storage Unit is empty.");
+            return;
+        }
+
+        // Never extract only the visible subset: unresolved ItemIO records must
+        // remain in the original unit until a compatible loader can restore them.
+        if (unit.UsedSlots != unit.Items.Count)
+        {
+            Main.NewText("Extraction blocked: this unit contains unresolved recovery records.");
+            return;
+        }
+
+        long revision = unit.InventoryRevision;
+        var data = new List<TagCompound>(unit.Items.Count);
+        try
+        {
+            foreach (Item stored in unit.Items)
+            {
+                if (stored == null || stored.IsNull || stored.IsAir || stored.stack <= 0)
+                    throw new InvalidOperationException("Storage contains an invalid item.");
+
+                data.Add(ItemIO.Save(stored));
+            }
+        }
+        catch
+        {
+            Main.NewText("Could not serialize this Storage Unit. Nothing was changed.");
+            return;
+        }
+
+        Item coreItem = new();
+        coreItem.SetDefaults(StorageCoreBase.TypeForTier(unit.Tier), default);
+        if (coreItem.ModItem is not StorageCoreBase core)
+            return;
+
+        core.Fill(data);
+
+        // QuickSpawnItem delivers the fully populated Core before the live
+        // inventory is cleared. The revision guard prevents clearing a changed unit.
+        try
+        {
+            Main.LocalPlayer.QuickSpawnItem(new EntitySource_TileBreak(tileX, tileY), coreItem);
+        }
+        catch
+        {
+            Main.NewText("Could not create the Storage Core. The unit was left untouched.");
+            return;
+        }
+
+        if (!unit.CommitInventorySnapshot(revision, new List<Item>()))
+        {
+            Main.NewText("Storage Unit changed during extraction. Its inventory was not cleared.");
+            return;
+        }
+
+        SoundEngine.PlaySound(SoundID.Item37);
+        Main.NewText($"Moved {data.Count} slots into {coreItem.Name}. Tap an empty unit with it to pour the contents back.");
+    }
+
+    private static void Pour(Item held, StorageCoreBase core, StorageUnitEntity unit)
+    {
+        if (core.Slots <= 0)
+        {
+            Main.NewText("This Storage Core is empty.");
+            return;
+        }
+
+        if (!unit.IsEmpty)
+        {
+            Main.NewText("Pour a Storage Core into an empty Storage Unit.");
+            return;
+        }
+
+        if (core.Tier != unit.Tier)
+        {
+            Main.NewText($"This Core requires a {StorageTier.GetName(core.Tier)} Storage Unit.");
+            return;
+        }
+
+        if (core.Slots > unit.Capacity)
+        {
+            Main.NewText($"This Core needs {core.Slots} slots but this unit has {unit.Capacity}. Upgrade the unit first.");
+            return;
+        }
+
+        long revision = unit.InventoryRevision;
+        var staged = new List<Item>(core.Slots);
+        try
+        {
+            foreach (TagCompound saved in core.Data)
+            {
+                Item restored = ItemIO.Load(saved);
+                if (restored == null || restored.IsNull || restored.IsAir || restored.stack <= 0)
+                    throw new InvalidOperationException("A Core record could not be restored.");
+
+                staged.Add(restored);
+            }
+        }
+        catch
+        {
+            Main.NewText("This Core contains an item that cannot currently be restored. The Core was kept.");
+            return;
+        }
+
+        if (staged.Count != core.Slots || !unit.CommitInventorySnapshot(revision, staged))
+        {
+            Main.NewText("Could not restore this Core into the unit. The Core was kept.");
+            return;
+        }
+
+        held.stack--;
+        if (held.stack <= 0)
+            held.TurnToAir();
+
+        SoundEngine.PlaySound(SoundID.Item37);
+        Main.NewText($"Restored {staged.Count} slots from the Storage Core.");
+    }
+}

@@ -6,6 +6,7 @@ using Terraria.DataStructures;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using magicstoragerework.Storage;
+using magicstoragerework.Items;
 using magicstoragerework.Tiles;
 
 namespace magicstoragerework.Components;
@@ -225,9 +226,11 @@ public sealed class StorageHeartEntity : ModTileEntity
     /// <summary>Deposits across active connected units and returns the amount accepted.</summary>
     public int Deposit(Item source)
     {
-        if (source.IsNull || source.IsAir)
+        if (source.IsNull || source.IsAir || source.ModItem is StorageCoreBase)
             return 0;
 
+        // Storage Cores contain serialized inventories and must never become
+        // recursive contents of the network that they represent.
         // Deposit consumes the accepted quantity from the caller's Item, matching
         // the original Magic Storage contract. Any unaccepted remainder stays there.
         int initialStack = source.stack;

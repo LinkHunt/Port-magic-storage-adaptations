@@ -105,6 +105,9 @@ public sealed class StorageUnitTile : ModTile
             return true;
 
         Item held = Main.LocalPlayer.HeldItem;
+        if (StorageUnitTools.TryUse(held, unit, i, j))
+            return true;
+
         if (!StorageUpgradeRegistry.TryGet(held.type, out StorageUpgradeDefinition upgrade))
         {
             string state = unit.Inactive ? " It is switched off." : " Hold a matching upgrade and tap to apply it.";
