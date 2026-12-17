@@ -68,18 +68,18 @@ public abstract class StorageCoreBase : ModItem
     };
 }
 
-public sealed class StorageCore : StorageCoreBase { public override int Tier => StorageTier.Basic; }
-public sealed class StorageCoreDemonite : StorageCoreBase { public override int Tier => StorageTier.DemoniteCrimtane; }
-public sealed class StorageCoreHellstone : StorageCoreBase { public override int Tier => StorageTier.Hellstone; }
-public sealed class StorageCoreHallowed : StorageCoreBase { public override int Tier => StorageTier.Hallowed; }
-public sealed class StorageCoreBlueChlorophyte : StorageCoreBase { public override int Tier => StorageTier.BlueChlorophyte; }
-public sealed class StorageCoreLuminite : StorageCoreBase { public override int Tier => StorageTier.Luminite; }
-public sealed class StorageCoreTerra : StorageCoreBase { public override int Tier => StorageTier.Terra; }
+public sealed class StorageCore : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCore"; public override int Tier => StorageTier.Basic; }
+public sealed class StorageCoreDemonite : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreDemonite"; public override int Tier => StorageTier.DemoniteCrimtane; }
+public sealed class StorageCoreHellstone : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreHellstone"; public override int Tier => StorageTier.Hellstone; }
+public sealed class StorageCoreHallowed : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreHallowed"; public override int Tier => StorageTier.Hallowed; }
+public sealed class StorageCoreBlueChlorophyte : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreBlueChlorophyte"; public override int Tier => StorageTier.BlueChlorophyte; }
+public sealed class StorageCoreLuminite : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreLuminite"; public override int Tier => StorageTier.Luminite; }
+public sealed class StorageCoreTerra : StorageCoreBase { public override string Texture => "Assets/original/Items/StorageCoreTerra"; public override int Tier => StorageTier.Terra; }
 
 /// <summary>Hold this item and tap a Storage Unit to move its contents into a Core.</summary>
 public sealed class StorageExtractorItem : ModItem
 {
-    public override string Texture => "Assets/original/Items/StorageExtractor";
+    public override string Texture => "Assets/original/Items/StorageCore"; // Temporary visual fallback: no extractor sprite exists in the imported asset set.
 
     public override void SetDefaults()
     {
