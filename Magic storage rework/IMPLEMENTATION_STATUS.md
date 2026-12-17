@@ -350,3 +350,17 @@ Ported the next non-UI transfer operations from admin `Common/Storage/Transfer.c
 - Similar Stack category mode is not ported in this batch because MSR does not yet have the admin catalog's verified item-category metadata layer. No category mapping was invented.
 
 Validation: source-level checks only. No compile or in-game test was run.
+
+
+## Admin Similar Stack transfer parity (2026-12-17)
+
+Added `StorageHeartEntity.SimilarStackFromInventory(Player, Func<int, string>)`, following admin `Transfer.SimilarStack` ordering and eligibility:
+
+- Runs exact Quick Stack first.
+- Builds the represented category set from the now-updated connected storage contents.
+- Excludes empty categories and `Misc`.
+- Deposits non-favorited items from the first 50 main inventory slots when their category is represented in storage.
+- Reuses MSR's existing `Deposit` and full Item identity checks for actual stack insertion.
+- Category lookup is injected rather than guessed. The admin `ItemMetaCache` implementation is not present in the selected admin-reference source set, so a Terraria category classifier still needs to be ported/verified before wiring this into UI.
+
+Validation: source-level checks only. No compile or in-game test was run.

@@ -315,6 +315,71 @@ public sealed class StorageHeartEntity : ModTileEntity
     }
 
     /// <summary>
+    /// Admin Transfer.SimilarStack parity. First performs exact Quick Stack,
+    /// then deposits non-favorited inventory items whose category is represented
+    /// in storage. The category resolver is supplied by the caller so the
+    /// admin catalog's classification rules can be ported independently.
+    /// </summary>
+    public int SimilarStackFromInventory(Player player, Func<int, string> categoryOf)
+    {
+        if (player.IsNull || player.inventory == null || categoryOf == null)
+            return 0;
+
+        int moved = QuickStackFromInventory(player);
+        HashSet<string> storedCategories = new(StringComparer.OrdinalIgnoreCase);
+
+        try
+        {
+            foreach (Item stored in GetStoredItems())
+            {
+                if (stored.IsNull || stored.IsAir)
+                    continue;
+
+                string category = categoryOf(stored.type);
+                if (!string.IsNullOrEmpty(category)
+                    && !string.Equals(category, "Misc", StringComparison.OrdinalIgnoreCase))
+                    storedCategories.Add(category);
+            }
+        }
+        catch
+        {
+            // If category metadata is unavailable, retain completed exact
+            // quick-stack transfers and do not risk a broader classification.
+            return moved;
+        }
+
+        if (storedCategories.Count == 0)
+            return moved;
+
+        int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
+        for (int slot = 0; slot < slotCount; slot++)
+        {
+            Item source = player.inventory[slot];
+            if (source.IsNull || source.IsAir || source.stack <= 0 || source.favorited)
+                continue;
+
+            string category;
+            try
+            {
+                category = categoryOf(source.type);
+            }
+            catch
+            {
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(category)
+                || string.Equals(category, "Misc", StringComparison.OrdinalIgnoreCase)
+                || !storedCategories.Contains(category))
+                continue;
+
+            moved += Deposit(source);
+        }
+
+        return moved;
+    }
+
+    /// <summary>
     /// Admin Transfer.WithdrawAll parity. Each stored stack is delivered using
     /// the same inventory-first, partial-fit transaction as an ordinary take.
     /// Remaining contents stay in storage when the player's inventory fills.
