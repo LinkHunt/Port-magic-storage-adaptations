@@ -364,3 +364,15 @@ Added `StorageHeartEntity.SimilarStackFromInventory(Player, Func<int, string>)`,
 - Category lookup is injected rather than guessed. The admin `ItemMetaCache` implementation is not present in the selected admin-reference source set, so a Terraria category classifier still needs to be ported/verified before wiring this into UI.
 
 Validation: source-level checks only. No compile or in-game test was run.
+
+
+## Admin transfer range and stack-mode parity (2026-12-17)
+
+- Corrected Deposit All, Quick Stack, and Similar Stack to scan inventory slots 10-49, matching admin `StorageDefs.DepositFirstSlot/DepositLastSlot`. The hotbar (slots 0-9) is no longer swept into bulk transfers.
+- Added `StorageStackMode` with the admin's manual Quick/Similar toggle semantics (`FollowsGame=false`, `IsSimilar`, `ToggleSimilar`).
+- Added `StorageHeartEntity.StackInventoryFromPlayer` as the single mode-aware entry point. Quick mode uses exact type eligibility; Similar mode requires an explicit category resolver and fails closed if one is unavailable.
+- Similar Stack retains admin ordering: exact Quick Stack first, then category-matched non-favorited items, excluding `Misc`.
+- The category metadata provider itself is still not ported: the selected admin reference includes the transfer callback contract and Catalog data shape, but not the implementation of `ItemMetaCache`. The original tML item-filter system has cross-mod dependencies and cannot be substituted blindly with a guessed category map.
+- Withdraw All and ordinary withdrawals continue to use the first 50 main inventory slots, matching the separate withdrawal behavior. Only bulk deposit/stack operations use the admin's 10-49 range.
+
+Validation: source-level checks only. No compile, in-game, or save/load test was run.

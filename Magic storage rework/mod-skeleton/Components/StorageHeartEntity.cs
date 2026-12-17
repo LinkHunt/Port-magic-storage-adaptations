@@ -17,6 +17,8 @@ namespace magicstoragerework.Components;
 public sealed class StorageHeartEntity : ModTileEntity
 {
     private const int MainInventorySlotCount = 50;
+    private const int DepositFirstSlot = 10;
+    private const int DepositLastSlot = 49;
     public const int MaxInstalledStations = 24;
     public const int RequiredGravestones = 7;
 
@@ -270,7 +272,7 @@ public sealed class StorageHeartEntity : ModTileEntity
 
         int moved = 0;
         int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
-        for (int slot = 0; slot < slotCount; slot++)
+        for (int slot = DepositFirstSlot; slot <= Math.Min(DepositLastSlot, slotCount - 1); slot++)
         {
             Item source = player.inventory[slot];
             if (source.IsNull || source.IsAir || source.stack <= 0 || source.favorited)
@@ -298,7 +300,7 @@ public sealed class StorageHeartEntity : ModTileEntity
 
         int moved = 0;
         int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
-        for (int slot = 0; slot < slotCount; slot++)
+        for (int slot = DepositFirstSlot; slot <= Math.Min(DepositLastSlot, slotCount - 1); slot++)
         {
             Item source = player.inventory[slot];
             if (source.IsNull || source.IsAir || source.stack <= 0 || source.favorited
@@ -352,7 +354,7 @@ public sealed class StorageHeartEntity : ModTileEntity
             return moved;
 
         int slotCount = Math.Min(MainInventorySlotCount, player.inventory.Length);
-        for (int slot = 0; slot < slotCount; slot++)
+        for (int slot = DepositFirstSlot; slot <= Math.Min(DepositLastSlot, slotCount - 1); slot++)
         {
             Item source = player.inventory[slot];
             if (source.IsNull || source.IsAir || source.stack <= 0 || source.favorited)
@@ -377,6 +379,18 @@ public sealed class StorageHeartEntity : ModTileEntity
         }
 
         return moved;
+    }
+
+    /// <summary>
+    /// Runs the currently selected admin-style stack mode. Similar mode requires
+    /// a verified item-category resolver; without one, it fails closed.
+    /// </summary>
+    public int StackInventoryFromPlayer(Player player, Func<int, string> categoryOf = null)
+    {
+        if (StorageStackMode.IsSimilar)
+            return categoryOf == null ? 0 : SimilarStackFromInventory(player, categoryOf);
+
+        return QuickStackFromInventory(player);
     }
 
     /// <summary>
