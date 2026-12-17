@@ -304,3 +304,15 @@ No implementation in this branch is currently marked COMPILE VERIFIED or RUNTIME
 - Rechecked the Heart multi-unit commit path: it preflights all unit references, duplicate entries, snapshots, and expected revisions before any swap. Each unit commit rechecks its revision, swaps the inventory list, increments revision, and catches frame errors. Under the documented synchronous single-player main-thread assumption, no callback runs between preflight and list swaps; this path does not expose a normal partial-commit window.
 - Remaining boundary: the Heart commit helper is not a cross-thread lock. Any future asynchronous or multiplayer mutation path must add a real transaction lock/version protocol before reusing it.
 - Source-only static checks; no compile, runtime failure-injection, save/load, or in-game test has been run.
+
+
+## Batch: Persistent ItemIO recovery records (2026-12-17)
+
+- Audited Storage Unit and Storage Heart load/save paths as a combined persistence boundary.
+- Found that a corrupt Storage Unit ItemIO entry was caught and skipped, permanently discarding its original serialized record on the next save. Storage Heart station/grave loading had the same issue, and stopped reading entries once the current station/grave limit was reached.
+- Storage Units now retain failed or invalid ItemIO compounds in a dedicated `recovery_items` list and write them back on subsequent saves. Valid entries continue loading independently. Over-capacity valid Storage Unit contents remain active and are not truncated.
+- Storage Heart now retains failed/invalid station and gravestone records, plus valid records beyond current active limits, in `recovery_stations` and `recovery_graves`. These raw compounds are carried forward across later saves rather than silently discarded.
+- Bumped Storage Unit schema to 2 and Heart schema to 3. Existing saves remain readable because missing recovery lists are treated as empty and existing active list keys are unchanged.
+- Recovery is preservation, not automatic repair: quarantined records are not exposed as active items or dropped into the world. A future explicit recovery UI/tool and validation path is still required before safely restoring them.
+- If the recovery list container itself is malformed, the loader cannot safely enumerate its records; the failure is contained and documented rather than guessed.
+- Source-only static checks; no compile, serialization round-trip, corrupted-save injection, or in-game save/load test has been run.
