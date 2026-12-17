@@ -25,6 +25,10 @@ public sealed class StorageHeartEntity : ModTileEntity
     public List<Item> Stations { get; } = new();
     public List<Item> Graves { get; } = new();
 
+    // Preserve raw records that exceed current limits or fail ItemIO loading.
+    private readonly List<TagCompound> quarantinedStations = new();
+    private readonly List<TagCompound> quarantinedGraves = new();
+
     /// <summary>
     /// Detached, multi-unit ingredient reservation. Nothing is removed from live
     /// Storage Units until Commit is called; abandoning the reservation is rollback.
@@ -639,9 +643,11 @@ public sealed class StorageHeartEntity : ModTileEntity
 
     public override void SaveData(TagCompound tag)
     {
-        tag["schema"] = 2;
+        tag["schema"] = 3;
         tag["stations"] = Stations.Where(item => !item.IsNull && !item.IsAir).Select(ItemIO.Save).ToList();
         tag["graves"] = Graves.Where(item => !item.IsNull && !item.IsAir).Select(ItemIO.Save).ToList();
+        tag["recovery_stations"] = quarantinedStations.ToList();
+        tag["recovery_graves"] = quarantinedGraves.ToList();
     }
 
     public override void LoadData(TagCompound tag)
@@ -649,30 +655,72 @@ public sealed class StorageHeartEntity : ModTileEntity
         // Storage contents are saved by each StorageUnitEntity, not duplicated here.
         Stations.Clear();
         Graves.Clear();
-        LoadItems(tag, "stations", Stations, MaxInstalledStations);
-        LoadItems(tag, "graves", Graves, RequiredGravestones);
+        quarantinedStations.Clear();
+        quarantinedGraves.Clear();
+
+        LoadRecoveryItems(tag, "recovery_stations", quarantinedStations);
+        LoadRecoveryItems(tag, "recovery_graves", quarantinedGraves);
+        LoadItems(tag, "stations", Stations, MaxInstalledStations, quarantinedStations);
+        LoadItems(tag, "graves", Graves, RequiredGravestones, quarantinedGraves);
     }
 
-    private static void LoadItems(TagCompound tag, string key, List<Item> destination, int maximum)
+    private static void LoadRecoveryItems(TagCompound tag, string key, List<TagCompound> destination)
     {
         if (!tag.ContainsKey(key))
             return;
 
-        foreach (TagCompound savedItem in tag.GetList<TagCompound>(key))
+        try
         {
-            if (destination.Count >= maximum)
-                break;
+            destination.AddRange(tag.GetList<TagCompound>(key));
+        }
+        catch
+        {
+            // A malformed recovery container cannot be reconstructed safely.
+        }
+    }
 
-            try
+    private static void LoadItems(
+        TagCompound tag,
+        string key,
+        List<Item> destination,
+        int maximum,
+        List<TagCompound> quarantine)
+    {
+        if (!tag.ContainsKey(key))
+            return;
+
+        try
+        {
+            foreach (TagCompound savedItem in tag.GetList<TagCompound>(key))
             {
-                Item item = ItemIO.Load(savedItem);
-                if (!item.IsNull && !item.IsAir && item.stack > 0)
+                // Keep excess records recoverable instead of truncating the save.
+                if (destination.Count >= maximum)
+                {
+                    quarantine.Add(savedItem);
+                    continue;
+                }
+
+                try
+                {
+                    Item item = ItemIO.Load(savedItem);
+                    if (item.IsNull || item.IsAir || item.stack <= 0)
+                    {
+                        quarantine.Add(savedItem);
+                        continue;
+                    }
+
                     destination.Add(item);
+                }
+                catch
+                {
+                    // Preserve the raw record for a later compatible loader/mod version.
+                    quarantine.Add(savedItem);
+                }
             }
-            catch
-            {
-                // A damaged station entry must not prevent the Heart or its other entries loading.
-            }
+        }
+        catch
+        {
+            // A malformed list container cannot be safely enumerated.
         }
     }
 }
